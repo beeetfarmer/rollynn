@@ -84,6 +84,17 @@ android {
         }
     }
 
+    // Release APKs keep the names past releases used: rollynn-<abi>-release.apk for the normal
+    // app and rollynn-degoogled-<abi>-release.apk for degoogled. Debug builds keep Gradle's names.
+    applicationVariants.configureEach { variant ->
+        if (variant.buildType.name != 'release') return
+        variant.outputs.configureEach { output ->
+            def abi = output.getFilter(com.android.build.OutputFile.ABI)
+            def flavour = variant.flavorName == 'tempus' ? '' : "-${variant.flavorName}"
+            output.outputFileName = "rollynn${flavour}${abi ? "-${abi}" : ''}-release.apk"
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
