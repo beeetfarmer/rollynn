@@ -502,25 +502,8 @@ public class PlaylistPageFragment extends Fragment implements ClickCallback {
     }
 
     private void removePlaylistDownloads() {
-        String playlistId = playlistPageViewModel.getPlaylist().getId();
-        new Thread(() -> {
-            DownloadDao downloadDao = AppDatabase.getInstance().downloadDao();
-            // Tracks another downloaded playlist still holds stay on the device.
-            List<Download> downloads = new ArrayList<>(downloadDao.getOnlyInPlaylistSync(playlistId));
-            downloadDao.deletePlaylistEntries(playlistId);
-            List<androidx.media3.common.MediaItem> mediaItems = downloads.stream()
-                    .map(MappingUtil::mapDownload)
-                    .collect(Collectors.toList());
-            if (getActivity() != null) {
-                requireActivity().runOnUiThread(() -> {
-                    if (!downloads.isEmpty()) {
-                        DownloadUtil.getDownloadTracker(requireContext()).remove(mediaItems, downloads);
-                    }
-                    PlaylistCoverCache.remove(playlistId);
-                    updateRemoveDownloadsVisibility();
-                });
-            }
-        }).start();
+        com.cappielloantonio.tempo.util.PlaylistTracks.removeDownloads(requireContext(),
+                playlistPageViewModel.getPlaylist().getId(), this::updateRemoveDownloadsVisibility);
     }
 
     private void showDownloadProgress(int completed, int total) {
