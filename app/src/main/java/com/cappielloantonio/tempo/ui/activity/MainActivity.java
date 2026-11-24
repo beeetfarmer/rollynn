@@ -856,6 +856,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private void updateDockActiveState(int activeId) {
+        // A playlist folder is part of the Playlists tab.
+        if (activeId == R.id.playlistFolderFragment) activeId = R.id.playlistCatalogueFragment;
         int colorOnPrimaryContainer = UIUtil.getThemeColor(this, com.google.android.material.R.attr.colorOnPrimaryContainer);
         int colorOnSurfaceVariant = UIUtil.getThemeColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant);
         int colorOnSurface = UIUtil.getThemeColor(this, com.google.android.material.R.attr.colorOnSurface);

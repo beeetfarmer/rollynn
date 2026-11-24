@@ -1,105 +1,188 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/playlists_app_bar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp">
 
-        <com.google.android.material.appbar.AppBarLayout
-            android:id="@+id/app_bar_layout"
+        <!-- Scrolls away with the list and comes back on the first scroll up, as on Home. -->
+        <LinearLayout
+            android:id="@+id/playlists_header"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:orientation="vertical"
+            android:paddingBottom="10dp"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
             <LinearLayout
-                android:id="@+id/album_info_sector"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="?attr/colorSurface"
-                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingEnd="20dp">
 
                 <TextView
-                    android:id="@+id/playlist_catalogue_title_text"
+                    android:id="@+id/playlists_title"
                     style="@style/TabScreenTitle"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityHeading="true"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:text="@string/tab_title_playlists" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="12dp">
+                <ImageButton
+                    android:id="@+id/playlists_search_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_playlist_round_button"
+                    android:contentDescription="@string/playlist_search_description"
+                    android:padding="11dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_search"
+                    app:tint="?attr/colorOnSurface" />
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/playlist_filter_input_layout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="12dp"
-                        android:hint="@string/playlist_filter_hint"
-                        app:startIconDrawable="@drawable/ic_search"
-                        app:boxCornerRadiusTopStart="28dp"
-                        app:boxCornerRadiusTopEnd="28dp"
-                        app:boxCornerRadiusBottomStart="28dp"
-                        app:boxCornerRadiusBottomEnd="28dp">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/playlist_filter_edit_text"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text"
-                            android:imeOptions="actionDone"
-                            android:maxLines="1"
-                            android:singleLine="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <Button
-                        android:id="@+id/playlist_list_sort_image_view"
-                        style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        app:cornerRadius="30dp"
-                        app:icon="@drawable/ic_sort_list" />
-                </LinearLayout>
+                <ImageButton
+                    android:id="@+id/playlists_new_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_playlist_new_button"
+                    android:contentDescription="@string/playlist_new_description"
+                    android:elevation="4dp"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_add"
+                    app:tint="?attr/colorOnPrimary" />
             </LinearLayout>
-        </com.google.android.material.appbar.AppBarLayout>
+
+            <LinearLayout
+                android:id="@+id/playlists_search_field"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_search_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="4dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_search"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
+                <EditText
+                    android:id="@+id/playlists_search_input"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:fontFamily="@font/inter_medium"
+                    android:hint="@string/playlist_filter_hint"
+                    android:imeOptions="actionSearch"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
+                    android:textSize="16sp" />
+
+                <ImageButton
+                    android:id="@+id/playlists_search_close"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/playlist_search_close"
+                    android:src="@drawable/ic_search_clear"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="20dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/playlists_filters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/playlist_filters_description"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/playlists_filter_all"
+                        style="@style/SearchPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/playlist_filter_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/playlists_filter_folders"
+                        style="@style/SearchPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/playlist_filter_folders" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/playlists_filter_playlists"
+                        style="@style/SearchPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/playlist_filter_playlists" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/playlists_filter_mine"
+                        style="@style/SearchPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/playlist_filter_mine" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/playlists_filter_downloaded"
+                        style="@style/SearchPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/playlist_filter_downloaded" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/playlist_catalogue_recycler_view"
+            android:id="@+id/playlists_recycler"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="12dp"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp"
-            android:paddingBottom="@dimen/global_padding_bottom"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/create_folder_fab"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="180dp"
-            android:contentDescription="@string/playlist_folder_create"
-            app:srcCompat="@drawable/ic_add" />
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-</LinearLayout>
-
+            android:nestedScrollingEnabled="true"
+            android:paddingTop="8dp"
+            android:paddingBottom="@dimen/global_padding_bottom" />
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

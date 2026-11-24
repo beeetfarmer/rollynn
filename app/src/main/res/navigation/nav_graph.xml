@@ -239,6 +239,16 @@
     </fragment>
 
     <fragment
+        android:id="@+id/playlistFolderFragment"
+        android:name="com.cappielloantonio.tempo.ui.fragment.PlaylistFolderFragment"
+        android:label="PlaylistFolderFragment"
+        tools:layout="@layout/fragment_playlist_folder">
+        <argument
+            android:name="PLAYLIST_FOLDER_ID"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
         android:id="@+id/aiPlaylistFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.AiPlaylistFragment"
         android:label="AiPlaylistFragment"

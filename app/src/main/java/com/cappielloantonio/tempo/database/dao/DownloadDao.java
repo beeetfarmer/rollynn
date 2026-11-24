@@ -63,6 +63,13 @@ public interface DownloadDao {
     @Query("SELECT DISTINCT p.playlist_id FROM download_playlist p JOIN download d ON d.id = p.download_id WHERE d.download_state = 1")
     List<String> getDownloadedPlaylistIds();
 
+    @Query("SELECT DISTINCT p.playlist_id FROM download_playlist p JOIN download d ON d.id = p.download_id WHERE d.download_state = 1")
+    LiveData<List<String>> getDownloadedPlaylistIdsLive();
+
+    /** Bytes the downloaded playlists' tracks take, each track counted once. */
+    @Query("SELECT COALESCE(SUM(size), 0) FROM download WHERE download_state = 1 AND id IN (SELECT download_id FROM download_playlist)")
+    long getDownloadedPlaylistBytes();
+
     @Query("SELECT playlist_id FROM download_playlist WHERE download_id = :downloadId")
     List<String> getPlaylistIdsFor(String downloadId);
 

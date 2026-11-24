@@ -99,6 +99,8 @@ object Preferences {
     private const val LAST_INSTANT_MIX = "last_instant_mix"
     private const val ALLOW_PLAYLIST_DUPLICATES = "allow_playlist_duplicates"
     private const val HOME_SORT_PLAYLISTS = "home_sort_playlists"
+    private const val PLAYLISTS_SORT = "playlists_sort"
+    private const val PLAYLISTS_GRID = "playlists_grid"
     private const val DEFAULT_HOME_SORT_PLAYLISTS_SORT_ORDER = Constants.PLAYLIST_ORDER_BY_RANDOM
     private const val EQUALIZER_ENABLED = "equalizer_enabled"
     private const val EQUALIZER_BAND_LEVELS = "equalizer_band_levels"
@@ -968,6 +970,23 @@ object Preferences {
         @JvmStatic
     fun getHomeSortPlaylists(sortOrder: String) {
         App.getInstance().preferences.edit().putString(HOME_SORT_PLAYLISTS, sortOrder).apply()
+    }
+
+    /** The Playlists tab's sort, by [PlaylistSort] name. */
+    @JvmStatic
+    fun getPlaylistsSort(): String? = App.getInstance().preferences.getString(PLAYLISTS_SORT, null)
+
+    @JvmStatic
+    fun setPlaylistsSort(sort: String) {
+        App.getInstance().preferences.edit().putString(PLAYLISTS_SORT, sort).apply()
+    }
+
+    @JvmStatic
+    fun isPlaylistsGrid(): Boolean = App.getInstance().preferences.getBoolean(PLAYLISTS_GRID, false)
+
+    @JvmStatic
+    fun setPlaylistsGrid(grid: Boolean) {
+        App.getInstance().preferences.edit().putBoolean(PLAYLISTS_GRID, grid).apply()
     }
 
     @JvmStatic

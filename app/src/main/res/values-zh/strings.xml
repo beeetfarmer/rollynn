@@ -906,4 +906,86 @@
     <string name="settings_scrobble_source_title">音乐记录来源</string>
     <string name="settings_scrobble_source_fallback">ListenBrainz（Last.fm 不可用期间）</string>
     <string name="settings_scrobble_source_needs_user">ListenBrainz：请在“ListenBrainz 账户”中填写用户名</string>
+
+    <!-- Playlists tab -->
+    <string name="playlist_sort_updated">最近更新</string>
+    <string name="playlist_sort_added">最近添加</string>
+    <string name="playlist_sort_name">按字母顺序</string>
+    <string name="playlist_sort_creator">创建者</string>
+    <string name="playlist_sort_description">排序：%1$s</string>
+    <string name="playlist_section_folders">文件夹</string>
+    <string name="playlist_section_playlists">播放列表</string>
+    <string name="playlist_search_description">搜索你的播放列表</string>
+    <string name="playlist_search_close">关闭搜索</string>
+    <string name="playlist_new_description">新建播放列表或文件夹</string>
+    <string name="playlist_new_playlist">新建播放列表</string>
+    <string name="playlist_new_folder">新建文件夹</string>
+    <string name="playlist_filters_description">筛选播放列表</string>
+    <string name="playlist_filter_all">全部</string>
+    <string name="playlist_filter_folders">文件夹</string>
+    <string name="playlist_filter_playlists">播放列表</string>
+    <string name="playlist_filter_mine">你创建的</string>
+    <string name="playlist_filter_downloaded">已下载</string>
+    <string name="playlist_tile_liked">喜欢的歌曲</string>
+    <string name="playlist_tile_downloads">下载</string>
+    <string name="playlist_layout_list">列表视图</string>
+    <string name="playlist_layout_grid">网格视图</string>
+    <string name="playlist_empty_title">这里还没有内容</string>
+    <string name="playlist_empty_search">没有匹配的播放列表或文件夹，换个名称试试。</string>
+    <string name="playlist_empty_downloaded">下载播放列表即可离线收听。</string>
+    <string name="playlist_empty_folders">使用 + 按钮新建文件夹。</string>
+    <string name="playlist_empty_playlists">你创建或关注的播放列表会显示在这里。</string>
+    <string name="playlist_kind">播放列表</string>
+    <string name="playlist_folder_kind">文件夹 · %1$s</string>
+    <string name="playlist_folder_label">文件夹</string>
+    <string name="playlist_owner_you">你</string>
+    <string name="playlist_owner_by">来自 %1$s</string>
+    <string name="playlist_duration_hours">%1$d 小时 %2$d 分钟</string>
+    <string name="playlist_duration_minutes">%1$d 分钟</string>
+    <string name="playlist_downloaded_label">已下载</string>
+    <string name="playlist_pinned_label">已置顶</string>
+    <string name="playlist_more_options">%1$s 的更多选项</string>
+    <string name="playlist_move_up">上移</string>
+    <string name="playlist_move_down">下移</string>
+    <string name="playlist_remove_from_folder_named">将 %1$s 移出此文件夹</string>
+    <string name="playlist_play_next">下一首播放</string>
+    <string name="playlist_add_to_queue">添加到队列</string>
+    <string name="playlist_queued_next">%1$s 将在下一首播放</string>
+    <string name="playlist_queued">%1$s 已添加到队列</string>
+    <string name="playlist_move_to_folder_ellipsis">移动到文件夹…</string>
+    <string name="playlist_share">分享</string>
+    <string name="playlist_share_failed">无法创建分享链接</string>
+    <string name="playlist_download_started">正在下载 %1$s</string>
+    <string name="playlist_pinned">已置顶 %1$s</string>
+    <string name="playlist_unpinned">已取消置顶 %1$s</string>
+    <string name="playlist_moved_to">已将 %1$s 移动到 %2$s</string>
+    <string name="playlist_undo">撤销</string>
+    <string name="playlist_delete_confirm">删除 %1$s？此操作无法撤销。</string>
+    <string name="playlist_folder_delete_title">删除 %1$s？</string>
+    <string name="playlist_folder_delete_keep">仅删除文件夹（保留播放列表）</string>
+    <string name="playlist_folder_delete_all">删除文件夹和播放列表</string>
+    <string name="playlist_folder_deleted">已删除 %1$s</string>
+    <string name="playlist_folder_options">文件夹选项</string>
+    <string name="playlist_folder_artwork">%1$s 文件夹封面</string>
+    <string name="playlist_back_to">返回 %1$s</string>
+    <string name="playlist_play_all">全部播放</string>
+    <string name="playlist_in_this_folder">此文件夹中</string>
+    <string name="playlist_edit">编辑</string>
+    <string name="playlist_done">完成</string>
+    <string name="playlist_add_playlists">添加播放列表</string>
+    <string name="playlist_add">添加</string>
+    <string name="playlist_add_none">所有播放列表都已在此文件夹中</string>
+    <string name="playlist_removed_from_folder">已将 %1$s 移出文件夹</string>
+    <plurals name="playlist_count">
+        <item quantity="other">%d 个播放列表</item>
+    </plurals>
+    <plurals name="playlist_song_count_label">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <plurals name="playlist_folder_delete_all_confirm">
+        <item quantity="other">此文件夹、其中的子文件夹以及你创建的 %d 个播放列表将被删除。他人创建的播放列表会回到顶层。此操作无法撤销。</item>
+    </plurals>
+    <plurals name="playlist_added_to_folder">
+        <item quantity="other">已将 %1$d 个播放列表添加到 %2$s</item>
+    </plurals>
 </resources>

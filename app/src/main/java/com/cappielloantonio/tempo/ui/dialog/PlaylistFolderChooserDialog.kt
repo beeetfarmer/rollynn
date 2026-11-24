@@ -2,6 +2,9 @@ package com.cappielloantonio.tempo.ui.dialog
 
 import android.app.Dialog
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import com.cappielloantonio.tempo.repository.PlaylistFolderRepository
 import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
@@ -14,6 +17,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class PlaylistFolderChooserDialog(
     private val folders: List<PlaylistFolder>,
     private val currentFolderId: Long?,
+    /** Folders that can't be picked, nor anything inside them: a folder can't go into itself. */
+    private val excludedIds: Set<Long> = emptySet(),
     private val onSelect: Callback
 ) : DialogFragment() {
 
@@ -37,8 +42,20 @@ class PlaylistFolderChooserDialog(
         return MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.playlist_move_to_folder)
             .setView(view)
+            .setNeutralButton(R.string.playlist_folder_create) { _, _ -> createFolder() }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
+    }
+
+    /** Makes a new top-level folder and picks it. */
+    private fun createFolder() {
+        val onSelect = onSelect
+        PlaylistFolderEditorDialog(null) { name ->
+            Thread {
+                val id = PlaylistFolderRepository().createFolder(name, null)
+                Handler(Looper.getMainLooper()).post { onSelect.onSelect(id) }
+            }.start()
+        }.show(parentFragmentManager, null)
     }
 
     private data class FolderItem(
@@ -56,7 +73,7 @@ class PlaylistFolderChooserDialog(
         if (depth == 0) {
             result.add(FolderItem(null, getString(R.string.playlist_folder_root), 0))
         }
-        val children = allFolders.filter { it.parentId == parentId }.sortedBy { it.name }
+        val children = allFolders.filter { it.parentId == parentId && it.id !in excludedIds }.sortedBy { it.name }
         for (child in children) {
             result.add(FolderItem(child.id, child.name, depth + 1))
             result.addAll(buildFlatTree(allFolders, child.id, depth + 1))
