@@ -72,4 +72,16 @@ interface PlaylistFolderDao {
 
     @Query("DELETE FROM playlist_folder")
     fun deleteAllFolders()
+
+    @Query("SELECT * FROM playlist_folder_entry")
+    fun getAllEntries(): LiveData<List<PlaylistFolderEntry>>
+
+    @Update
+    fun updateFolders(folders: List<PlaylistFolder>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun assignPlaylists(entries: List<PlaylistFolderEntry>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertFolders(folders: List<PlaylistFolder>)
 }

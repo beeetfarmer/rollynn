@@ -436,7 +436,8 @@ public final class SettingsBackupUtil {
                     .put("name", folder.getName())
                     .put("parentId", folder.getParentId() == null ? JSONObject.NULL : folder.getParentId())
                     .put("sortOrder", folder.getSortOrder())
-                    .put("createdAt", folder.getCreatedAt()));
+                    .put("createdAt", folder.getCreatedAt())
+                    .put("pinned", folder.getPinned()));
         }
 
         JSONArray entries = new JSONArray();
@@ -467,7 +468,7 @@ public final class SettingsBackupUtil {
             long id = f.getLong("id");
             if (id <= 0) throw new JSONException("Bad folder id " + id);
             Long parentId = f.isNull("parentId") ? null : f.getLong("parentId");
-            folders.put(id, new PlaylistFolder(id, f.getString("name"), parentId, f.optInt("sortOrder"), f.optLong("createdAt", System.currentTimeMillis())));
+            folders.put(id, new PlaylistFolder(id, f.getString("name"), parentId, f.optInt("sortOrder"), f.optLong("createdAt", System.currentTimeMillis()), f.optBoolean("pinned")));
         }
 
         List<PlaylistFolderEntry> entries = new ArrayList<>();

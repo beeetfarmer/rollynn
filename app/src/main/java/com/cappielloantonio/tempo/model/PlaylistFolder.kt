@@ -31,5 +31,8 @@ data class PlaylistFolder(
     var sortOrder: Int = 0,
 
     @ColumnInfo(name = "created_at")
-    var createdAt: Long = System.currentTimeMillis()
+    var createdAt: Long = System.currentTimeMillis(),
+
+    @ColumnInfo(name = "pinned", defaultValue = "0")
+    var pinned: Boolean = false,
 )

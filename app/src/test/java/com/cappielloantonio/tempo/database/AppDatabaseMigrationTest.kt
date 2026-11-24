@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 @RunWith(RobolectricTestRunner::class)
 class AppDatabaseMigrationTest {
     private val schemas = File("schemas/com.cappielloantonio.tempo.database.AppDatabase")
-    private val currentVersion = 21
+    private val currentVersion = 22
     private val roomThread = Executors.newSingleThreadExecutor()
 
     private fun schema(version: Int): JsonObject =
@@ -265,6 +265,23 @@ class AppDatabaseMigrationTest {
         assertEquals(listOf(listOf("abba", "5", "query", null)), rows("SELECT search, timestamp, type, payload FROM recent_search"))
         val recent = onRoomThread { recentSearchDao().getRecent(10) }
         assertEquals("abba", recent.single().search)
+    }
+
+    @Test
+    fun playlistFoldersFromVersion21KeepTheirTreeAndStartUnpinned() {
+        createDatabase(21) {
+            execSQL("INSERT INTO playlist_folder (id, name, parent_id, sort_order, created_at) VALUES (1, 'Rock', NULL, 0, 7)")
+            execSQL("INSERT INTO playlist_folder (id, name, parent_id, sort_order, created_at) VALUES (2, 'Live', 1, 3, 8)")
+            execSQL("INSERT INTO playlist_folder_entry (playlist_id, folder_id, sort_order) VALUES ('p1', 2, 4)")
+        }
+
+        assertEquals(
+            listOf(listOf("1", "Rock", null, "0", "0"), listOf("2", "Live", "1", "3", "0")),
+            rows("SELECT id, name, parent_id, sort_order, pinned FROM playlist_folder ORDER BY id"),
+        )
+        assertEquals(listOf(listOf("p1", "2", "4")), rows("SELECT playlist_id, folder_id, sort_order FROM playlist_folder_entry"))
+        val folders = onRoomThread { playlistFolderDao().getAllFoldersSync() }
+        assertEquals(listOf(false, false), folders.map { it.pinned })
     }
 
     @Test

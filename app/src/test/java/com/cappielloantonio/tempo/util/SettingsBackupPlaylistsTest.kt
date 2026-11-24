@@ -51,20 +51,20 @@ class SettingsBackupPlaylistsTest {
         pins.deleteAll()
     }
 
-    /** Rock > Live, an empty Jazz folder, a playlist in each of Rock and Live, and one at the top level. */
+    /** Rock > Live, an empty pinned Jazz folder, a playlist in each of Rock and Live, and one at the top level. */
     private fun makeLibrary() {
         pins.insert(Playlist("p1", "Road trip", 3600, 12, "cover-1"))
         pins.insert(Playlist("p2", "Focus", 1800, 6, null))
         val rock = folders.insertFolder(PlaylistFolder(name = "Rock", sortOrder = 2, createdAt = 111))
         val live = folders.insertFolder(PlaylistFolder(name = "Live", parentId = rock, sortOrder = 0, createdAt = 222))
-        folders.insertFolder(PlaylistFolder(name = "Jazz", sortOrder = 1, createdAt = 333))
+        folders.insertFolder(PlaylistFolder(name = "Jazz", sortOrder = 1, createdAt = 333, pinned = true))
         folders.assignPlaylist(PlaylistFolderEntry("p1", rock, 1))
         folders.assignPlaylist(PlaylistFolderEntry("s9", live, 0))
         folders.assignPlaylist(PlaylistFolderEntry("s8", null, 4))
     }
 
     private fun pinSummary() = pins.allSync.map { listOf(it.id, it.name, it.duration, it.songCount, it.coverArtId) }.toSet()
-    private fun folderSummary() = folders.getAllFoldersSync().map { listOf(it.id, it.name, it.parentId, it.sortOrder, it.createdAt) }.toSet()
+    private fun folderSummary() = folders.getAllFoldersSync().map { listOf(it.id, it.name, it.parentId, it.sortOrder, it.createdAt, it.pinned) }.toSet()
     private fun entrySummary() = folders.getAllEntriesSync().map { listOf(it.playlistId, it.folderId, it.sortOrder) }.toSet()
 
     @Test
@@ -185,5 +185,17 @@ class SettingsBackupPlaylistsTest {
         assertEquals(2, playlists.getJSONArray("pinned").length())
         assertEquals(3, playlists.getJSONArray("folders").length())
         assertEquals(3, playlists.getJSONArray("folderEntries").length())
+    }
+
+    @Test
+    fun aFolderFromABackupWithoutPinsComesBackUnpinned() {
+        val section = JSONObject().put("pinned", org.json.JSONArray())
+            .put("folders", org.json.JSONArray().put(JSONObject().put("id", 5).put("name", "Old").put("parentId", JSONObject.NULL)))
+            .put("folderEntries", org.json.JSONArray())
+        val backup = JSONObject(export()).put("playlists", section).toString()
+
+        restore(backup)
+
+        assertEquals(listOf("Old" to false), folders.getAllFoldersSync().map { it.name to it.pinned })
     }
 }
