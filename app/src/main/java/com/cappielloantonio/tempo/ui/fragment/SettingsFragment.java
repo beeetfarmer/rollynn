@@ -19,13 +19,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.HorizontalScrollView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.annotation.StringRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -74,6 +74,7 @@ import com.cappielloantonio.tempo.util.SettingsBackupUtil;
 import com.cappielloantonio.tempo.util.UIUtil;
 import com.cappielloantonio.tempo.util.ExternalAudioReader;
 import com.cappielloantonio.tempo.viewmodel.SettingViewModel;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -186,10 +187,17 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
 
         if (!isRoot()) return prefView;
 
-        LinearLayout root = new LinearLayout(requireContext());
-        root.setOrientation(LinearLayout.VERTICAL);
+        // Title and category chips scroll away as the list scrolls down, as on Home.
+        CoordinatorLayout root = new CoordinatorLayout(requireContext());
         root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         root.setBackgroundColor(UIUtil.getThemeColor(requireContext(), android.R.attr.colorBackground));
+
+        AppBarLayout appBar = new AppBarLayout(requireContext());
+        appBar.setBackgroundColor(UIUtil.getThemeColor(requireContext(), android.R.attr.colorBackground));
+        appBar.setStateListAnimator(null);
+        appBar.setElevation(0f);
+        appBar.setLiftOnScroll(false);
+        root.addView(appBar, new CoordinatorLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(requireContext());
         title.setText(getString(R.string.settings_title));
@@ -200,7 +208,7 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
                          UIUtil.dpToPx(requireContext(), 24),
                          UIUtil.dpToPx(requireContext(), 8));
         title.setTextColor(UIUtil.getThemeColor(requireContext(), com.google.android.material.R.attr.colorOnSurface));
-        root.addView(title);
+        appBar.addView(title, scrollAway());
 
         HorizontalScrollView scrollView = new HorizontalScrollView(requireContext());
         scrollView.setHorizontalScrollBarEnabled(false);
@@ -237,15 +245,27 @@ public class SettingsFragment extends PreferenceFragmentCompat implements Prefer
         }
 
         scrollView.addView(chipGroup);
-        root.addView(scrollView);
+        appBar.addView(scrollView, scrollAway());
 
         if (prefView != null) {
-            root.addView(prefView);
+            CoordinatorLayout.LayoutParams listParams = new CoordinatorLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            listParams.setBehavior(new AppBarLayout.ScrollingViewBehavior());
+            root.addView(prefView, listParams);
         }
 
         selectChip(selectedCategory);
 
         return root;
+    }
+
+    private static AppBarLayout.LayoutParams scrollAway() {
+        AppBarLayout.LayoutParams params = new AppBarLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setScrollFlags(AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_ENTER_ALWAYS
+                | AppBarLayout.LayoutParams.SCROLL_FLAG_SNAP);
+        return params;
     }
 
     private void selectChip(String categoryKey) {
