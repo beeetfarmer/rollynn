@@ -13,6 +13,13 @@
         android:name="${applicationId}.permission.MEDIA_CONTROL"
         android:protectionLevel="signature" />
 
+    <!-- Lets the search tab show its voice button only when a speech recogniser is installed. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name="App"
         android:allowBackup="false"

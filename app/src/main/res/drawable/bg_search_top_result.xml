@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The top result card, with a soft accent glow from the left. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorSurfaceContainer" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.15"
+                android:centerY="0.5"
+                android:gradientRadius="60%"
+                android:startColor="@color/search_glow"
+                android:endColor="@android:color/transparent" />
+            <corners android:radius="18dp" />
+        </shape>
+    </item>
+</layer-list>

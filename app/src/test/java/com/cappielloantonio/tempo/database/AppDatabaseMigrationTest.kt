@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 @RunWith(RobolectricTestRunner::class)
 class AppDatabaseMigrationTest {
     private val schemas = File("schemas/com.cappielloantonio.tempo.database.AppDatabase")
-    private val currentVersion = 20
+    private val currentVersion = 21
     private val roomThread = Executors.newSingleThreadExecutor()
 
     private fun schema(version: Int): JsonObject =
@@ -254,6 +254,17 @@ class AppDatabaseMigrationTest {
 
         assertEquals(listOf("in_playlist"), songs.map { it.id })
         assertEquals("Title in_playlist", songs.single().title)
+    }
+
+    @Test
+    fun recentSearchesFromVersion20BecomeQueries() {
+        createDatabase(20) {
+            execSQL("INSERT INTO recent_search (search, timestamp) VALUES ('abba', 5)")
+        }
+
+        assertEquals(listOf(listOf("abba", "5", "query", null)), rows("SELECT search, timestamp, type, payload FROM recent_search"))
+        val recent = onRoomThread { recentSearchDao().getRecent(10) }
+        assertEquals("abba", recent.single().search)
     }
 
     @Test

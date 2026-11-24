@@ -96,4 +96,85 @@
         <item name="android:paddingTop">32dp</item>
         <item name="android:paddingBottom">8dp</item>
     </style>
+    <!-- Search tab -->
+    <style name="SearchSectionHeader">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/inter_extra_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="SearchLink">
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/inter_semi_bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <style name="SearchRowTitle">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/inter_semi_bold</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="SearchRowSubtitle">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="SearchCardTitle" parent="SearchRowTitle">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="SearchCardSubtitle" parent="SearchRowSubtitle">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="SearchPill" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/search_pill_background</item>
+        <item name="android:textColor">@color/search_pill_text</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="rippleColor">@android:color/transparent</item>
+    </style>
+
+    <style name="SearchShape.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="SearchShape.R8" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+
+    <style name="SearchShape.R10" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+
+    <style name="SearchShape.R12" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="SearchShape.R14" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
 </resources>

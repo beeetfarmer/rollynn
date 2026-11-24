@@ -40,7 +40,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 @UnstableApi
 @Database(
-        version = 20,
+        version = 21,
         entities = {Queue.class, Server.class, RecentSearch.class, Download.class, Chronology.class, Favorite.class, SessionMediaItem.class, Playlist.class, LyricsCache.class, Scrobble.class, PlaylistFolder.class, PlaylistFolderEntry.class, DownloadPlaylistEntry.class},
         autoMigrations = {@AutoMigration(from = 10, to = 11), @AutoMigration(from = 11, to = 12)}
 )
@@ -146,10 +146,19 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    // Recent searches can also be an artist, album or music video opened from the results.
+    static final Migration MIGRATION_20_21 = new Migration(20, 21) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `recent_search` ADD COLUMN `type` TEXT NOT NULL DEFAULT 'query'");
+            db.execSQL("ALTER TABLE `recent_search` ADD COLUMN `payload` TEXT");
+        }
+    };
+
     public static synchronized AppDatabase getInstance() {
         if (instance == null) {
             instance = Room.databaseBuilder(App.getContext(), AppDatabase.class, DB_NAME)
-                    .addMigrations(MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
+                    .addMigrations(MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)
                     .fallbackToDestructiveMigration()
                     .build();
         }

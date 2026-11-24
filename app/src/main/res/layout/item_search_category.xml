@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A browse category tile; its colour and outline clipping are set in code. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="104dp"
+    android:foreground="?attr/selectableItemBackground">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/search_category_art"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="-14dp"
+        android:elevation="8dp"
+        android:importantForAccessibility="no"
+        android:rotation="18"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/SearchShape.R8" />
+
+    <TextView
+        android:id="@+id/search_category_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:ellipsize="end"
+        android:fontFamily="@font/inter_extra_bold"
+        android:letterSpacing="-0.01"
+        android:maxLines="2"
+        android:paddingStart="14dp"
+        android:paddingEnd="48dp"
+        android:paddingBottom="12dp"
+        android:textColor="@android:color/white"
+        android:textSize="17sp" />
+</FrameLayout>

@@ -98,4 +98,11 @@ open class Child(
     @Ignore
     @IgnoredOnParcel
     var displayAlbumArtist: String? = null
+
+    /** OpenSubsonic: "explicit", "clean" or empty. Only shown in lists, so not stored. */
+    @Ignore
+    @IgnoredOnParcel
+    var explicitStatus: String? = null
+
+    val isExplicit: Boolean get() = explicitStatus == "explicit"
 }
