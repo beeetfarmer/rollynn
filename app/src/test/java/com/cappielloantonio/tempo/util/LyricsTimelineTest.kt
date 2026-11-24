@@ -150,11 +150,13 @@ class LyricsTimelineTest {
     }
 
     @Test
-    fun withoutWordsTheFillMovesEvenly() {
-        val item = item(0, 1000, "abcdefghij")
+    fun withoutWordsTheWholeLineLightsAtOnce() {
+        val item = item(1000, 1000, "abcdefghij")
 
-        assertEquals(5f, LyricsTimeline.sungChars(item, 500), 0.001f)
-        assertEquals(10f, LyricsTimeline.sungChars(item, 1000), 0.001f)
+        assertEquals("not started", 0f, LyricsTimeline.sungChars(item, 999), 0f)
+        assertEquals("just started", 10f, LyricsTimeline.sungChars(item, 1000), 0f)
+        assertEquals("half way", 10f, LyricsTimeline.sungChars(item, 1500), 0f)
+        assertEquals("past the end", 10f, LyricsTimeline.sungChars(item, 9000), 0f)
     }
 
     @Test

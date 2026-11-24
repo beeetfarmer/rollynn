@@ -96,11 +96,12 @@ object LyricsTimeline {
 
     /**
      * How many characters of [item]'s text have been sung, fractions included. Word timings are
-     * followed when there are any, so the fill keeps to the singing; otherwise it moves evenly.
+     * followed when there are any, so the fill keeps to the singing; otherwise the whole line
+     * lights at once, as guessing word positions from line timing drifts out of sync.
      */
     @JvmStatic
     fun sungChars(item: LyricItem, positionMs: Long): Float {
-        if (item.words.isEmpty()) return progress(item, positionMs) * item.text.length
+        if (item.words.isEmpty()) return if (positionMs >= item.startMs) item.text.length.toFloat() else 0f
         var chars = 0f
         for (word in item.words) {
             when {

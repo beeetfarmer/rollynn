@@ -129,13 +129,13 @@ class LyricsViewTest {
     }
 
     @Test
-    fun theCurrentLineFillsAsItIsSung() {
+    fun theCurrentLineWithoutWordTimingsLightsWhole() {
         showSong()
 
         frame(4500)
 
         assertEquals(1, adapter.current)
-        assertEquals("half of \"Second line\"", 5.5f, line(1).text.sungChars, 0.01f)
+        assertEquals("all of \"Second line\"", 11f, line(1).text.sungChars, 0.01f)
         assertEquals(-1f, line(0).text.sungChars, 0f)
         assertEquals(-1f, line(3).text.sungChars, 0f)
     }
