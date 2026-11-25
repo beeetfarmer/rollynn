@@ -1061,4 +1061,5 @@
         <item quantity="one">rated %d star</item>
         <item quantity="other">rated %d stars</item>
     </plurals>
+    <string name="playlist_add_refused">Couldn’t add the song: %1$s</string>
 </resources>

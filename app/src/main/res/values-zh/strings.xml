@@ -1048,4 +1048,5 @@
     <plurals name="song_rating_label">
         <item quantity="other">评分 %d 星</item>
     </plurals>
+    <string name="playlist_add_refused">无法添加歌曲：%1$s</string>
 </resources>

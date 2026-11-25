@@ -124,6 +124,8 @@ class PlaylistPageFragment : SongPageFragment() {
                 playlist.comment = p.comment
                 playlist.changed = p.changed ?: playlist.changed
                 playlist.coverArtId = p.coverArtId ?: playlist.coverArtId
+                playlist.owner = p.owner ?: playlist.owner
+                playlist.readonly = p.readonly ?: playlist.readonly
             }
             bindHero()
         }
@@ -201,7 +203,7 @@ class PlaylistPageFragment : SongPageFragment() {
         val h = header ?: return
         h.pageActions.pagePlay.isEnabled = tracks.isNotEmpty()
         h.pageActions.pageShuffle.isEnabled = tracks.isNotEmpty()
-        val mine = row().mine && !NetworkUtil.isServerUnreachable()
+        val mine = canAddSongs()
         songs.submitList(PlaylistDetail.rows(tracks, query, sort, downloaded,
             if (mine) recommendations else emptyList(), added))
     }
@@ -379,9 +381,12 @@ class PlaylistPageFragment : SongPageFragment() {
 
     // Recommendations
 
+    /** Your own playlist, not a smart or auto-imported one, with the server there to take songs. */
+    private fun canAddSongs() = row().mine && playlist.readonly != true && !NetworkUtil.isServerUnreachable()
+
     private fun loadRecommendations() {
         val seed = tracks.randomOrNull() ?: return
-        if (!row().mine || NetworkUtil.isServerUnreachable()) return
+        if (!canAddSongs()) return
         val inPlaylist = tracks.map { it.id }.toSet()
         Thread {
             val similar = runCatching {
@@ -412,7 +417,8 @@ class PlaylistPageFragment : SongPageFragment() {
         }
         added += id
         render()
-        repository.addSongToPlaylist(playlist.id, arrayListOf(id), playlist.isUniversal, object : PlaylistRepository.AddToPlaylistCallback {
+        // No visibility: adding a song shouldn't touch whether the playlist is public.
+        repository.addSongToPlaylist(playlist.id, arrayListOf(id), null, object : PlaylistRepository.AddToPlaylistCallback {
             override fun onSuccess() {
                 if (!isAdded) return
                 actions.snackbar(getString(R.string.playlist_added_song, playlist.name)) { onAdd(row.copy(added = true)) }
@@ -424,6 +430,15 @@ class PlaylistPageFragment : SongPageFragment() {
                     render()
                     Toast.makeText(requireContext(), R.string.playlist_chooser_dialog_toast_add_failure, Toast.LENGTH_SHORT).show()
                 }
+            }
+
+            override fun onRefused(message: String?) {
+                added -= id
+                if (!isAdded) return
+                render()
+                Toast.makeText(requireContext(),
+                    message?.let { getString(R.string.playlist_add_refused, it) } ?: getString(R.string.playlist_chooser_dialog_toast_add_failure),
+                    Toast.LENGTH_LONG).show()
             }
 
             override fun onAllSkipped() {}

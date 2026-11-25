@@ -289,6 +289,15 @@ class PlaylistRepositoryTest {
         repository.removeSongFromPlaylist("p1", 0, recorder)
 
         assertEquals(listOf("failure", "failure"), recorder.events)
+
+        var reason: String? = null
+        repository.addSongToPlaylist("p1", arrayListOf("a"), null, object : PlaylistRepository.AddToPlaylistCallback {
+            override fun onSuccess() {}
+            override fun onFailure() {}
+            override fun onAllSkipped() {}
+            override fun onRefused(message: String?) { reason = message }
+        })
+        assertEquals("the server's own reason", "not authorized", reason)
     }
 
     @Test

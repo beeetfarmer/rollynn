@@ -50,6 +50,10 @@ open class Playlist(
     @Ignore
     @IgnoredOnParcel
     var allowedUsers: List<String>? = null
+    /** OpenSubsonic: true for smart and auto-imported playlists, whose songs can't be changed. */
+    @Ignore
+    @IgnoredOnParcel
+    var readonly: Boolean? = null
     @Ignore
     constructor(
         id: String,

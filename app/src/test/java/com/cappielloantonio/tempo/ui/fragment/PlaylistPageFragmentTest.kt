@@ -167,7 +167,7 @@ class PlaylistPageFragmentTest {
         val rec = page.rows { r -> r.any { it is SongRow.Recommendation } }.filterIsInstance<SongRow.Recommendation>().first()
         screen.onAdd(rec)
         page.settle()
-        verify(AppTestEnv.subsonic.playlistClient).updatePlaylist(eq("p1"), isNull(), any(), eq(arrayListOf("r1")), isNull())
+        verify(AppTestEnv.subsonic.playlistClient).updatePlaylist(eq("p1"), isNull(), isNull(), eq(arrayListOf("r1")), isNull())
         assertEquals("Added to Late Night Drive", page.snackbarText())
         assertTrue(page.rows { r -> r.any { it is SongRow.Recommendation && it.song.id == "r1" && it.added } }.isNotEmpty())
 
@@ -404,7 +404,7 @@ class PlaylistPageFragmentTest {
         screen.onAdd(rec)
         page.settle()
         page.rows { r -> r.any { it is SongRow.Recommendation && it.song.id == rec.song.id && !it.added } }
-        assertEquals("Failed to add song(s) to playlist", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertEquals("the server's reason", "Couldn’t add the song: not allowed", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
     }
 
     @Test
@@ -414,5 +414,16 @@ class PlaylistPageFragmentTest {
         view<View>(R.id.playlist_edit).performClick()
         page.settle()
         assertTrue(page.current() is PlaylistEditFragment)
+    }
+
+    @Test
+    fun aReadOnlyPlaylistOffersNoSuggestions() {
+        `when`(AppTestEnv.subsonic.playlistClient.playlists).thenAnswerOk("""{"status":"ok","playlists":{"playlist":[
+            {"id":"p1","name":"Late Night Drive","owner":"me","readonly":true}]}}""")
+        open()
+        tracks()
+        page.settle()
+        val rows = page.rows { r -> r.none { it is SongRow.Recommendation } }
+        assertFalse(rows.any { it is SongRow.Section })
     }
 }

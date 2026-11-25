@@ -232,9 +232,22 @@ public class PlaylistRepository {
                 && "ok".equals(response.body().getSubsonicResponse().getStatus());
     }
 
+    /** The reason the server gave for refusing a change, if it gave one. */
+    public static String refusal(Response<ApiResponse> response) {
+        if (!response.isSuccessful() || response.body() == null || response.body().getSubsonicResponse() == null) return null;
+        com.cappielloantonio.tempo.subsonic.models.Error error = response.body().getSubsonicResponse().getError();
+        return error != null ? error.getMessage() : null;
+    }
+
     public interface AddToPlaylistCallback {
         void onSuccess();
         void onFailure();
+
+        /** The server answered but wouldn't make the change, saying [message] (may be null). */
+        default void onRefused(String message) {
+            onFailure();
+        }
+
         void onAllSkipped();
     }
 
@@ -253,6 +266,7 @@ public class PlaylistRepository {
                             if (ok) notifyPlaylistChanged();
                             if (callback != null) {
                                 if (ok) callback.onSuccess();
+                                else if (response.isSuccessful()) callback.onRefused(refusal(response));
                                 else callback.onFailure();
                             }
                         }
