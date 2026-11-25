@@ -406,4 +406,13 @@ class PlaylistPageFragmentTest {
         page.rows { r -> r.any { it is SongRow.Recommendation && it.song.id == rec.song.id && !it.added } }
         assertEquals("Failed to add song(s) to playlist", org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
     }
+
+    @Test
+    fun editOpensTheEditPage() {
+        open()
+        tracks()
+        view<View>(R.id.playlist_edit).performClick()
+        page.settle()
+        assertTrue(page.current() is PlaylistEditFragment)
+    }
 }

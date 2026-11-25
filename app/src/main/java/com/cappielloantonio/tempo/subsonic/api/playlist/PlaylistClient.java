@@ -41,6 +41,18 @@ public class PlaylistClient {
         return playlistService.updatePlaylist(subsonic.getParams(), playlistId, name, isPublic, songIdToAdd, songIndexToRemove);
     }
 
+    /** Renames the playlist and sets its description. */
+    public Call<ApiResponse> updatePlaylistDetails(String playlistId, String name, String comment) {
+        Log.d(TAG, "updatePlaylistDetails()");
+        return playlistService.updatePlaylistDetails(subsonic.getParams(), playlistId, name, comment);
+    }
+
+    /** Replaces the playlist's songs with [songIds], in that order: how a reorder is saved. */
+    public Call<ApiResponse> replacePlaylistSongs(String playlistId, ArrayList<String> songIds) {
+        Log.d(TAG, "replacePlaylistSongs()");
+        return playlistService.replacePlaylistSongs(subsonic.getParams(), playlistId, songIds);
+    }
+
     public Call<ApiResponse> deletePlaylist(String id) {
         Log.d(TAG, "deletePlaylist()");
         return playlistService.deletePlaylist(subsonic.getParams(), id);
