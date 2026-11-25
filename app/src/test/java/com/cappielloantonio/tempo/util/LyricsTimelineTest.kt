@@ -115,7 +115,8 @@ class LyricsTimelineTest {
         val asked = mutableListOf<Pair<Int, String>>()
         val items = LyricsTimeline.build(
             listOf(line(0, "a"), line(null, "lost"), line(2000, "b")), -1,
-        ) { i, text -> asked += i to text; "#$i" }
+            secondary = { i, text -> asked += i to text; "#$i" },
+        )
 
         assertEquals(listOf(0 to "a", 2 to "b"), asked)
         assertEquals(listOf("#0", "#2"), items.map { it.secondary })
@@ -123,10 +124,26 @@ class LyricsTimelineTest {
 
     @Test
     fun plainLyricsLeaveOutEmptyLinesButKeepTheirIndexes() {
-        val items = LyricsTimeline.plain(listOf("one", "", "  three  ")) { i, _ -> "t$i" }
+        val items = LyricsTimeline.plain(listOf("one", "", "  three  "), secondary = { i, _ -> "t$i" })
 
         assertEquals(listOf("one", "three"), items.map { it.text })
         assertEquals(listOf("t0", "t2"), items.map { it.secondary })
+    }
+
+    @Test
+    fun theTranslationGetsItsOwnFieldApartFromTheSecondaryText() {
+        val synced = LyricsTimeline.build(
+            listOf(line(0, "a"), line(null, "lost"), line(2000, "b")), -1,
+            { i, _ -> "rom$i" }, { i, text -> if (i == 2) null else "tr:$text" },
+        )
+        assertEquals(listOf("rom0", "rom2"), synced.map { it.secondary })
+        assertEquals("by source index, and only where there is one", listOf("tr:a", null), synced.map { it.translation })
+
+        val plain = LyricsTimeline.plain(listOf("one", "", "three"), { _, _ -> null }, { i, _ -> "t$i" })
+        assertEquals(listOf(null, null), plain.map { it.secondary })
+        assertEquals(listOf("t0", "t2"), plain.map { it.translation })
+
+        assertEquals("none unless asked for", listOf(null), LyricsTimeline.plain(listOf("x"), secondary = { _, _ -> "s" }).map { it.translation })
     }
 
     @Test

@@ -12,10 +12,12 @@ data class LyricItem(
     val startMs: Long,
     val durationMs: Long,
     val text: String,
-    /** Smaller text under the line: background vocals, romanization, translation. */
+    /** Smaller text under the line: background vocals and romanization. */
     val secondary: String? = null,
     val words: List<TimedWord> = emptyList(),
     val isInstrumental: Boolean = false,
+    /** The line translated, shown on its own below [secondary]. */
+    val translation: String? = null,
 )
 
 /** Turns lyric lines into what the lyrics view shows, and where playback is in them. */
@@ -33,7 +35,8 @@ object LyricsTimeline {
 
     /** Synced lines, with breaks for long pauses. [trackDurationMs] ≤ 0 means unknown. */
     @JvmStatic
-    fun build(lines: List<Line>, trackDurationMs: Long, secondary: Secondary): List<LyricItem> {
+    @JvmOverloads
+    fun build(lines: List<Line>, trackDurationMs: Long, secondary: Secondary, translation: Secondary = NONE): List<LyricItem> {
         val out = ArrayList<LyricItem>()
         for (i in lines.indices) {
             val line = lines[i]
@@ -52,12 +55,13 @@ object LyricsTimeline {
 
             val sungEnd = words.lastOrNull()?.endMs
             val secondaryText = secondary.of(i, text)
+            val translated = translation.of(i, text)
             if (sungEnd != null && next != null && next - sungEnd >= INSTRUMENTAL_GAP_MS) {
-                out += LyricItem(start, max(1, sungEnd - start), text, secondaryText, words)
+                out += LyricItem(start, max(1, sungEnd - start), text, secondaryText, words, translation = translated)
                 out += instrumental(sungEnd, next)
             } else {
                 val end = next ?: sungEnd ?: lastLineEnd(start, trackDurationMs)
-                out += LyricItem(start, max(1, end - start), text, secondaryText, words)
+                out += LyricItem(start, max(1, end - start), text, secondaryText, words, translation = translated)
             }
         }
         return out
@@ -65,11 +69,14 @@ object LyricsTimeline {
 
     /** Unsynced lines, without timing; empty lines are left out. */
     @JvmStatic
-    fun plain(lines: List<String>, secondary: Secondary): List<LyricItem> =
+    @JvmOverloads
+    fun plain(lines: List<String>, secondary: Secondary, translation: Secondary = NONE): List<LyricItem> =
         lines.mapIndexedNotNull { i, raw ->
             val text = raw.trim()
-            if (text.isEmpty()) null else LyricItem(0, 0, text, secondary.of(i, text))
+            if (text.isEmpty()) null else LyricItem(0, 0, text, secondary.of(i, text), translation = translation.of(i, text))
         }
+
+    private val NONE = Secondary { _, _ -> null }
 
     /** The item being sung at [positionMs]: the last one that has started, or the first. */
     @JvmStatic

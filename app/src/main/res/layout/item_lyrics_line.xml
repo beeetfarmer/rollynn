@@ -32,4 +32,18 @@
         android:textColor="#4DFFFFFF"
         android:textSize="21sp"
         android:visibility="gone" />
+
+    <!-- The translation, set apart from the romanization above it: a gap, lighter weight, italic. -->
+    <TextView
+        android:id="@+id/lyrics_line_translation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="@font/inter_medium"
+        android:includeFontPadding="false"
+        app:lineHeight="24sp"
+        android:textAlignment="viewStart"
+        android:textColor="#4DFFFFFF"
+        android:textSize="19sp"
+        android:visibility="gone" />
 </LinearLayout>

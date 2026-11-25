@@ -184,6 +184,10 @@ class LyricsAdapter(private val onLineClick: (LyricItem) -> Unit) : RecyclerView
     inner class LineHolder(view: View) : Holder(view) {
         val text: KaraokeTextView = view.findViewById(R.id.lyrics_line_text)
         private val secondary: TextView = view.findViewById(R.id.lyrics_line_secondary)
+        private val translation: TextView = view.findViewById<TextView>(R.id.lyrics_line_translation).apply {
+            // Italic in code: Inter has no italic face, and this way Android slants it.
+            setTypeface(ResourcesCompat.getFont(context, R.font.inter_medium), android.graphics.Typeface.ITALIC)
+        }
         private var item: LyricItem? = null
 
         fun bind(item: LyricItem) {
@@ -191,6 +195,11 @@ class LyricsAdapter(private val onLineClick: (LyricItem) -> Unit) : RecyclerView
             text.text = item.text
             secondary.text = item.secondary
             secondary.visibility = if (item.secondary.isNullOrEmpty()) View.GONE else View.VISIBLE
+            translation.text = item.translation
+            translation.visibility = if (item.translation.isNullOrEmpty()) View.GONE else View.VISIBLE
+            // Straight under the line when there's no romanization to keep apart from.
+            (translation.layoutParams as ViewGroup.MarginLayoutParams).topMargin =
+                ((if (item.secondary.isNullOrEmpty()) 6 else 12) * itemView.resources.displayMetrics.density).toInt()
             itemView.contentDescription = itemView.context.getString(R.string.lyrics_jump_to_line, item.text)
             itemView.setOnClickListener { this.item?.let(onLineClick) }
         }
@@ -205,12 +214,14 @@ class LyricsAdapter(private val onLineClick: (LyricItem) -> Unit) : RecyclerView
             setSize(text, lerp(31f, 36f, growth), lerp(36f, 41f, growth))
             text.letterSpacing = lerp(-0.025f, -0.03f, growth)
             setSize(secondary, lerp(21f, 23f, growth), lerp(26f, 28f, growth))
+            setSize(translation, lerp(19f, 21f, growth), lerp(24f, 26f, growth))
         }
 
         fun showPlain() {
             text.clearSung(animate = false)
             text.setTextColor(Color.WHITE)
             secondary.setTextColor(SECONDARY_CURRENT)
+            translation.setTextColor(SECONDARY_CURRENT)
             itemView.isClickable = false
             itemView.contentDescription = null
         }
@@ -223,6 +234,7 @@ class LyricsAdapter(private val onLineClick: (LyricItem) -> Unit) : RecyclerView
                 text.clearSung(animate)
             }
             secondary.setTextColor(if (current) SECONDARY_CURRENT else SECONDARY_OTHER)
+            translation.setTextColor(if (current) SECONDARY_CURRENT else SECONDARY_OTHER)
             itemView.isClickable = true
         }
 

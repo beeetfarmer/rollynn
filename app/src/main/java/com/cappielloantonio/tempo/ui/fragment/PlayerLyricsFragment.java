@@ -617,20 +617,20 @@ public class PlayerLyricsFragment extends Fragment {
         if (hasStructuredLyrics(currentLyricsList)) {
             StructuredLyrics structured = currentLyricsList.getStructuredLyrics().get(0);
             List<Line> lines = structured.getLine();
-            LyricsTimeline.Secondary secondary = (i, text) -> secondaryText(lines.get(i).getBackground(), text, i, romanize);
+            LyricsTimeline.Secondary secondary = (i, text) -> secondaryText(lines.get(i).getBackground(), text, romanize);
             if (structured.getSynced()) {
                 long duration = mediaBrowser != null ? mediaBrowser.getDuration() : C.TIME_UNSET;
-                items = LyricsTimeline.build(lines, duration, secondary);
+                items = LyricsTimeline.build(lines, duration, secondary, this::translationOf);
                 synced = true;
             } else {
                 List<String> texts = new ArrayList<>();
                 for (Line line : lines) texts.add(line.getValue());
-                items = LyricsTimeline.plain(texts, secondary);
+                items = LyricsTimeline.plain(texts, secondary, this::translationOf);
             }
         } else if (hasText(currentLyrics)) {
             String readable = MusicUtil.getReadableLyrics(currentLyrics);
             items = LyricsTimeline.plain(Arrays.asList(readable.split("\n")),
-                    (i, text) -> secondaryText(null, text, i, romanize));
+                    (i, text) -> secondaryText(null, text, romanize), this::translationOf);
         } else if (hasText(currentDescription)) {
             // A podcast's description, in place of lyrics: ordinary text, not lyric-sized.
             items = LyricsTimeline.plain(Arrays.asList(MusicUtil.getReadableLyrics(currentDescription).split("\n")),
@@ -659,20 +659,24 @@ public class PlayerLyricsFragment extends Fragment {
         updateLyricsSourceButtonVisibility(hasLyrics);
     }
 
-    /** Background vocals, romanization and translation for one line, a row each. */
+    /** Background vocals and romanization for one line, a row each. */
     @Nullable
-    private String secondaryText(@Nullable String background, String text, int index, boolean romanize) {
+    private String secondaryText(@Nullable String background, String text, boolean romanize) {
         StringBuilder sb = new StringBuilder();
         if (background != null && !background.isEmpty()) sb.append(background);
         if (romanize) {
             String rom = LyricsRomanizer.romanize(text);
             if (rom != null && !rom.equals(text)) append(sb, rom);
         }
-        if (translatedLines != null && index < translatedLines.size()) {
-            String translation = translatedLines.get(index);
-            if (translation != null && !translation.trim().isEmpty()) append(sb, translation.trim());
-        }
         return sb.length() == 0 ? null : sb.toString();
+    }
+
+    /** The line at [index] translated, shown on its own under the romanization. */
+    @Nullable
+    private String translationOf(int index, String text) {
+        if (translatedLines == null || index >= translatedLines.size()) return null;
+        String translation = translatedLines.get(index);
+        return translation == null || translation.trim().isEmpty() ? null : translation.trim();
     }
 
     private static void append(StringBuilder sb, String row) {

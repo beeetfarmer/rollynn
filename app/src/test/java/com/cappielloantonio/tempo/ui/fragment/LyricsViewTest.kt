@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.MutableLiveData
@@ -162,6 +163,42 @@ class LyricsViewTest {
         assertEquals("(ooh)", secondary.text.toString())
         assertEquals(LyricsAdapter.SECONDARY_CURRENT, secondary.currentTextColor)
         assertEquals(View.GONE, holder(0).itemView.findViewById<View>(R.id.lyrics_line_secondary).visibility)
+    }
+
+    private fun translate(vararg lines: String?) {
+        PlayerLyricsFragment::class.java.getDeclaredField("translatedLines").apply { isAccessible = true }.set(fragment, lines.toList())
+        PlayerLyricsFragment::class.java.getDeclaredMethod("updatePanelContent").apply { isAccessible = true }.invoke(fragment)
+        idle()
+    }
+
+    @Test
+    fun theTranslationSitsOnItsOwnBelowTheOtherTextWithAGap() {
+        showSong()
+        translate("Primera línea", "Segunda línea", null, "Después")
+        frame(4500)
+
+        val row = holder(1).itemView
+        val secondary = row.findViewById<TextView>(R.id.lyrics_line_secondary)
+        val translation = row.findViewById<TextView>(R.id.lyrics_line_translation)
+        assertEquals("the other text keeps only its own", "(ooh)", secondary.text.toString())
+        assertEquals(View.VISIBLE, translation.visibility)
+        assertEquals("Segunda línea", translation.text.toString())
+        assertTrue("set apart by italics", translation.typeface.style and android.graphics.Typeface.ITALIC != 0)
+        val density = row.resources.displayMetrics.density
+        assertEquals("a gap from the text above", (12 * density).toInt(), (translation.layoutParams as ViewGroup.MarginLayoutParams).topMargin)
+        assertEquals(LyricsAdapter.SECONDARY_CURRENT, translation.currentTextColor)
+
+        val first = holder(0).itemView.findViewById<TextView>(R.id.lyrics_line_translation)
+        assertEquals("Primera línea", first.text.toString())
+        assertEquals("closer when nothing sits between", (6 * density).toInt(), (first.layoutParams as ViewGroup.MarginLayoutParams).topMargin)
+        assertEquals(LyricsAdapter.SECONDARY_OTHER, first.currentTextColor)
+    }
+
+    @Test
+    fun withoutATranslationThereIsNoTranslationRow() {
+        showSong()
+        frame(4500)
+        assertEquals(View.GONE, holder(1).itemView.findViewById<View>(R.id.lyrics_line_translation).visibility)
     }
 
     @Test
