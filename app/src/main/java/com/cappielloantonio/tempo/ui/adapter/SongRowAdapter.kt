@@ -28,9 +28,12 @@ sealed interface SongRow {
         val liked: Boolean = false,
         /** Set where rows move about (editing), so a moved row stays the same row. */
         val key: String? = null,
+        /** Small text at the end of the row, such as a downloaded song's size. */
+        val detail: String? = null,
     ) : SongRow
 
-    data class Header(val label: String) : SongRow
+    /** [letter]: an A–Z heading in the accent colour, rather than a quiet group label. */
+    data class Header(val label: String, val letter: Boolean = false) : SongRow
     data class Section(val title: Int, val subtitle: Int) : SongRow
     data class Recommendation(val song: Child, val added: Boolean) : SongRow
     data class Message(val title: Int, val hint: Int) : SongRow
@@ -90,7 +93,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
 
     override fun getItemViewType(position: Int) = when (getItem(position)) {
         is SongRow.Track, is SongRow.Recommendation -> SONG
-        is SongRow.Header -> HEADER
+        is SongRow.Header -> if ((getItem(position) as SongRow.Header).letter) LETTER else HEADER
         is SongRow.Section -> SECTION
         is SongRow.Message -> MESSAGE
     }
@@ -100,6 +103,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
         return when (viewType) {
             SONG -> SongHolder(ItemSongRowBinding.inflate(inflater, parent, false))
             HEADER -> Plain(inflater.inflate(R.layout.item_playlist_header, parent, false))
+            LETTER -> Plain(inflater.inflate(R.layout.item_library_letter, parent, false))
             SECTION -> Plain(inflater.inflate(R.layout.item_song_section, parent, false))
             else -> Plain(inflater.inflate(R.layout.item_playlist_empty, parent, false))
         }
@@ -163,6 +167,11 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
             b.songMarks.isVisible = (liked || rating > 0) && !editing
         }
 
+        private fun bindDetail(detail: String?) {
+            b.songDetail.isVisible = detail != null && !editing
+            b.songDetail.text = detail
+        }
+
         fun bindDownload(row: SongRow.Track) {
             val p = progress[row.song.id]
             val busy = p != null && p < 1f
@@ -175,6 +184,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
             bindSong(row.song, row.subtitle, row.downloaded)
             b.songAdd.isVisible = false
             bindMarks(row.song)
+            bindDetail(row.detail)
             bindDownload(row)
             b.songRemove.isVisible = editing
             b.songRemove.contentDescription = context.getString(R.string.playlist_remove_song, row.song.title)
@@ -208,6 +218,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
         fun bind(row: SongRow.Recommendation) {
             bindSong(row.song, row.song.artist.orEmpty(), false)
             b.songMarks.isVisible = false
+            bindDetail(null)
             b.songRemove.isVisible = false
             b.songDrag.isVisible = false
             b.songHeart.isVisible = false
@@ -255,6 +266,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
         private const val HEADER = 1
         private const val SECTION = 2
         private const val MESSAGE = 3
+        private const val LETTER = 4
         private val PLAYBACK = Any()
         private val DOWNLOAD = Any()
 
@@ -267,7 +279,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
         }
 
         private fun content(row: SongRow): String = when (row) {
-            is SongRow.Track -> listOf(row.song.title, row.song.coverArtId, row.subtitle, row.downloaded, row.liked, row.song.isExplicit).joinToString("|")
+            is SongRow.Track -> listOf(row.song.title, row.song.coverArtId, row.subtitle, row.downloaded, row.liked, row.song.isExplicit, row.detail).joinToString("|")
             is SongRow.Recommendation -> "${row.song.title}|${row.added}"
             else -> row.toString()
         }

@@ -26,13 +26,11 @@ import java.util.List;
 import java.util.Random;
 
 public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAdapter.ViewHolder> {
-    private static final int TYPE_GRID = 0;
-    private static final int TYPE_LIST = 1;
-
     private final ClickCallback click;
     private String currentFilter;
     private boolean showArtist;
-    private boolean listMode;
+    private boolean showYear;
+    private java.util.Set<String> downloaded = Collections.emptySet();
 
     private List<AlbumID3> albums;
     private List<AlbumID3> albumsFull;
@@ -48,8 +46,7 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        int layout = viewType == TYPE_LIST ? R.layout.item_library_catalogue_album_list : R.layout.item_library_catalogue_album;
-        View view = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_library_catalogue_album, parent, false);
         return new ViewHolder(view);
     }
 
@@ -58,8 +55,13 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
         AlbumID3 album = albums.get(position);
 
         holder.albumNameLabel.setText(album.getName());
-        holder.artistNameLabel.setText(album.getArtist());
+        holder.artistNameLabel.setText(showYear && album.getYear() != 0 ? album.getArtist() + " · " + album.getYear() : album.getArtist());
         holder.artistNameLabel.setVisibility(showArtist ? View.VISIBLE : View.GONE);
+        boolean isDownloaded = downloaded.contains(album.getId());
+        if (holder.downloadedBadge != null) holder.downloadedBadge.setVisibility(isDownloaded ? View.VISIBLE : View.GONE);
+        holder.itemView.setContentDescription(isDownloaded
+                ? holder.itemView.getContext().getString(R.string.album_downloaded_description, album.getName())
+                : album.getName());
 
         CustomGlideRequest.Builder
                 .from(holder.itemView.getContext(), album.getCoverArtId(), CustomGlideRequest.ResourceType.Album)
@@ -84,6 +86,7 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
      * @param shuffleSeed keeps the random order the same each time the list is shown
      */
     public void setItems(List<AlbumID3> albums, @Nullable String order, long shuffleSeed) {
+        showYear = Constants.ALBUM_ORDER_BY_YEAR.equals(order);
         albumsFull = new ArrayList<>(albums);
         if (order != null) sort(albumsFull, order, shuffleSeed);
         applyFilter();
@@ -97,7 +100,8 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
     private void applyFilter() {
         List<AlbumID3> matching = new ArrayList<>();
         for (AlbumID3 album : albumsFull) {
-            if (currentFilter.isEmpty() || (album.getName() != null && album.getName().toLowerCase().contains(currentFilter))) {
+            String text = (album.getName() != null ? album.getName() : "") + " " + (album.getArtist() != null ? album.getArtist() : "");
+            if (currentFilter.isEmpty() || text.toLowerCase().contains(currentFilter)) {
                 matching.add(album);
             }
         }
@@ -105,22 +109,17 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
         notifyDataSetChanged();
     }
 
-    @Override
-    public int getItemViewType(int position) {
-        return listMode ? TYPE_LIST : TYPE_GRID;
-    }
-
-    public void setListMode(boolean listMode) {
-        if (this.listMode != listMode) {
-            this.listMode = listMode;
-            notifyDataSetChanged();
-        }
+    /** Albums with songs downloaded get a badge on their cover. */
+    public void setDownloaded(java.util.Set<String> albumIds) {
+        downloaded = albumIds;
+        notifyDataSetChanged();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         ImageView albumCatalogueCoverImageView;
         TextView albumNameLabel;
         TextView artistNameLabel;
+        View downloadedBadge;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -128,9 +127,8 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
             albumCatalogueCoverImageView = itemView.findViewById(R.id.album_catalogue_cover_image_view);
             albumNameLabel = itemView.findViewById(R.id.album_name_label);
             artistNameLabel = itemView.findViewById(R.id.artist_name_label);
+            downloadedBadge = itemView.findViewById(R.id.album_downloaded);
 
-            albumNameLabel.setSelected(true);
-            artistNameLabel.setSelected(true);
 
             itemView.setOnClickListener(v -> onClick());
             itemView.setOnLongClickListener(v -> onLongClick());
@@ -168,7 +166,7 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
                 ));
                 break;
             case Constants.ALBUM_ORDER_BY_YEAR:
-                albums.sort(Comparator.comparing(AlbumID3::getYear));
+                albums.sort(Comparator.comparing(AlbumID3::getYear).reversed());
                 break;
             case Constants.ALBUM_ORDER_BY_RANDOM:
                 Collections.shuffle(albums, new Random(shuffleSeed));

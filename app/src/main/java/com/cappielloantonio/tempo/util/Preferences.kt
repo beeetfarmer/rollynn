@@ -132,7 +132,6 @@ object Preferences {
     const val METADATA_ALIGNMENT_RIGHT = "right"
     private const val HOME_SCREEN_TITLE = "home_screen_title"
     private const val HOME_SCREEN_TITLE_ENABLED = "home_screen_title_enabled"
-    private const val ALBUM_CATALOGUE_LIST_MODE = "album_catalogue_list_mode"
     private const val ARTIST_CATALOGUE_LIST_MODE = "artist_catalogue_list_mode"
     const val POPINN_SERVER_URL = "popinn_server_url"
     const val POPINN_EMAIL = "popinn_email"
@@ -1290,16 +1289,6 @@ object Preferences {
     @JvmStatic
     fun isHomeScreenTitleEnabled(): Boolean {
         return App.getInstance().preferences.getBoolean(HOME_SCREEN_TITLE_ENABLED, true)
-    }
-
-    @JvmStatic
-    fun isAlbumCatalogueListMode(): Boolean {
-        return App.getInstance().preferences.getBoolean(ALBUM_CATALOGUE_LIST_MODE, true)
-    }
-
-    @JvmStatic
-    fun setAlbumCatalogueListMode(listMode: Boolean) {
-        App.getInstance().preferences.edit().putBoolean(ALBUM_CATALOGUE_LIST_MODE, listMode).apply()
     }
 
     @JvmStatic

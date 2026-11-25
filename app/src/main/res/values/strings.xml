@@ -1062,4 +1062,45 @@
         <item quantity="other">rated %d stars</item>
     </plurals>
     <string name="playlist_add_refused">Couldn’t add the song: %1$s</string>
+    <string name="library_sort_by">Sort by</string>
+    <string name="library_jump_to">Jump to %1$s</string>
+    <string name="library_layout">Layout</string>
+    <string name="library_list_view">List view</string>
+    <string name="library_grid_view">Grid view</string>
+    <string name="album_sort_title">Title</string>
+    <string name="album_sort_artist">Artist</string>
+    <string name="album_sort_year">Release Year</string>
+    <string name="album_find_hint">Find in Albums</string>
+    <string name="album_no_match">No albums match.</string>
+    <string name="album_downloaded_description">%1$s, downloaded</string>
+    <string name="artist_find_hint">Find in Artists</string>
+    <string name="artist_no_match">No artists match.</string>
+    <string name="download_settings_description">Download settings</string>
+    <string name="download_collections">Collections</string>
+    <string name="download_songs">Songs</string>
+    <string name="download_find_collections_hint">Find in downloads</string>
+    <string name="download_find_songs_hint">Find in downloaded songs</string>
+    <string name="download_no_match">No downloaded songs match.</string>
+    <string name="download_sort_recent">Recently Downloaded</string>
+    <string name="download_sort_size">Size</string>
+    <string name="download_summary">%1$s · %2$s</string>
+    <plurals name="album_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="artist_count">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <plurals name="artist_album_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="download_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="album_sort_recently_added">Recently Added</string>
+    <string name="album_sort_recently_played">Recently Played</string>
+    <string name="album_sort_most_played">Most Played</string>
 </resources>

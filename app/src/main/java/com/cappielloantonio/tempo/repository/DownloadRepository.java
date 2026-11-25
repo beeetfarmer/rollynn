@@ -14,6 +14,10 @@ import java.util.List;
 public class DownloadRepository {
     private final DownloadDao downloadDao = AppDatabase.getInstance().downloadDao();
 
+    public LiveData<List<Download>> getLiveDownloadNewestFirst() {
+        return downloadDao.getAllNewestFirst();
+    }
+
     public LiveData<List<Download>> getLiveDownload() {
         return downloadDao.getAll();
     }

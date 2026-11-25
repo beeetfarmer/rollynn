@@ -17,6 +17,9 @@
         android:id="@+id/menu_download_group_by_year"
         android:title="@string/menu_group_by_year" />
     <item
+        android:id="@+id/menu_download_refresh"
+        android:title="@string/download_refresh_button_content_description" />
+    <item
         android:id="@+id/menu_download_set_directory"
         android:title="@string/download_directory_set" />
     <item

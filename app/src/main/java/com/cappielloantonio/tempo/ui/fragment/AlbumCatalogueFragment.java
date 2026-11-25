@@ -5,37 +5,39 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.PopupMenu;
-import android.widget.SearchView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.FragmentAlbumCatalogueBinding;
-import com.cappielloantonio.tempo.helper.recyclerview.GridItemDecoration;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.adapter.AlbumCatalogueAdapter;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.viewmodel.AlbumCatalogueViewModel;
+import com.cappielloantonio.tempo.model.Download;
+import com.cappielloantonio.tempo.repository.DownloadRepository;
+import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import kotlin.Unit;
 
 @OptIn(markerClass = UnstableApi.class)
 public class AlbumCatalogueFragment extends Fragment implements ClickCallback {
@@ -47,7 +49,6 @@ public class AlbumCatalogueFragment extends Fragment implements ClickCallback {
     private int spanCount = 2;
     private String currentSortOrder;
     private long shuffleSeed = System.nanoTime();
-    private GridItemDecoration gridDecoration;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -92,19 +93,58 @@ public class AlbumCatalogueFragment extends Fragment implements ClickCallback {
         albumCatalogueViewModel.loadAlbums();
     }
 
+    /** The sorts the pills offer, in order: the design's four, then the ones the app had already. */
+    static final String[] SORTS = {
+            Constants.ALBUM_ORDER_BY_RECENTLY_ADDED,
+            Constants.ALBUM_ORDER_BY_NAME,
+            Constants.ALBUM_ORDER_BY_ARTIST,
+            Constants.ALBUM_ORDER_BY_YEAR,
+            Constants.ALBUM_ORDER_BY_RECENTLY_PLAYED,
+            Constants.ALBUM_ORDER_BY_MOST_PLAYED,
+            Constants.ALBUM_ORDER_BY_RANDOM,
+    };
+    private static final int[] SORT_LABELS = {
+            R.string.album_sort_recently_added,
+            R.string.album_sort_title,
+            R.string.album_sort_artist,
+            R.string.album_sort_year,
+            R.string.album_sort_recently_played,
+            R.string.album_sort_most_played,
+            R.string.menu_sort_random,
+    };
+
     private void initAppBar() {
-        // Inline filter box on the header row (replaces the old toolbar SearchView).
-        bind.albumFilterEditText.addTextChangedListener(new android.text.TextWatcher() {
+        bind.albumHeader.libraryTitle.setText(R.string.library_title_album);
+        LibraryPage.bindBackLink(this, bind.albumHeader.libraryBack);
+        bind.albumFind.libraryFind.setHint(R.string.album_find_hint);
+        bind.albumFind.libraryFind.addTextChangedListener(new android.text.TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (albumAdapter != null) albumAdapter.setQuery(s);
+                if (albumAdapter != null) {
+                    albumAdapter.setQuery(s);
+                    updateEmpty();
+                }
             }
 
             @Override
             public void afterTextChanged(android.text.Editable s) { }
+        });
+        bindSorts();
+    }
+
+    private void bindSorts() {
+        List<String> labels = new ArrayList<>();
+        for (int label : SORT_LABELS) labels.add(getString(label));
+        int selected = Math.max(0, Arrays.asList(SORTS).indexOf(currentSortOrder));
+        LibraryPage.bindPills(bind.albumSorts, labels, selected, i -> {
+            currentSortOrder = SORTS[i];
+            Preferences.setAlbumSortOrder(currentSortOrder);
+            shuffleSeed = System.nanoTime();
+            showAlbums();
+            return Unit.INSTANCE;
         });
     }
 
@@ -115,52 +155,22 @@ public class AlbumCatalogueFragment extends Fragment implements ClickCallback {
         albumAdapter = new AlbumCatalogueAdapter(this, true);
         albumAdapter.setStateRestorationPolicy(RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY);
         bind.albumCatalogueRecyclerView.setAdapter(albumAdapter);
-
-        applyViewMode();
+        bind.albumCatalogueRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), spanCount));
 
         albumCatalogueViewModel.getAlbumList().observe(getViewLifecycleOwner(), albums -> {
             if (isLoading()) showAlbums();
-            updateSortIndicator();
+        });
+
+        new DownloadRepository().getLiveDownload().observe(getViewLifecycleOwner(), downloads -> {
+            Set<String> ids = new HashSet<>();
+            for (Download d : downloads) if (d.getAlbumId() != null) ids.add(d.getAlbumId());
+            albumAdapter.setDownloaded(ids);
         });
 
         bind.albumCatalogueRecyclerView.setOnTouchListener((v, event) -> {
             hideKeyboard(v);
             return false;
         });
-
-        bind.albumListSortImageView.setOnClickListener(view -> showPopupMenu(view, R.menu.sort_album_popup_menu));
-        bind.albumViewModeImageView.setOnClickListener(view -> toggleViewMode());
-    }
-
-    private void applyViewMode() {
-        boolean listMode = Preferences.isAlbumCatalogueListMode();
-
-        if (gridDecoration != null) {
-            bind.albumCatalogueRecyclerView.removeItemDecoration(gridDecoration);
-            gridDecoration = null;
-        }
-
-        if (listMode) {
-            bind.albumCatalogueRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        } else {
-            bind.albumCatalogueRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), spanCount));
-            gridDecoration = new GridItemDecoration(spanCount, 20, false);
-            bind.albumCatalogueRecyclerView.addItemDecoration(gridDecoration);
-        }
-
-        albumAdapter.setListMode(listMode);
-        updateViewModeIcon(listMode);
-    }
-
-    private void toggleViewMode() {
-        Preferences.setAlbumCatalogueListMode(!Preferences.isAlbumCatalogueListMode());
-        applyViewMode();
-    }
-
-    private void updateViewModeIcon(boolean listMode) {
-        if (bind == null) return;
-        ((com.google.android.material.button.MaterialButton) bind.albumViewModeImageView)
-                .setIconResource(listMode ? R.drawable.ic_view_grid : R.drawable.ic_view_list);
     }
 
     private boolean isLoading() {
@@ -169,98 +179,29 @@ public class AlbumCatalogueFragment extends Fragment implements ClickCallback {
 
     /** Pages are shown in the server's order while loading, and sorted once they are all in. */
     private void showAlbums() {
-        albumAdapter.setItems(
-                albumCatalogueViewModel.getAlbumList().getValue(),
-                isLoading() ? null : currentSortOrder,
-                shuffleSeed);
+        List<AlbumID3> all = albumCatalogueViewModel.getAlbumList().getValue();
+        albumAdapter.setItems(all, isLoading() ? null : currentSortOrder, shuffleSeed);
+        int count = all != null ? all.size() : 0;
+        if (bind != null) bind.albumHeader.libraryCount.setText(getResources().getQuantityString(R.plurals.album_count, count, count));
+        updateEmpty();
+    }
+
+    private void updateEmpty() {
+        if (bind == null) return;
+        boolean filtering = bind.albumFind.libraryFind.getText().toString().trim().length() > 0;
+        bind.albumNoMatch.setVisibility(filtering && albumAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
     private void initProgressLoader() {
         albumCatalogueViewModel.getLoadingStatus().observe(getViewLifecycleOwner(), isLoading -> {
-            if (isLoading) {
-                bind.albumListSortImageView.setEnabled(false);
-                bind.albumListProgressLoader.setVisibility(View.VISIBLE);
-            } else {
-                bind.albumListSortImageView.setEnabled(true);
-                bind.albumListProgressLoader.setVisibility(View.GONE);
-                showAlbums();
-                updateSortIndicator();
-            }
+            bind.albumListProgressLoader.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+            if (!isLoading) showAlbums();
         });
-    }
-
-    private void updateSortIndicator() {
-        if (bind == null) return;
-
-        String sortText = getSortDisplayText(currentSortOrder);
-        bind.albumListSortTextView.setText(sortText);
-        bind.albumListSortTextView.setVisibility(View.VISIBLE);
-    }
-
-    private String getSortDisplayText(String sortOrder) {
-        if (sortOrder == null) return "";
-        
-        switch (sortOrder) {
-            case Constants.ALBUM_ORDER_BY_NAME:
-                return getString(R.string.menu_sort_name);
-            case Constants.ALBUM_ORDER_BY_ARTIST:
-                return getString(R.string.menu_group_by_artist);
-            case Constants.ALBUM_ORDER_BY_YEAR:
-                return getString(R.string.menu_sort_year);
-            case Constants.ALBUM_ORDER_BY_RANDOM:
-                return getString(R.string.menu_sort_random);
-            case Constants.ALBUM_ORDER_BY_RECENTLY_ADDED:
-                return getString(R.string.menu_sort_recently_added);
-            case Constants.ALBUM_ORDER_BY_RECENTLY_PLAYED:
-                return getString(R.string.menu_sort_recently_played);
-            case Constants.ALBUM_ORDER_BY_MOST_PLAYED:
-                return getString(R.string.menu_sort_most_played);
-            default:
-                return "";
-        }
     }
 
     private void hideKeyboard(View view) {
         InputMethodManager imm = (InputMethodManager) requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE);
         imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-    }
-
-    private void showPopupMenu(View view, int menuResource) {
-        PopupMenu popup = new PopupMenu(requireContext(), view);
-        popup.getMenuInflater().inflate(menuResource, popup.getMenu());
-
-        popup.setOnMenuItemClickListener(menuItem -> {
-            String newSortOrder = null;
-            
-            if (menuItem.getItemId() == R.id.menu_album_sort_name) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_NAME;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_artist) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_ARTIST;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_year) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_YEAR;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_random) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_RANDOM;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_recently_added) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_RECENTLY_ADDED;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_recently_played) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_RECENTLY_PLAYED;
-            } else if (menuItem.getItemId() == R.id.menu_album_sort_most_played) {
-                newSortOrder = Constants.ALBUM_ORDER_BY_MOST_PLAYED;
-            }
-
-            if (newSortOrder != null) {
-                currentSortOrder = newSortOrder;
-                Preferences.setAlbumSortOrder(newSortOrder);
-                shuffleSeed = System.nanoTime();
-                showAlbums();
-                updateSortIndicator();
-                return true;
-            }
-
-            return false;
-        });
-
-        popup.show();
     }
 
     @Override

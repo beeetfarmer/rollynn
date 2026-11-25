@@ -116,6 +116,18 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- A downloaded song's size, on Downloads. -->
+    <TextView
+        android:id="@+id/song_detail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFamily="@font/inter_semi_bold"
+        android:fontFeatureSettings="tnum"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
     <!-- Liked and rated, as the old song rows showed them. -->
     <LinearLayout
         android:id="@+id/song_marks"

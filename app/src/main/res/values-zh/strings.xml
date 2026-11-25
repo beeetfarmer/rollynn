@@ -1049,4 +1049,41 @@
         <item quantity="other">评分 %d 星</item>
     </plurals>
     <string name="playlist_add_refused">无法添加歌曲：%1$s</string>
+    <string name="library_sort_by">排序方式</string>
+    <string name="library_jump_to">跳转到 %1$s</string>
+    <string name="library_layout">布局</string>
+    <string name="library_list_view">列表视图</string>
+    <string name="library_grid_view">网格视图</string>
+    <string name="album_sort_title">标题</string>
+    <string name="album_sort_artist">艺术家</string>
+    <string name="album_sort_year">发行年份</string>
+    <string name="album_find_hint">在专辑中查找</string>
+    <string name="album_no_match">没有匹配的专辑。</string>
+    <string name="album_downloaded_description">%1$s，已下载</string>
+    <string name="artist_find_hint">在艺术家中查找</string>
+    <string name="artist_no_match">没有匹配的艺术家。</string>
+    <string name="download_settings_description">下载设置</string>
+    <string name="download_collections">合集</string>
+    <string name="download_songs">歌曲</string>
+    <string name="download_find_collections_hint">在下载中查找</string>
+    <string name="download_find_songs_hint">在已下载的歌曲中查找</string>
+    <string name="download_no_match">没有匹配的已下载歌曲。</string>
+    <string name="download_sort_recent">最近下载</string>
+    <string name="download_sort_size">大小</string>
+    <string name="download_summary">%1$s · %2$s</string>
+    <plurals name="album_count">
+        <item quantity="other">%d 张专辑</item>
+    </plurals>
+    <plurals name="artist_count">
+        <item quantity="other">%d 位艺术家</item>
+    </plurals>
+    <plurals name="artist_album_count">
+        <item quantity="other">%d 张专辑</item>
+    </plurals>
+    <plurals name="download_song_count">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <string name="album_sort_recently_added">最近添加</string>
+    <string name="album_sort_recently_played">最近播放</string>
+    <string name="album_sort_most_played">最常播放</string>
 </resources>

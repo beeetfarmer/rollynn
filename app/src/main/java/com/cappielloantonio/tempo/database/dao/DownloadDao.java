@@ -20,6 +20,10 @@ public interface DownloadDao {
     @Query("SELECT * FROM download WHERE download_state = 1 ORDER BY artist, album, disc_number, track ASC")
     List<Download> getAllSync();
 
+    /** Newest first: a song gets a new row each time it's downloaded. */
+    @Query("SELECT * FROM download WHERE download_state = 1 ORDER BY rowid DESC")
+    LiveData<List<Download>> getAllNewestFirst();
+
     @Query("SELECT * FROM download WHERE id = :id")
     Download getOne(String id);
 

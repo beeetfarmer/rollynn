@@ -106,7 +106,7 @@ class AlbumCatalogueBackNavigationTest {
     }
 
     private fun type(text: String) {
-        activity.findViewById<EditText>(R.id.album_filter_edit_text).setText(text)
+        activity.findViewById<EditText>(R.id.library_find).setText(text)
         idle()
     }
 
@@ -139,16 +139,6 @@ class AlbumCatalogueBackNavigationTest {
             leaveAndComeBack()
             assertEquals("trip $it", 3, shown().size)
         }
-    }
-
-    @Test
-    fun theListSurvivesInListMode() {
-        Preferences.setAlbumCatalogueListMode(true)
-        openList()
-
-        leaveAndComeBack()
-
-        assertEquals(3, shown().size)
     }
 
     @Test

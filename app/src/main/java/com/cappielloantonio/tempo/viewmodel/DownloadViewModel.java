@@ -31,6 +31,10 @@ public class DownloadViewModel extends AndroidViewModel {
     private final MutableLiveData<ArrayList<DownloadStack>> viewStack = new MutableLiveData<>(null);
     private final MutableLiveData<Integer> refreshResult = new MutableLiveData<>();
 
+    /** Which half of Downloads shows, and how its songs sort, for as long as the app runs. */
+    public boolean showSongs = false;
+    public com.cappielloantonio.tempo.util.DownloadedSongSort songSort = com.cappielloantonio.tempo.util.DownloadedSongSort.TITLE;
+
     public DownloadViewModel(@NonNull Application application) {
         super(application);
 

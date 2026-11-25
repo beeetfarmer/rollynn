@@ -91,13 +91,15 @@ class TabHeaderScrollTest {
     }
 
     @Test
-    fun downloadsTitleAndFilterScrollAway() {
+    fun downloadsHeaderScrollsAway() {
         val root = open(R.id.downloadFragment)
-        val title = root.findViewById<View>(R.id.toolbar_title)
+        // Title, Collections | Songs and each half's controls move as one block.
+        val header = root.findViewById<View>(R.id.download_title).parent.parent as View
 
-        assertScrollsAway(title, "title")
-        assertScrollsAway(root.findViewById(R.id.download_downloaded_sector), "filter bar")
-        assertScrollingSibling(title.parent as AppBarLayout)
+        assertScrollsAway(header, "header")
+        assertTrue(root.findViewById<View>(R.id.download_songs_controls).parent === header)
+        assertTrue(root.findViewById<View>(R.id.download_collections_controls).parent === header)
+        assertScrollingSibling(header.parent as AppBarLayout)
         assertTrue(
             "the list passes its scrolling on",
             root.findViewById<View>(R.id.downloaded_recycler_view).isNestedScrollingEnabled,

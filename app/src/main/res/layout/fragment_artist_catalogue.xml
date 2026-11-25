@@ -1,104 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface">
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/artist_app_bar"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp">
 
-        <com.google.android.material.appbar.AppBarLayout
-            android:id="@+id/app_bar_layout"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:orientation="vertical"
+            android:paddingBottom="6dp"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
+
+            <include
+                android:id="@+id/artist_header"
+                layout="@layout/view_library_header" />
 
             <LinearLayout
-                android:id="@+id/artist_info_sector"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="?attr/colorSurface"
-                app:layout_scrollFlags="scroll|exitUntilCollapsed|snap">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="20dp">
 
-                <TextView
-                    style="@style/TabScreenTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/artist_catalogue_title_expanded" />
+                <include
+                    android:id="@+id/artist_find"
+                    layout="@layout/view_library_find"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_layout_toggle"
+                    android:contentDescription="@string/library_layout"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="12dp">
+                    android:padding="3dp">
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/artist_filter_input_layout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginEnd="12dp"
-                        android:hint="@string/playlist_filter_hint"
-                        app:startIconDrawable="@drawable/ic_search"
-                        app:boxCornerRadiusTopStart="28dp"
-                        app:boxCornerRadiusTopEnd="28dp"
-                        app:boxCornerRadiusBottomStart="28dp"
-                        app:boxCornerRadiusBottomEnd="28dp">
+                    <ImageButton
+                        android:id="@+id/artist_view_list"
+                        android:layout_width="38dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_layout_toggle_option"
+                        android:contentDescription="@string/library_list_view"
+                        android:src="@drawable/ic_view_list"
+                        app:tint="@color/layout_toggle_icon" />
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/artist_filter_edit_text"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:inputType="text"
-                            android:imeOptions="actionDone"
-                            android:maxLines="1"
-                            android:singleLine="true" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <Button
-                        android:id="@+id/artist_view_mode_image_view"
-                        style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:layout_marginEnd="8dp"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        app:cornerRadius="30dp"
-                        app:icon="@drawable/ic_view_grid" />
-
-                    <Button
-                        android:id="@+id/artist_list_sort_image_view"
-                        style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        app:cornerRadius="30dp"
-                        app:icon="@drawable/ic_sort_list" />
+                    <ImageButton
+                        android:id="@+id/artist_view_grid"
+                        android:layout_width="38dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="2dp"
+                        android:background="@drawable/bg_layout_toggle_option"
+                        android:contentDescription="@string/library_grid_view"
+                        android:src="@drawable/ic_view_grid"
+                        app:tint="@color/layout_toggle_icon" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.appbar.AppBarLayout>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/artist_catalogue_recycler_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="12dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="@dimen/global_padding_bottom"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-</LinearLayout>
+            android:paddingTop="4dp"
+            android:paddingBottom="@dimen/global_padding_bottom" />
+
+        <LinearLayout
+            android:id="@+id/artist_rail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="2dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/artist_no_match"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="center"
+            android:padding="30dp"
+            android:text="@string/artist_no_match"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

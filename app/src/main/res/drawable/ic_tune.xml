@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two sliders, for settings. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,7h10M18,7h2M4,17h2M10,17h10"
+        android:strokeWidth="2.2"
+        android:strokeColor="@color/titleTextColor"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M16,5a2,2 0,1 1,0 4a2,2 0,1 1,0 -4zM8,15a2,2 0,1 1,0 4a2,2 0,1 1,0 -4z"
+        android:strokeWidth="2.2"
+        android:strokeColor="@color/titleTextColor" />
+</vector>
