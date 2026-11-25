@@ -161,9 +161,9 @@ class PlaylistCatalogueFragmentTest {
 
         view<View>(R.id.playlists_filter_playlists).performClick()
         assertEquals(listOf("Delta", "Alpha", "Bravo", "Charlie"), names(rows { names(it).size == 4 }))
-
-        view<View>(R.id.playlists_filter_mine).performClick()
-        assertEquals(listOf("Delta", "Alpha", "Bravo"), names(rows { names(it).size == 3 }))
+        val pills = view<com.google.android.material.chip.ChipGroup>(R.id.playlists_filters)
+        assertEquals(listOf("All", "Folders", "Playlists", "Downloaded"),
+            (0 until pills.childCount).map { (pills.getChildAt(it) as TextView).text.toString() })
     }
 
     @Test

@@ -52,7 +52,6 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         R.id.playlists_filter_all to PlaylistFilter.ALL,
         R.id.playlists_filter_folders to PlaylistFilter.FOLDERS,
         R.id.playlists_filter_playlists to PlaylistFilter.PLAYLISTS,
-        R.id.playlists_filter_mine to PlaylistFilter.MINE,
         R.id.playlists_filter_downloaded to PlaylistFilter.DOWNLOADED,
     )
 

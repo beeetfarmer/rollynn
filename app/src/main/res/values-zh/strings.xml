@@ -924,7 +924,6 @@
     <string name="playlist_filter_all">全部</string>
     <string name="playlist_filter_folders">文件夹</string>
     <string name="playlist_filter_playlists">播放列表</string>
-    <string name="playlist_filter_mine">你创建的</string>
     <string name="playlist_filter_downloaded">已下载</string>
     <string name="playlist_tile_liked">喜欢的歌曲</string>
     <string name="playlist_tile_downloads">下载</string>

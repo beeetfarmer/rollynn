@@ -152,14 +152,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/playlist_filter_playlists" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/playlists_filter_mine"
-                        style="@style/SearchPill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/playlist_filter_mine" />
-
                     <com.google.android.material.chip.Chip
                         android:id="@+id/playlists_filter_downloaded"
                         style="@style/SearchPill"

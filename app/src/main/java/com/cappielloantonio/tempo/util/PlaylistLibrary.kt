@@ -5,7 +5,7 @@ import com.cappielloantonio.tempo.model.PlaylistFolder
 import com.cappielloantonio.tempo.model.PlaylistFolderEntry
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 
-enum class PlaylistFilter { ALL, FOLDERS, PLAYLISTS, MINE, DOWNLOADED }
+enum class PlaylistFilter { ALL, FOLDERS, PLAYLISTS, DOWNLOADED }
 
 enum class PlaylistSort(val label: Int) {
     UPDATED(R.string.playlist_sort_updated),
@@ -114,7 +114,6 @@ class PlaylistLibrary(
             PlaylistFilter.ALL -> if (q.isEmpty()) playlistsIn(null) else playlists
             PlaylistFilter.FOLDERS -> emptyList()
             PlaylistFilter.PLAYLISTS -> playlists
-            PlaylistFilter.MINE -> playlists.filter(::isMine)
             PlaylistFilter.DOWNLOADED -> playlists.filter { it.id in downloadedIds }
         }.filter { matches(it.name) }.sortedWith(playlistOrder(sort))
 

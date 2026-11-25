@@ -78,9 +78,9 @@ class PlaylistLibraryTest {
     }
 
     @Test
-    fun madeByYouMatchesTheOwnerIgnoringCase() {
-        val rows = library().rows(PlaylistFilter.MINE, PlaylistSort.NAME, "", withHeaders = false)
-        assertEquals(listOf("Alpha", "Bravo", "Charlie", "Delta"), names(rows))
+    fun ownershipMatchesTheUserIgnoringCase() {
+        assertTrue(library().isMine(playlist("x", owner = "Me")))
+        assertFalse(library().isMine(playlist("y", owner = "riya")))
     }
 
     @Test
@@ -107,8 +107,7 @@ class PlaylistLibraryTest {
     @Test
     fun aSearchStaysWithinTheFilter() {
         assertEquals(emptyList<String>(), names(library().rows(PlaylistFilter.FOLDERS, PlaylistSort.NAME, "alpha", withHeaders = false)))
-        assertEquals(emptyList<String>(), names(library().rows(PlaylistFilter.MINE, PlaylistSort.NAME, "echo", withHeaders = false)))
-    }
+            }
 
     @Test
     fun emptySectionsLeaveOutTheirHeader() {

@@ -932,7 +932,6 @@
     <string name="playlist_filter_all">All</string>
     <string name="playlist_filter_folders">Folders</string>
     <string name="playlist_filter_playlists">Playlists</string>
-    <string name="playlist_filter_mine">Made by You</string>
     <string name="playlist_filter_downloaded">Downloaded</string>
     <string name="playlist_tile_liked">Liked Songs</string>
     <string name="playlist_tile_downloads">Downloads</string>
