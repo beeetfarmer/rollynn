@@ -259,7 +259,7 @@ class PlaylistRepositoryTest {
 
     @Test
     fun addingSongsSendsThemAndRefreshes() {
-        `when`(client.updatePlaylist(any(), any(), any(), any(), any())).thenAnswerOk()
+        `when`(client.updatePlaylist(any(), any(), any(), any(), any())).thenAnswerOk("""{"status":"ok"}""")
         val recorder = Recorder()
 
         repository.addSongToPlaylist("p1", arrayListOf("a"), false, recorder)
@@ -276,6 +276,19 @@ class PlaylistRepositoryTest {
         repository.addSongToPlaylist("p1", arrayListOf("a"), true)
 
         verify(client).updatePlaylist("p1", null, true, arrayListOf("a"), null)
+    }
+
+    @Test
+    fun aChangeTheServerRefusesIsAFailureNotASuccess() {
+        // A smart playlist or someone else's: HTTP 200, but status "failed".
+        `when`(client.updatePlaylist(any(), any(), any(), any(), any()))
+            .thenAnswerOk("""{"status":"failed","error":{"code":50,"message":"not authorized"}}""")
+        val recorder = Recorder()
+
+        repository.addSongToPlaylist("p1", arrayListOf("a"), false, recorder)
+        repository.removeSongFromPlaylist("p1", 0, recorder)
+
+        assertEquals(listOf("failure", "failure"), recorder.events)
     }
 
     @Test
@@ -302,7 +315,7 @@ class PlaylistRepositoryTest {
 
     @Test
     fun removingASongSendsItsIndexAndRefreshes() {
-        `when`(client.updatePlaylist(any(), any(), any(), any(), any())).thenAnswerOk()
+        `when`(client.updatePlaylist(any(), any(), any(), any(), any())).thenAnswerOk("""{"status":"ok"}""")
         val recorder = Recorder()
 
         repository.removeSongFromPlaylist("p1", 4, recorder)

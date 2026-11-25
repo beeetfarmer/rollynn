@@ -222,6 +222,16 @@ public class PlaylistRepository {
         return playlistLiveData;
     }
 
+    /**
+     * The server answers a refused change (a smart playlist, someone else's) with HTTP 200 and
+     * status "failed", so a 200 alone doesn't mean the playlist changed.
+     */
+    public static boolean isOk(Response<ApiResponse> response) {
+        return response.isSuccessful() && response.body() != null
+                && response.body().getSubsonicResponse() != null
+                && "ok".equals(response.body().getSubsonicResponse().getStatus());
+    }
+
     public interface AddToPlaylistCallback {
         void onSuccess();
         void onFailure();
@@ -239,9 +249,10 @@ public class PlaylistRepository {
                     .enqueue(new Callback<ApiResponse>() {
                         @Override
                         public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                            if (response.isSuccessful()) notifyPlaylistChanged();
+                            boolean ok = isOk(response);
+                            if (ok) notifyPlaylistChanged();
                             if (callback != null) {
-                                if (response.isSuccessful()) callback.onSuccess();
+                                if (ok) callback.onSuccess();
                                 else callback.onFailure();
                             }
                         }
@@ -267,9 +278,10 @@ public class PlaylistRepository {
                 .enqueue(new Callback<ApiResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful()) notifyPlaylistChanged();
+                        boolean ok = isOk(response);
+                        if (ok) notifyPlaylistChanged();
                         if (callback != null) {
-                            if (response.isSuccessful()) callback.onSuccess();
+                            if (ok) callback.onSuccess();
                             else callback.onFailure();
                         }
                     }
@@ -334,7 +346,7 @@ public class PlaylistRepository {
     }
 
     @androidx.media3.common.util.UnstableApi
-    private void updateLocalPinnedPlaylistName(String id, String newName) {
+    public void updateLocalPinnedPlaylistName(String id, String newName) {
         new Thread(() -> {
             List<Playlist> pinned = playlistDao.getAllSync();
             if (pinned != null) {
