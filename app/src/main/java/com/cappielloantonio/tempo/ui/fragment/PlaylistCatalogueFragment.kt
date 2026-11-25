@@ -214,7 +214,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder, anchor)
 
     override fun onLiked() {
-        findNavController().navigate(R.id.songListPageFragment, bundleOf(Constants.MEDIA_STARRED to Constants.MEDIA_STARRED))
+        findNavController().navigate(R.id.likedSongsFragment)
     }
 
     override fun onDownloads() {

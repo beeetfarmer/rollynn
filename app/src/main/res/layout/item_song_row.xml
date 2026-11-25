@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song in a playlist, Liked Songs or the recommendations: rounded so the now-playing highlight reads as a card. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="8dp"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:orientation="horizontal"
+    android:paddingVertical="8dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="0dp">
+
+    <!-- Edit mode: takes the song out of the playlist. -->
+    <ImageButton
+        android:id="@+id/song_remove"
+        android:layout_width="40dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="-8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_remove_circle"
+        android:visibility="gone"
+        app:tint="?attr/colorError" />
+
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/song_cover"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/SearchShape.R8" />
+
+        <View
+            android:id="@+id/song_cover_dim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_song_cover_dim"
+            android:visibility="gone" />
+
+        <com.cappielloantonio.tempo.ui.view.EqualizerView
+            android:id="@+id/song_equalizer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Long titles wrap to a second line instead of losing their end. -->
+        <TextView
+            android:id="@+id/song_title"
+            style="@style/SearchRowTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="2" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/song_explicit"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_search_badge"
+                android:fontFamily="@font/inter_extra_bold"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:includeFontPadding="false"
+                android:paddingHorizontal="4dp"
+                android:text="@string/search_explicit_badge"
+                android:textColor="?attr/colorSurface"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/song_downloaded"
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_playlist_download_badge"
+                android:importantForAccessibility="no"
+                android:padding="2dp"
+                android:src="@drawable/ic_download"
+                app:tint="?attr/colorOnPrimary" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/song_download_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                app:indicatorSize="13dp"
+                app:trackThickness="2dp" />
+
+            <TextView
+                android:id="@+id/song_subtitle"
+                style="@style/SearchRowSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Liked and rated, as the old song rows showed them. -->
+    <LinearLayout
+        android:id="@+id/song_marks"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/song_liked"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:src="@drawable/ic_favorite"
+            app:tint="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/song_rating"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.05"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/song_heart"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="11dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_favorite"
+        android:visibility="gone"
+        app:tint="?attr/colorPrimary" />
+
+    <FrameLayout
+        android:id="@+id/song_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/song_add_icon"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_song_add_toggle"
+            android:duplicateParentState="true"
+            android:importantForAccessibility="no"
+            android:padding="7dp"
+            android:src="@drawable/ic_add" />
+    </FrameLayout>
+
+    <ImageButton
+        android:id="@+id/song_more"
+        android:layout_width="40dp"
+        android:layout_height="44dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_more_horiz"
+        app:tint="?attr/colorOnSurfaceVariant" />
+
+    <!-- Edit mode: drag to reorder. -->
+    <ImageView
+        android:id="@+id/song_drag"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:padding="10dp"
+        android:src="@drawable/ic_drag_handle"
+        android:visibility="gone"
+        app:tint="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

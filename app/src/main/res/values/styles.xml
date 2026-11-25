@@ -173,6 +173,11 @@
         <item name="cornerSize">12dp</item>
     </style>
 
+    <style name="SearchShape.R18" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
     <style name="SearchShape.R14" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">14dp</item>

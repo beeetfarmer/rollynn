@@ -674,8 +674,12 @@ public class MainActivity extends BaseActivity {
             ) {
                 bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
+            // A menu sheet or dialog opens over the page, which keeps its own bars and dock tab.
+            if (destination instanceof androidx.navigation.FloatingWindow) return;
             pageStatusBarColor = null;
-            if (!playerBarsExpanded) applySystemBarColors();
+            // An edge-to-edge page restores the bars itself when it's left (onPause); painting
+            // them here would turn its see-through status bar solid, e.g. coming back from a menu.
+            if (!playerBarsExpanded && !immersiveBars) applySystemBarColors();
             updateDockActiveState(destination.getId());
         });
 

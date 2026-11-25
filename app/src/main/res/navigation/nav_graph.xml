@@ -313,7 +313,17 @@
         android:id="@+id/playlistPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.PlaylistPageFragment"
         android:label="PlaylistPageFragment"
-        tools:layout="@layout/fragment_playlist_page" />
+        tools:layout="@layout/fragment_song_page" />
+    <fragment
+        android:id="@+id/playlistEditFragment"
+        android:name="com.cappielloantonio.tempo.ui.fragment.PlaylistEditFragment"
+        android:label="PlaylistEditFragment"
+        tools:layout="@layout/fragment_song_page" />
+    <fragment
+        android:id="@+id/likedSongsFragment"
+        android:name="com.cappielloantonio.tempo.ui.fragment.LikedSongsFragment"
+        android:label="LikedSongsFragment"
+        tools:layout="@layout/fragment_song_page" />
     <fragment
         android:id="@+id/podcastChannelCatalogueFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.PodcastChannelCatalogueFragment"

@@ -11,13 +11,13 @@ import androidx.annotation.OptIn
 import androidx.fragment.app.Fragment
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaBrowser
+import androidx.navigation.fragment.findNavController
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.model.PlaylistFolder
 import com.cappielloantonio.tempo.repository.SharingRepository
 import com.cappielloantonio.tempo.service.MediaManager
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.ui.activity.MainActivity
-import com.cappielloantonio.tempo.ui.dialog.PlaylistEditorDialog
 import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderChooserDialog
 import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderEditorDialog
 import com.cappielloantonio.tempo.util.Constants
@@ -63,7 +63,16 @@ class PlaylistActions(
 
     // Menus
 
-    fun playlistMenu(row: LibraryRow.Item, anchor: View) {
+    /**
+     * The playlist's menu. A playlist's own page adds [extras] at the end and leaves through
+     * [onDeleted] when the playlist is deleted.
+     */
+    fun playlistMenu(
+        row: LibraryRow.Item,
+        anchor: View,
+        extras: List<Pair<Int, () -> Unit>> = emptyList(),
+        onDeleted: (() -> Unit)? = null,
+    ) {
         val playlist = row.playlist
         val offline = NetworkUtil.isServerUnreachable()
         val popup = PopupMenu(context, anchor)
@@ -77,6 +86,7 @@ class PlaylistActions(
         if (row.mine && !offline) menu.add(0, EDIT, 5, R.string.menu_edit)
         if (!offline) menu.add(0, SHARE, 6, R.string.playlist_share)
         if (row.mine && !offline) menu.add(0, DELETE, 7, R.string.menu_delete)
+        extras.forEachIndexed { i, (label, _) -> menu.add(0, EXTRA + i, 8 + i, label) }
         popup.setOnMenuItemClickListener {
             when (it.itemId) {
                 PLAY_NEXT -> enqueue(playlist, true)
@@ -88,11 +98,10 @@ class PlaylistActions(
                 REMOVE_DOWNLOAD -> confirmRemoveDownloads(playlist)
                 PIN -> pinPlaylist(playlist, !row.pinned)
                 MOVE -> movePlaylist(playlist)
-                EDIT -> PlaylistEditorDialog(null).apply {
-                    arguments = Bundle().apply { putParcelable(Constants.PLAYLIST_OBJECT, playlist) }
-                }.show(fragment.parentFragmentManager, null)
+                EDIT -> edit(playlist)
                 SHARE -> share(playlist)
-                DELETE -> confirmDeletePlaylist(playlist)
+                DELETE -> confirmDeletePlaylist(playlist, onDeleted)
+                else -> extras.getOrNull(it.itemId - EXTRA)?.second?.invoke()
             }
             true
         }
@@ -237,27 +246,35 @@ class PlaylistActions(
 
     // Playlists
 
-    private fun confirmRemoveDownloads(playlist: Playlist) {
+    /** The edit page: name, description, reorder and remove songs. */
+    fun edit(playlist: Playlist) {
+        fragment.findNavController().navigate(R.id.playlistEditFragment, Bundle().apply { putParcelable(Constants.PLAYLIST_OBJECT, playlist) })
+    }
+
+    fun confirmRemoveDownloads(playlist: Playlist, done: Runnable? = null) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.playlist_remove_downloads)
             .setMessage(R.string.playlist_remove_downloads_confirm)
             .setPositiveButton(R.string.playlist_editor_dialog_neutral_button) { _, _ ->
-                PlaylistTracks.removeDownloads(context, playlist.id)
+                PlaylistTracks.removeDownloads(context, playlist.id, done)
             }
             .setNegativeButton(R.string.playlist_editor_dialog_negative_button, null)
             .show()
     }
 
-    private fun confirmDeletePlaylist(playlist: Playlist) {
+    fun confirmDeletePlaylist(playlist: Playlist, onDeleted: (() -> Unit)?) {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.menu_delete)
             .setMessage(context.getString(R.string.playlist_delete_confirm, playlist.name))
-            .setPositiveButton(R.string.menu_delete) { _, _ -> viewModel.deletePlaylist(playlist.id) }
+            .setPositiveButton(R.string.menu_delete) { _, _ ->
+                viewModel.deletePlaylist(playlist.id)
+                onDeleted?.invoke()
+            }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun share(playlist: Playlist) {
+    fun share(playlist: Playlist) {
         val share = SharingRepository().createShare(playlist.id, playlist.name, null)
         share.observe(fragment.viewLifecycleOwner) { shared ->
             if (!fragment.isAdded) return@observe
@@ -271,24 +288,29 @@ class PlaylistActions(
     }
 
     /** A short message, with Undo when [undo] is given. */
-    fun snackbar(message: String, undo: (() -> Unit)? = null) {
-        val view = fragment.view ?: return
-        val bar = Snackbar.make(view, message, Snackbar.LENGTH_LONG)
-        if (undo != null) bar.setAction(R.string.playlist_undo) { undo() }
-        (fragment.activity as? MainActivity)?.let { bar.setAnchorView(it.bind.navigationDock.dockCard) }
-        bar.show()
-    }
+    fun snackbar(message: String, undo: (() -> Unit)? = null) = snackbarOn(fragment, message, undo)
 
-    private companion object {
-        const val PLAY_NEXT = 1
-        const val QUEUE = 2
-        const val DOWNLOAD = 3
-        const val REMOVE_DOWNLOAD = 4
-        const val PIN = 5
-        const val MOVE = 6
-        const val EDIT = 7
-        const val SHARE = 8
-        const val DELETE = 9
-        const val RENAME = 10
+    companion object {
+        /** A message above the dock, with Undo when [undo] is given. */
+        fun snackbarOn(fragment: Fragment, message: String, undo: (() -> Unit)? = null) {
+            val view = fragment.view ?: return
+            val bar = Snackbar.make(view, message, Snackbar.LENGTH_LONG)
+            if (undo != null) bar.setAction(R.string.playlist_undo) { undo() }
+            (fragment.activity as? MainActivity)?.let { bar.setAnchorView(it.bind.navigationDock.dockCard) }
+            bar.show()
+        }
+
+
+        private const val PLAY_NEXT = 1
+        private const val QUEUE = 2
+        private const val DOWNLOAD = 3
+        private const val REMOVE_DOWNLOAD = 4
+        private const val PIN = 5
+        private const val MOVE = 6
+        private const val EDIT = 7
+        private const val SHARE = 8
+        private const val DELETE = 9
+        private const val RENAME = 10
+        private const val EXTRA = 100
     }
 }

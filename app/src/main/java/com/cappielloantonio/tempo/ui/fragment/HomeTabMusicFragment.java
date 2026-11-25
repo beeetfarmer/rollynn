@@ -388,9 +388,7 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
         });
 
         bind.starredTracksTextViewClickable.setOnClickListener(v -> {
-            Bundle bundle = new Bundle();
-            bundle.putString(Constants.MEDIA_STARRED, Constants.MEDIA_STARRED);
-            activity.navController.navigate(R.id.action_homeFragment_to_songListPageFragment, bundle);
+            activity.navController.navigate(R.id.likedSongsFragment);
         });
 
         bind.starredAlbumsTextViewClickable.setOnClickListener(v -> {

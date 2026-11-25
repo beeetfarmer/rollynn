@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.cappielloantonio.tempo.ui.view.BlobBackgroundView
+        android:id="@+id/page_blobs"
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:alpha="0.55"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:background="@drawable/bg_playlist_fade"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/page_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="14dp">
+
+        <include
+            android:id="@+id/page_top"
+            layout="@layout/view_page_top_bar" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="10dp">
+
+            <FrameLayout
+                android:layout_width="128dp"
+                android:layout_height="128dp"
+                android:background="@drawable/bg_liked_hero"
+                android:contentDescription="@string/liked_title"
+                android:elevation="12dp"
+                android:outlineAmbientShadowColor="#C2185B"
+                android:outlineSpotShadowColor="#C2185B">
+
+                <ImageView
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_favorite"
+                    app:tint="@android:color/white" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:fontFamily="@font/inter_extra_bold"
+                    android:letterSpacing="-0.03"
+                    android:lineHeight="32sp"
+                    android:text="@string/liked_title"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="30sp" />
+
+                <TextView
+                    android:id="@+id/liked_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="@font/inter_semi_bold"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/liked_auto_download"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:drawablePadding="6dp"
+                    android:fontFamily="@font/inter_semi_bold"
+                    android:gravity="center_vertical"
+                    android:text="@string/liked_auto_downloading"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="13sp"
+                    app:drawableStartCompat="@drawable/ic_download"
+                    app:drawableTint="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/liked_download"
+                    style="@style/SearchLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="-4dp"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/liked_download"
+                    app:drawableStartCompat="@drawable/ic_download_outline"
+                    app:drawableTint="?attr/colorPrimary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <include
+            android:id="@+id/page_actions"
+            layout="@layout/view_play_shuffle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_search_field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="4dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <EditText
+                android:id="@+id/liked_find"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="@font/inter_medium"
+                android:hint="@string/liked_find_hint"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:textSize="16sp" />
+
+            <ImageButton
+                android:id="@+id/liked_find_clear"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/liked_find_clear"
+                android:src="@drawable/ic_search_clear"
+                android:visibility="gone"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/liked_sorts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="4dp"
+            android:contentDescription="@string/liked_sort_by"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/liked_sort_added"
+                style="@style/SearchPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/liked_sort_added" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/liked_sort_title"
+                style="@style/SearchPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/liked_sort_title" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/liked_sort_artist"
+                style="@style/SearchPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/liked_sort_artist" />
+        </com.google.android.material.chip.ChipGroup>
+    </LinearLayout>
+</FrameLayout>

@@ -101,6 +101,7 @@ object Preferences {
     private const val HOME_SORT_PLAYLISTS = "home_sort_playlists"
     private const val PLAYLISTS_SORT = "playlists_sort"
     private const val PLAYLISTS_GRID = "playlists_grid"
+    private const val LIKED_SORT = "liked_sort"
     private const val DEFAULT_HOME_SORT_PLAYLISTS_SORT_ORDER = Constants.PLAYLIST_ORDER_BY_RANDOM
     private const val EQUALIZER_ENABLED = "equalizer_enabled"
     private const val EQUALIZER_BAND_LEVELS = "equalizer_band_levels"
@@ -979,6 +980,15 @@ object Preferences {
     @JvmStatic
     fun setPlaylistsSort(sort: String) {
         App.getInstance().preferences.edit().putString(PLAYLISTS_SORT, sort).apply()
+    }
+
+    /** Liked Songs' sort, by [LikedSort] name. */
+    @JvmStatic
+    fun getLikedSort(): String? = App.getInstance().preferences.getString(LIKED_SORT, null)
+
+    @JvmStatic
+    fun setLikedSort(sort: String) {
+        App.getInstance().preferences.edit().putString(LIKED_SORT, sort).apply()
     }
 
     @JvmStatic

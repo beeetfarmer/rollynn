@@ -1,7 +1,6 @@
 package com.cappielloantonio.tempo.ui.fragment
 
 import android.content.ComponentName
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -10,10 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.core.os.bundleOf
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.media3.common.util.UnstableApi
@@ -31,7 +26,6 @@ import com.cappielloantonio.tempo.databinding.FragmentPlaylistFolderBinding
 import com.cappielloantonio.tempo.glide.CustomGlideRequest
 import com.cappielloantonio.tempo.model.PlaylistFolder
 import com.cappielloantonio.tempo.service.MediaService
-import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
@@ -71,12 +65,7 @@ class PlaylistFolderFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         touchHelper = ItemTouchHelper(DragCallback())
         touchHelper.attachToRecyclerView(b.folderRecycler)
 
-        // The page now starts under the status bar; keep the top bar below it.
-        val top = b.folderContent.paddingTop
-        ViewCompat.setOnApplyWindowInsetsListener(b.folderContent) { v, insets ->
-            v.updatePadding(top = top + insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
-            insets
-        }
+        ImmersivePage.padBelowStatusBar(b.folderContent)
         b.folderBack.setOnClickListener { findNavController().popBackStack() }
         b.folderMore.setOnClickListener { anchor -> folder?.let { actions.folderMenu(it, anchor, ::leave) } }
         b.folderPlay.setOnClickListener { play(shuffle = false) }
@@ -91,15 +80,11 @@ class PlaylistFolderFragment : Fragment(), PlaylistLibraryAdapter.Listener {
 
     override fun onResume() {
         super.onResume()
-        // Edge to edge, as on the album page, so the header colour runs under the status bar.
-        val activity = activity as? MainActivity ?: return
-        activity.applyImmersiveSystemBars()
-        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        WindowInsetsControllerCompat(activity.window, activity.window.decorView).isAppearanceLightStatusBars = !dark
+        ImmersivePage.enter(this)
     }
 
     override fun onPause() {
-        (activity as? MainActivity)?.restoreDefaultSystemBars()
+        ImmersivePage.leave(this)
         super.onPause()
     }
 

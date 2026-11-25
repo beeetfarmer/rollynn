@@ -235,6 +235,11 @@ class PlaylistLibraryAdapter(private val listener: Listener) :
         const val ADD = 5
         const val EMPTY = 6
 
+        /** "today", "yesterday", "3 days ago". */
+        fun ago(context: Context, time: Long, now: Long = System.currentTimeMillis()): String =
+            android.text.format.DateUtils.getRelativeTimeSpanString(time, now, android.text.format.DateUtils.DAY_IN_MILLIS)
+                .toString().lowercase(context.resources.configuration.locales[0])
+
         fun songs(context: Context, count: Int): String =
             context.resources.getQuantityString(R.plurals.playlist_song_count_label, count, count)
 
