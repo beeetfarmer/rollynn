@@ -366,7 +366,7 @@ class PlaylistPageFragmentTest {
         open()
         val cover = view<View>(R.id.playlist_cover)
         val metrics = page.activity.resources.displayMetrics
-        assertEquals(minOf((metrics.widthPixels * 0.74f).toInt(), (340 * metrics.density).toInt()), cover.layoutParams.width)
+        assertEquals(minOf((metrics.widthPixels * 0.62f).toInt(), (300 * metrics.density).toInt()), cover.layoutParams.width)
         assertEquals(cover.layoutParams.width, cover.layoutParams.height)
     }
 

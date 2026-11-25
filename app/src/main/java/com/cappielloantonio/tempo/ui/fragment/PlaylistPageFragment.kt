@@ -91,7 +91,7 @@ class PlaylistPageFragment : SongPageFragment() {
         h.playlistShare.setOnClickListener { actions.share(playlist) }
         // Most of the screen's width, as in the design, but not huge on a tablet.
         val metrics = resources.displayMetrics
-        val side = minOf((metrics.widthPixels * 0.74f).toInt(), (340 * metrics.density).toInt())
+        val side = minOf((metrics.widthPixels * 0.62f).toInt(), (300 * metrics.density).toInt())
         h.playlistCover.layoutParams = h.playlistCover.layoutParams.apply { width = side; height = side }
         h.playlistDescription.setOnClickListener {
             // "more": the whole description.
