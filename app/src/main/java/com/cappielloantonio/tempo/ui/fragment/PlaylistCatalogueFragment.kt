@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.OptIn
 import androidx.core.os.bundleOf
@@ -27,9 +26,12 @@ import com.cappielloantonio.tempo.audiomuse.AudioMuseClient
 import com.cappielloantonio.tempo.audiomuse.AudioMuseRepository
 import com.cappielloantonio.tempo.databinding.FragmentPlaylistCatalogueBinding
 import com.cappielloantonio.tempo.service.MediaService
-import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
-import com.cappielloantonio.tempo.ui.dialog.PlaylistEditorDialog
+import com.cappielloantonio.tempo.ui.menu.FloatingMenu
+import com.cappielloantonio.tempo.ui.menu.TopToast
+import com.cappielloantonio.tempo.util.PlaylistAdder
+import com.cappielloantonio.tempo.util.Preferences
+import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
 import com.cappielloantonio.tempo.util.NetworkUtil
@@ -178,22 +180,29 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     }
 
     private fun showNewMenu(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
-        if (!NetworkUtil.isServerUnreachable()) popup.menu.add(0, 0, 0, R.string.playlist_new_playlist)
-        popup.menu.add(0, 1, 1, R.string.playlist_new_folder)
-        if (aiPlaylistAvailable) popup.menu.add(0, 2, 2, R.string.playlist_create_ai)
-        popup.setOnMenuItemClickListener {
-            when (it.itemId) {
-                0 -> PlaylistEditorDialog(null).apply {
-                    // An empty track list makes the editor create a playlist rather than edit one.
-                    arguments = bundleOf(Constants.TRACKS_OBJECT to ArrayList<Child>())
-                }.show(parentFragmentManager, null)
-                1 -> actions.newFolder(null)
-                2 -> findNavController().navigate(R.id.action_playlistCatalogueFragment_to_aiPlaylistFragment)
-            }
-            true
+        val menu = FloatingMenu(anchor)
+        if (!NetworkUtil.isServerUnreachable()) menu.add(R.string.playlist_new_playlist, R.drawable.ic_menu_playlist_add) { newPlaylist() }
+        menu.add(R.string.playlist_new_folder, R.drawable.ic_menu_folder) { actions.newFolder(null) }
+        if (aiPlaylistAvailable) menu.add(R.string.playlist_create_ai, R.drawable.ic_menu_radio) {
+            findNavController().navigate(R.id.action_playlistCatalogueFragment_to_aiPlaylistFragment)
         }
-        popup.show()
+        menu.show()
+    }
+
+    /** Makes an empty playlist and opens the edit page to name it. */
+    private fun newPlaylist() {
+        val name = getString(R.string.playlist_new_playlist)
+        PlaylistAdder.add(emptyList(), emptyList(), listOf(name), false, null) { outcome ->
+            val id = outcome.added.firstOrNull()?.playlistId
+            if (id == null) {
+                val reason = outcome.failed.firstOrNull()?.second
+                TopToast.show(requireActivity(), reason ?: getString(R.string.playlist_create_failed))
+                return@add
+            }
+            if (!isAdded) return@add
+            val playlist = Playlist(id, name, 0, 0, null).apply { owner = Preferences.getUser() }
+            actions.edit(playlist)
+        }
     }
 
     // Adapter
@@ -204,14 +213,14 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
             bundleOf(Constants.PLAYLIST_OBJECT to row.playlist, "is_offline" to false))
     }
 
-    override fun onPlaylistMore(row: LibraryRow.Item, anchor: View) = actions.playlistMenu(row, anchor)
+    override fun onPlaylistMore(row: LibraryRow.Item, anchor: View) = actions.playlistMenu(row)
 
     override fun onFolder(row: LibraryRow.Folder) {
         hideKeyboard()
         findNavController().navigate(R.id.playlistFolderFragment, bundleOf(Constants.PLAYLIST_FOLDER_ID to row.folder.id))
     }
 
-    override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder, anchor)
+    override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder)
 
     override fun onLiked() {
         findNavController().navigate(R.id.likedSongsFragment)
@@ -222,13 +231,10 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     }
 
     override fun onSort(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
-        PlaylistSort.values().forEach { popup.menu.add(0, it.ordinal, it.ordinal, it.label) }
-        popup.setOnMenuItemClickListener {
-            viewModel.setSort(PlaylistSort.values()[it.itemId])
-            true
-        }
-        popup.show()
+        val menu = FloatingMenu(anchor)
+        val current = viewModel.sort.value
+        PlaylistSort.values().forEach { sort -> menu.add(sort.label, checked = sort == current) { viewModel.setSort(sort) } }
+        menu.show()
     }
 
     override fun onLayout(grid: Boolean) = viewModel.setGrid(grid)

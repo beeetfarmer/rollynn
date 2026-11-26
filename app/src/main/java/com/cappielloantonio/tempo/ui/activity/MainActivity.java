@@ -780,7 +780,7 @@ public class MainActivity extends BaseActivity {
         View moreView = getLayoutInflater().inflate(R.layout.item_dock_nav, dockContainer, false);
         ((ImageView) moreView.findViewById(R.id.dock_item_icon)).setImageResource(R.drawable.ic_more_vert);
         ((TextView) moreView.findViewById(R.id.dock_item_label)).setText(R.string.dock_more);
-        moreView.setOnClickListener(v -> showMoreMenu(dockItems));
+        moreView.setOnClickListener(v -> showMoreMenu(v, dockItems));
         dockContainer.addView(moreView);
 
         bind.navigationDock.dockCompactButton.setOnClickListener(v -> setNavCompact(false));
@@ -789,38 +789,24 @@ public class MainActivity extends BaseActivity {
         updateDockActiveState(navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1);
     }
 
-    private void showMoreMenu(List<String> dockItems) {
+    private void showMoreMenu(View anchor, List<String> dockItems) {
         String[] allSections = {
                 Constants.DOCK_ITEM_HOME, Constants.DOCK_ITEM_LIBRARY, Constants.DOCK_ITEM_ALBUMS,
                 Constants.DOCK_ITEM_ARTISTS, Constants.DOCK_ITEM_REWIND, Constants.DOCK_ITEM_PLAYLISTS,
                 Constants.DOCK_ITEM_DOWNLOADS, Constants.DOCK_ITEM_SEARCH, Constants.DOCK_ITEM_SETTINGS
         };
-
-        com.google.android.material.bottomsheet.BottomSheetDialog sheet = new com.google.android.material.bottomsheet.BottomSheetDialog(this);
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (8 * getResources().getDisplayMetrics().density);
-        container.setPadding(0, pad, 0, pad);
-
+        int current = navController.getCurrentDestination() != null ? navController.getCurrentDestination().getId() : -1;
+        com.cappielloantonio.tempo.ui.menu.FloatingMenu menu = new com.cappielloantonio.tempo.ui.menu.FloatingMenu(anchor);
         for (String item : allSections) {
             if (dockItems.contains(item)) continue;
             if (item.equals(Constants.DOCK_ITEM_REWIND) && !Preferences.isRewindTabEnabled()) continue;
-            View row = getLayoutInflater().inflate(R.layout.item_more_menu, container, false);
-            ((ImageView) row.findViewById(R.id.more_item_icon)).setImageResource(getDockIcon(item));
-            ((TextView) row.findViewById(R.id.more_item_label)).setText(getDockLabel(item));
             int fragmentId = getFragmentId(item);
-            row.setOnClickListener(v -> {
-                if (navController.getCurrentDestination() == null || navController.getCurrentDestination().getId() != fragmentId) {
-                    navController.navigate(fragmentId);
-                }
-                sheet.dismiss();
+            menu.add(getDockLabel(item), getDockIcon(item), fragmentId == current, false, () -> {
+                if (fragmentId != current) navController.navigate(fragmentId);
                 minimizeNavDockIfCollapsible();
             });
-            container.addView(row);
         }
-
-        sheet.setContentView(container);
-        sheet.show();
+        menu.show();
     }
 
     private String getDockLabel(String item) {

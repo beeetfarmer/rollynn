@@ -32,7 +32,8 @@ import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowPopupMenu
+import com.cappielloantonio.tempo.ui.menu.FloatingMenu
+import com.cappielloantonio.tempo.ui.menu.OptionsSheet
 import java.util.Date
 
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
@@ -85,15 +86,14 @@ class PlaylistPageFragmentTest {
     private fun <T : View> view(id: Int): T = page.view(id)
     private fun text(id: Int) = view<TextView>(id).text.toString()
 
+    /** Clicks [title] in the floating menu on screen, or else in the options sheet. */
     private fun clickMenu(title: String) {
-        val popup = ShadowPopupMenu.getLatestPopupMenu()
-        val menu = popup.menu
-        val item = (0 until menu.size()).map(menu::getItem).single { it.title == title }
-        org.robolectric.Shadows.shadowOf(popup).onMenuItemClickListener.onMenuItemClick(item)
+        val floating = FloatingMenu.latest
+        if (floating != null && title in floating.labels()) floating.click(title) else OptionsSheet.latest!!.click(title)
         page.settle()
     }
 
-    private fun menuTitles() = ShadowPopupMenu.getLatestPopupMenu().menu.let { m -> (0 until m.size()).map { m.getItem(it).title.toString() } }
+    private fun menuTitles() = OptionsSheet.latest!!.labels()
 
     private fun download(id: String, playlist: String, size: Long) {
         AppTestEnv.db.downloadDao().insert(Download(id).apply { downloadState = 1; title = id; this.size = size })

@@ -240,6 +240,15 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
             dismissBottomSheet();
         }));
 
+        view.findViewById(R.id.rate_text_view).setOnClickListener(v -> {
+            Bundle bundle = new Bundle();
+            bundle.putParcelable(Constants.ALBUM_OBJECT, album);
+            com.cappielloantonio.tempo.ui.dialog.RatingDialog dialog = new com.cappielloantonio.tempo.ui.dialog.RatingDialog();
+            dialog.setArguments(bundle);
+            dialog.show(requireActivity().getSupportFragmentManager(), null);
+            dismissBottomSheet();
+        });
+
         TextView share = view.findViewById(R.id.share_text_view);
         share.setOnClickListener(v -> albumBottomSheetViewModel.shareAlbum().observe(getViewLifecycleOwner(), sharedAlbum -> {
             if (sharedAlbum != null) {

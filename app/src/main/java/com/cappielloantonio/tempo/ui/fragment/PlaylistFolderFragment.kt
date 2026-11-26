@@ -67,7 +67,7 @@ class PlaylistFolderFragment : Fragment(), PlaylistLibraryAdapter.Listener {
 
         ImmersivePage.padBelowStatusBar(b.folderContent)
         b.folderBack.setOnClickListener { findNavController().popBackStack() }
-        b.folderMore.setOnClickListener { anchor -> folder?.let { actions.folderMenu(it, anchor, ::leave) } }
+        b.folderMore.setOnClickListener { folder?.let { actions.folderMenu(it, ::leave) } }
         b.folderPlay.setOnClickListener { play(shuffle = false) }
         b.folderShuffle.setOnClickListener { play(shuffle = true) }
         b.folderEdit.setOnClickListener { setEditing(!editing) }
@@ -182,13 +182,13 @@ class PlaylistFolderFragment : Fragment(), PlaylistLibraryAdapter.Listener {
             bundleOf(Constants.PLAYLIST_OBJECT to row.playlist, "is_offline" to false))
     }
 
-    override fun onPlaylistMore(row: LibraryRow.Item, anchor: View) = actions.playlistMenu(row, anchor)
+    override fun onPlaylistMore(row: LibraryRow.Item, anchor: View) = actions.playlistMenu(row)
 
     override fun onFolder(row: LibraryRow.Folder) {
         findNavController().navigate(R.id.playlistFolderFragment, bundleOf(Constants.PLAYLIST_FOLDER_ID to row.folder.id))
     }
 
-    override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder, anchor)
+    override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder)
 
     /** Takes the row out of this folder, up to its parent; nothing is deleted. */
     override fun onRemove(row: LibraryRow) {

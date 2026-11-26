@@ -132,6 +132,11 @@
                     android:drawableStart="@drawable/ic_menu_artist"
                     android:text="@string/album_bottom_sheet_go_to_artist" />
 
+                <TextView
+                    android:id="@+id/rate_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_star"
+                    android:text="@string/menu_rate_album" />
             </LinearLayout>
 
             <LinearLayout

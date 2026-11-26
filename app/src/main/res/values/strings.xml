@@ -1174,4 +1174,5 @@
         <item quantity="one">Added %1$s to %2$d playlist</item>
         <item quantity="other">Added %1$s to %2$d playlists</item>
     </plurals>
+    <string name="playlist_create_failed">Couldn’t create the playlist</string>
 </resources>

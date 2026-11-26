@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.fragment.app.Fragment
@@ -20,6 +19,7 @@ import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderChooserDialog
 import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderEditorDialog
+import com.cappielloantonio.tempo.ui.menu.OptionsSheet
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
 import com.cappielloantonio.tempo.util.NetworkUtil
@@ -63,79 +63,81 @@ class PlaylistActions(
 
     // Menus
 
+    /** The menu for [playlist] where there's no library row at hand (Library and Home); [onDeleted] refreshes their list. */
+    fun playlistMenu(playlist: Playlist, onDeleted: Runnable?) {
+        val library = viewModel.library.value
+        val row = library?.item(playlist)
+            ?: LibraryRow.Item(playlist, false, false, playlist.owner.equals(com.cappielloantonio.tempo.util.Preferences.getUser(), ignoreCase = true))
+        playlistMenu(row, onDeleted = onDeleted?.let { { it.run() } })
+    }
+
     /**
-     * The playlist's menu. A playlist's own page adds [extras] at the end and leaves through
-     * [onDeleted] when the playlist is deleted.
+     * The playlist's options sheet. A playlist's own page adds [extras] after Edit and leaves
+     * through [onDeleted] when the playlist is deleted.
      */
+    @JvmOverloads
     fun playlistMenu(
         row: LibraryRow.Item,
-        anchor: View,
         extras: List<Pair<Int, () -> Unit>> = emptyList(),
         onDeleted: (() -> Unit)? = null,
     ) {
         val playlist = row.playlist
         val offline = NetworkUtil.isServerUnreachable()
-        val popup = PopupMenu(context, anchor)
-        val menu = popup.menu
-        menu.add(0, PLAY_NEXT, 0, R.string.playlist_play_next)
-        menu.add(0, QUEUE, 1, R.string.playlist_add_to_queue)
-        if (row.downloaded) menu.add(0, REMOVE_DOWNLOAD, 2, R.string.playlist_remove_downloads)
-        else if (!offline) menu.add(0, DOWNLOAD, 2, R.string.menu_download_all_button)
-        menu.add(0, PIN, 3, if (row.pinned) R.string.playlist_unpin else R.string.playlist_pin)
-        menu.add(0, MOVE, 4, R.string.playlist_move_to_folder_ellipsis)
-        if (row.mine && !offline) menu.add(0, EDIT, 5, R.string.menu_edit)
-        if (!offline) menu.add(0, SHARE, 6, R.string.playlist_share)
-        if (row.mine && !offline) menu.add(0, DELETE, 7, R.string.menu_delete)
-        extras.forEachIndexed { i, (label, _) -> menu.add(0, EXTRA + i, 8 + i, label) }
-        popup.setOnMenuItemClickListener {
-            when (it.itemId) {
-                PLAY_NEXT -> enqueue(playlist, true)
-                QUEUE -> enqueue(playlist, false)
-                DOWNLOAD -> {
-                    PlaylistTracks.download(context, playlist)
-                    snackbar(context.getString(R.string.playlist_download_started, playlist.name))
-                }
-                REMOVE_DOWNLOAD -> confirmRemoveDownloads(playlist)
-                PIN -> pinPlaylist(playlist, !row.pinned)
-                MOVE -> movePlaylist(playlist)
-                EDIT -> edit(playlist)
-                SHARE -> share(playlist)
-                DELETE -> confirmDeletePlaylist(playlist, onDeleted)
-                else -> extras.getOrNull(it.itemId - EXTRA)?.second?.invoke()
+        val count = playlist.songCount
+        val sheet = OptionsSheet(context).header(playlist.name,
+            context.resources.getQuantityString(R.plurals.playlist_song_count_label, count, count), playlist.coverArtId)
+        if (row.downloaded) {
+            sheet.tile(R.string.playlist_remove_downloads, R.drawable.ic_menu_download) { confirmRemoveDownloads(playlist) }
+        } else if (!offline) {
+            sheet.tile(R.string.menu_download_all_button, R.drawable.ic_menu_download) {
+                PlaylistTracks.download(context, playlist)
+                snackbar(context.getString(R.string.playlist_download_started, playlist.name))
             }
-            true
         }
-        popup.show()
+        sheet.tile(if (row.pinned) R.string.playlist_unpin else R.string.playlist_pin, R.drawable.ic_menu_star) { pinPlaylist(playlist, !row.pinned) }
+        if (!offline) sheet.tile(R.string.playlist_share, R.drawable.ic_menu_share) { share(playlist) }
+
+        sheet.row(R.string.playlist_play_next, R.drawable.ic_menu_play_next) { enqueue(playlist, true) }
+        sheet.row(R.string.playlist_add_to_queue, R.drawable.ic_menu_play_last) { enqueue(playlist, false) }
+        sheet.group()
+        if (row.mine && !offline) sheet.row(R.string.menu_edit, R.drawable.ic_menu_edit) { edit(playlist) }
+        sheet.row(R.string.playlist_move_to_folder_ellipsis, R.drawable.ic_menu_folder) { movePlaylist(playlist) }
+        extras.forEach { (label, action) -> sheet.row(label, extraIcon(label)) { action() } }
+        sheet.group()
+        if (row.mine && !offline) sheet.row(R.string.menu_delete, R.drawable.ic_menu_trash, danger = true) { confirmDeletePlaylist(playlist, onDeleted) }
+        sheet.show()
+    }
+
+    private fun extraIcon(label: Int) = when (label) {
+        R.string.playlist_find -> R.drawable.ic_menu_search
+        R.string.playlist_sync_downloads -> R.drawable.ic_menu_download
+        else -> R.drawable.ic_menu_chevron
     }
 
     /** [onDeleted] runs once the folder is gone, e.g. to leave its screen. */
-    fun folderMenu(folder: PlaylistFolder, anchor: View, onDeleted: (() -> Unit)? = null) {
-        val popup = PopupMenu(context, anchor)
-        val menu = popup.menu
-        menu.add(0, RENAME, 0, R.string.playlist_folder_rename)
-        menu.add(0, PIN, 1, if (folder.pinned) R.string.playlist_unpin else R.string.playlist_pin)
-        menu.add(0, MOVE, 2, R.string.playlist_move_to_folder_ellipsis)
-        if (!NetworkUtil.isServerUnreachable()) menu.add(0, DOWNLOAD, 3, R.string.menu_download_all_button)
-        menu.add(0, DELETE, 4, R.string.playlist_folder_delete)
-        popup.setOnMenuItemClickListener {
-            when (it.itemId) {
-                RENAME -> PlaylistFolderEditorDialog(folder.name) { name ->
-                    viewModel.background { folders.renameFolder(folder.id, name) }
-                }.show(fragment.parentFragmentManager, null)
-                PIN -> {
-                    val pinned = !folder.pinned
-                    viewModel.background { folders.setPinned(folder.id, pinned) }
-                    snackbar(context.getString(if (pinned) R.string.playlist_pinned else R.string.playlist_unpinned, folder.name)) {
-                        viewModel.background { folders.setPinned(folder.id, !pinned) }
-                    }
-                }
-                MOVE -> moveFolder(folder)
-                DOWNLOAD -> downloadFolder(folder)
-                DELETE -> confirmDeleteFolder(folder, onDeleted)
+    @JvmOverloads
+    fun folderMenu(folder: PlaylistFolder, onDeleted: (() -> Unit)? = null) {
+        val inside = viewModel.library.value?.allPlaylistsIn(folder.id).orEmpty()
+        val sheet = OptionsSheet(context).header(folder.name,
+            context.getString(R.string.playlist_folder_kind, context.resources.getQuantityString(R.plurals.playlist_count, inside.size, inside.size)),
+            folderCovers = inside.take(4).map { it.coverArtId })
+        if (!NetworkUtil.isServerUnreachable()) sheet.tile(R.string.menu_download_all_button, R.drawable.ic_menu_download) { downloadFolder(folder) }
+        sheet.tile(if (folder.pinned) R.string.playlist_unpin else R.string.playlist_pin, R.drawable.ic_menu_star) {
+            val pinned = !folder.pinned
+            viewModel.background { folders.setPinned(folder.id, pinned) }
+            snackbar(context.getString(if (pinned) R.string.playlist_pinned else R.string.playlist_unpinned, folder.name)) {
+                viewModel.background { folders.setPinned(folder.id, !pinned) }
             }
-            true
         }
-        popup.show()
+        sheet.row(R.string.playlist_folder_rename, R.drawable.ic_menu_edit) {
+            PlaylistFolderEditorDialog(folder.name) { name ->
+                viewModel.background { folders.renameFolder(folder.id, name) }
+            }.show(fragment.parentFragmentManager, null)
+        }
+        sheet.row(R.string.playlist_move_to_folder_ellipsis, R.drawable.ic_menu_folder) { moveFolder(folder) }
+        sheet.group()
+        sheet.row(R.string.playlist_folder_delete, R.drawable.ic_menu_trash, danger = true) { confirmDeleteFolder(folder, onDeleted) }
+        sheet.show()
     }
 
     // Pins and folders
@@ -299,18 +301,5 @@ class PlaylistActions(
             (fragment.activity as? MainActivity)?.let { bar.setAnchorView(it.bind.navigationDock.dockCard) }
             bar.show()
         }
-
-
-        private const val PLAY_NEXT = 1
-        private const val QUEUE = 2
-        private const val DOWNLOAD = 3
-        private const val REMOVE_DOWNLOAD = 4
-        private const val PIN = 5
-        private const val MOVE = 6
-        private const val EDIT = 7
-        private const val SHARE = 8
-        private const val DELETE = 9
-        private const val RENAME = 10
-        private const val EXTRA = 100
     }
 }

@@ -35,7 +35,6 @@ import com.cappielloantonio.tempo.helper.recyclerview.CustomLinearSnapHelper;
 import com.cappielloantonio.tempo.helper.recyclerview.DotsIndicatorDecoration;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.interfaces.HomeRearrangementCallback;
-import com.cappielloantonio.tempo.interfaces.PlaylistCallback;
 import com.cappielloantonio.tempo.model.Download;
 import com.cappielloantonio.tempo.model.HomeSector;
 import com.cappielloantonio.tempo.service.DownloaderManager;
@@ -60,7 +59,8 @@ import com.cappielloantonio.tempo.ui.adapter.SimilarTrackAdapter;
 import com.cappielloantonio.tempo.ui.adapter.SongHorizontalAdapter;
 import com.cappielloantonio.tempo.ui.adapter.YearAdapter;
 import com.cappielloantonio.tempo.ui.dialog.HomeRearrangementDialog;
-import com.cappielloantonio.tempo.ui.dialog.PlaylistEditorDialog;
+import com.cappielloantonio.tempo.viewmodel.PlaylistLibraryViewModel;
+import com.cappielloantonio.tempo.subsonic.models.Playlist;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.DownloadUtil;
 import com.cappielloantonio.tempo.util.ExternalAudioReader;
@@ -1669,15 +1669,11 @@ public class HomeTabMusicFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onPlaylistLongClick(Bundle bundle) {
-        PlaylistEditorDialog dialog = new PlaylistEditorDialog(new PlaylistCallback() {
-            @Override
-            public void onDismiss() {
-                refreshPlaylistView();
-            }
-        });
-
-        dialog.setArguments(bundle);
-        dialog.show(activity.getSupportFragmentManager(), null);
+        Playlist playlist = bundle.getParcelable(Constants.PLAYLIST_OBJECT);
+        if (playlist == null) return;
+        PlaylistLibraryViewModel library = new ViewModelProvider(requireActivity()).get(PlaylistLibraryViewModel.class);
+        if (library.getLibrary().getValue() == null) library.refresh();
+        new PlaylistActions(this, library, () -> mediaBrowserListenableFuture).playlistMenu(playlist, this::refreshPlaylistView);
     }
 
     @Override

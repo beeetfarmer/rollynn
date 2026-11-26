@@ -223,16 +223,10 @@ class PlaylistCatalogueFragmentTest {
 
     // Menus
 
-    private fun menuTitles(): List<String> {
-        val menu = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu().menu
-        return (0 until menu.size()).map { menu.getItem(it).title.toString() }
-    }
+    private fun menuTitles(): List<String> = com.cappielloantonio.tempo.ui.menu.OptionsSheet.latest!!.labels()
 
     private fun clickMenu(title: String) {
-        val popup = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu()
-        val menu = popup.menu
-        val item = (0 until menu.size()).map { menu.getItem(it) }.single { it.title.toString() == title }
-        shadowOf(popup).onMenuItemClickListener.onMenuItemClick(item)
+        com.cappielloantonio.tempo.ui.menu.OptionsSheet.latest!!.click(title)
         idle()
     }
 
@@ -242,7 +236,7 @@ class PlaylistCatalogueFragmentTest {
         val anchor = view<View>(R.id.playlists_recycler)
 
         tab.onPlaylistMore(item(list, "Charlie"), anchor)
-        assertEquals(listOf("Play Next", "Add to Queue", "Download all", "Pin", "Move to Folder…", "Share"), menuTitles())
+        assertEquals(listOf("Download all", "Pin", "Share", "Play Next", "Add to Queue", "Move to Folder…"), menuTitles())
 
         tab.onPlaylistMore(item(list, "Delta"), anchor)
         assertTrue(menuTitles().containsAll(listOf("Unpin", "Edit", "Delete")))

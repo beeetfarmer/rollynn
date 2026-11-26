@@ -104,26 +104,17 @@ public class HomeFragment extends Fragment {
                     }
 
                     String current = Preferences.getActiveMusicFolderId();
-                    int checked = 0;
+                    com.cappielloantonio.tempo.ui.menu.FloatingMenu menu = new com.cappielloantonio.tempo.ui.menu.FloatingMenu(bind.getRoot().findViewById(R.id.home_library_filter));
                     for (int i = 0; i < ids.size(); i++) {
-                        if (Objects.equals(ids.get(i), current)) {
-                            checked = i;
-                            break;
-                        }
+                        String id = ids.get(i);
+                        menu.add(labels.get(i), i == 0 ? R.drawable.ic_menu_album : R.drawable.ic_menu_folder, Objects.equals(id, current), false, () -> {
+                            if (!Objects.equals(id, Preferences.getActiveMusicFolderId())) {
+                                Preferences.setActiveMusicFolderId(id);
+                                showLibraryRestartDialog();
+                            }
+                        });
                     }
-
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                            .setTitle(R.string.home_library_filter_title)
-                            .setSingleChoiceItems(labels.toArray(new CharSequence[0]), checked, (dialog, which) -> {
-                                String selected = ids.get(which);
-                                dialog.dismiss();
-                                if (!Objects.equals(selected, Preferences.getActiveMusicFolderId())) {
-                                    Preferences.setActiveMusicFolderId(selected);
-                                    showLibraryRestartDialog();
-                                }
-                            })
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .show();
+                    menu.show();
                 });
     }
 

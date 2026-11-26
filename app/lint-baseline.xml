@@ -17934,4 +17934,15 @@
             column="14"/>
     </issue>
 
+    <issue
+        id="MissingTranslation"
+        message='"playlist_create_failed" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="playlist_create_failed"&gt;Couldn’t create the playlist&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1177"
+            column="13"/>
+    </issue>
+
 </issues>

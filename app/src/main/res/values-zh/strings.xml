@@ -1153,4 +1153,5 @@
     <plurals name="add_to_playlist_added_many">
         <item quantity="other">已将%1$s添加到 %2$d 个歌单</item>
     </plurals>
+    <string name="playlist_create_failed">无法创建播放列表</string>
 </resources>

@@ -2,18 +2,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/action_download_album"
-        android:icon="@drawable/ic_file_download"
-        android:title="@string/menu_download_all_button"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_add_to_playlist"
-        android:icon="@drawable/ic_add"
-        android:title="@string/menu_add_to_playlist_button"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_rate_album"
-        android:icon="@drawable/ic_add"
-        android:title="@string/menu_rate_album"
-        app:showAsAction="never" />
+        android:id="@+id/action_album_options"
+        android:icon="@drawable/ic_more_vert"
+        android:title="@string/menu_more_options"
+        app:showAsAction="always" />
 </menu>

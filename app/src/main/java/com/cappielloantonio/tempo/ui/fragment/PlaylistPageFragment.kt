@@ -9,7 +9,7 @@ import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
+import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.core.os.bundleOf
@@ -346,22 +346,16 @@ class PlaylistPageFragment : SongPageFragment() {
             add(R.string.playlist_sort_songs to { sortMenu(anchor) })
             if (download is PlaylistDownload.Done) add(R.string.playlist_sync_downloads to ::syncDownloads)
         }
-        actions.playlistMenu(row().copy(downloaded = download is PlaylistDownload.Done), anchor, extras, ::leave)
+        actions.playlistMenu(row().copy(downloaded = download is PlaylistDownload.Done), extras, ::leave)
     }
 
     private fun sortMenu(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
-        popup.menuInflater.inflate(R.menu.sort_playlist_song_popup_menu, popup.menu)
-        popup.setOnMenuItemClickListener {
-            sort = when (it.itemId) {
-                R.id.menu_playlist_song_sort_artist -> PlaylistSongSort.ARTIST
-                R.id.menu_playlist_song_sort_name -> PlaylistSongSort.TITLE
-                else -> PlaylistSongSort.DEFAULT
-            }
-            render()
-            true
+        val menu = FloatingMenu(anchor)
+        listOf(PlaylistSongSort.DEFAULT to R.string.menu_sort_default, PlaylistSongSort.ARTIST to R.string.menu_sort_artist,
+            PlaylistSongSort.TITLE to R.string.menu_sort_name).forEach { (value, label) ->
+            menu.add(label, checked = value == sort) { sort = value; render() }
         }
-        popup.show()
+        menu.show()
     }
 
     private fun syncDownloads() {

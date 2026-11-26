@@ -319,6 +319,10 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
+    <style name="FloatingMenuAnimation">
+        <item name="android:windowEnterAnimation">@anim/floating_menu_in</item>
+        <item name="android:windowExitAnimation">@anim/floating_menu_out</item>
+    </style>
     <style name="AddToPlaylistAnimation">
         <item name="android:windowEnterAnimation">@anim/add_to_playlist_in</item>
         <item name="android:windowExitAnimation">@anim/add_to_playlist_out</item>
