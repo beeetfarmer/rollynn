@@ -243,13 +243,30 @@
 
         <ImageButton
             android:id="@+id/button_overflow_menu"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:background="@drawable/ic_more_vert"
-            android:backgroundTint="?attr/colorOnSurface"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_options_overflow"
+            android:contentDescription="@string/menu_more_options"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_menu_more"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="?attr/colorOnSurface" />
+
+        <ImageView
+            android:id="@+id/sleep_timer_badge"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:background="@drawable/bg_quick_play"
+            android:contentDescription="@string/menu_sleep_timer_running"
+            android:padding="3dp"
+            android:src="@drawable/ic_menu_timer"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/button_overflow_menu"
+            app:layout_constraintTop_toTopOf="@id/button_overflow_menu"
+            app:tint="?attr/colorOnPrimary" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

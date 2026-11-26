@@ -2,4 +2,5 @@
     <item name="tag_link_original_color" type="id" />
     <item name="playlist_action_move_up" type="id" />
     <item name="playlist_action_move_down" type="id" />
+    <item name="top_toast_action" type="id" />
 </resources>

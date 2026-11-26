@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The player's options (Design/MenuNowPlaying): the header stays put, the rest scrolls. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingBottom="28dp">
+
+    <View style="@style/OptionsGrabber" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/np_cover"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearance="@style/SearchShape.R10" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/np_title"
+                        style="@style/OptionsTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/np_quality_badge"
+                        style="@style/OptionsBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/np_subtitle"
+                    style="@style/OptionsSubtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" />
+            </LinearLayout>
+
+            <ToggleButton
+                android:id="@+id/np_like"
+                style="@style/OptionsLike" />
+        </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:divider="@drawable/space_options_tiles"
+                android:orientation="horizontal"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/np_add_to_playlist"
+                    style="@style/OptionsTile"
+                    android:drawableTop="@drawable/ic_menu_playlist_add"
+                    android:text="@string/song_bottom_sheet_add_to_playlist" />
+
+                <TextView
+                    android:id="@+id/np_download"
+                    style="@style/OptionsTile"
+                    android:drawableTop="@drawable/ic_menu_download"
+                    android:text="@string/song_bottom_sheet_download" />
+
+                <TextView
+                    android:id="@+id/np_share"
+                    style="@style/OptionsTile"
+                    android:drawableTop="@drawable/ic_menu_share"
+                    android:text="@string/song_bottom_sheet_share" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <LinearLayout
+                    android:id="@+id/np_go_album"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_album"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_go_album_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/song_bottom_sheet_go_to_album" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_go_artist"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_artist"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_go_artist_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/song_bottom_sheet_go_to_artist" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_track_info"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_credits"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_track_info_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/song_bottom_sheet_track_info" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <LinearLayout
+                    android:id="@+id/np_sleep"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_timer"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_sleep_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/sleep_timer_title" />
+
+                    <TextView
+                        android:id="@+id/np_sleep_value"
+                        style="@style/OptionsValueRowValue" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_speed"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_speed"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_speed_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/playback_speed_dialog_title" />
+
+                    <TextView
+                        android:id="@+id/np_speed_value"
+                        style="@style/OptionsValueRowValue" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_equaliser"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_eq"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_equaliser_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/equalizer_fragment_title" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_quality"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_quality"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_quality_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/menu_audio_quality" />
+
+                    <TextView
+                        android:id="@+id/np_quality_value"
+                        style="@style/OptionsValueRowValue" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <LinearLayout
+                    android:id="@+id/np_radio"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_radio"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_radio_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/song_bottom_sheet_instant_mix" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/np_output"
+                    style="@style/OptionsValueRow">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_cast"
+                        app:tint="?attr/colorOnSurface" />
+
+                    <TextView
+                        android:id="@+id/np_output_label"
+                        style="@style/OptionsValueRowLabel"
+                        android:text="@string/menu_play_on_another_device" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="6dp"
+                        android:alpha="0.45"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_menu_chevron"
+                        app:tint="?attr/colorOnSurface" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

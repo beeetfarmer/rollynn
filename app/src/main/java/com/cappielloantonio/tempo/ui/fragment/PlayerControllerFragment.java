@@ -1191,65 +1191,24 @@ public class PlayerControllerFragment extends Fragment {
 
     private void initEqualizerButton() {
         if (equalizerButton == null) return;
-        equalizerButton.setOnClickListener(v -> {
-            EqualizerPresetPickerDialog dialog = new EqualizerPresetPickerDialog();
-            dialog.setEditListener(() -> {
-                NavController navController = NavHostFragment.findNavController(this);
-                NavOptions navOptions = new NavOptions.Builder()
-                        .setLaunchSingleTop(true)
-                        .build();
-                navController.navigate(R.id.equalizerFragment, null, navOptions);
-                if (activity != null) activity.collapseBottomSheetDelayed();
-            });
-            dialog.show(requireActivity().getSupportFragmentManager(), null);
+        equalizerButton.setOnClickListener(v -> openEqualizer());
+    }
+
+    /** The equaliser presets, with a way into the full equaliser. */
+    public void openEqualizer() {
+        EqualizerPresetPickerDialog dialog = new EqualizerPresetPickerDialog();
+        dialog.setEditListener(() -> {
+            NavController navController = NavHostFragment.findNavController(this);
+            NavOptions navOptions = new NavOptions.Builder()
+                    .setLaunchSingleTop(true)
+                    .build();
+            navController.navigate(R.id.equalizerFragment, null, navOptions);
+            if (activity != null) activity.collapseBottomSheetDelayed();
         });
+        dialog.show(requireActivity().getSupportFragmentManager(), null);
     }
 
-    private static final int[] SLEEP_TIMER_PRESETS = {0, 15, 30, 45, 60};
-
-    private void showSleepTimerDialog() {
-        boolean active = Preferences.getSleepTimerEnd() > System.currentTimeMillis();
-        int activeMinutes = active ? Preferences.getSleepTimerMinutes() : 0;
-
-        // Labels: Off, presets, then a Custom entry (showing its value when a custom timer is active).
-        int customIndex = SLEEP_TIMER_PRESETS.length;
-        boolean customActive = active && activeMinutes > 0 && presetIndexOf(activeMinutes) < 0;
-        String[] labels = new String[SLEEP_TIMER_PRESETS.length + 1];
-        labels[0] = getString(R.string.sleep_timer_off);
-        for (int i = 1; i < SLEEP_TIMER_PRESETS.length; i++) {
-            labels[i] = getString(R.string.sleep_timer_minutes, SLEEP_TIMER_PRESETS[i]);
-        }
-        labels[customIndex] = customActive
-                ? getString(R.string.sleep_timer_custom_active, activeMinutes)
-                : getString(R.string.sleep_timer_custom);
-
-        int checked;
-        if (!active || activeMinutes == 0) checked = 0;
-        else if (customActive) checked = customIndex;
-        else checked = presetIndexOf(activeMinutes);
-
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireActivity())
-                .setTitle(R.string.sleep_timer_title)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which == customIndex) {
-                        showCustomSleepTimerInput();
-                    } else {
-                        setSleepTimer(SLEEP_TIMER_PRESETS[which]);
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.cancel())
-                .show();
-    }
-
-    private int presetIndexOf(int minutes) {
-        for (int i = 0; i < SLEEP_TIMER_PRESETS.length; i++) {
-            if (SLEEP_TIMER_PRESETS[i] == minutes) return i;
-        }
-        return -1;
-    }
-
-    private void showCustomSleepTimerInput() {
+    public void showCustomSleepTimerInput() {
         View view = getLayoutInflater().inflate(R.layout.dialog_sleep_timer_custom, null);
         EditText input = view.findViewById(R.id.sleep_timer_input);
 
@@ -1268,98 +1227,120 @@ public class PlayerControllerFragment extends Fragment {
                 .show();
     }
 
-    private void setSleepTimer(int minutes) {
+    public void setSleepTimer(int minutes) {
         Intent intent = new Intent(BaseMediaService.ACTION_SET_SLEEP_TIMER)
                 .setPackage(requireContext().getPackageName());
         intent.putExtra(BaseMediaService.EXTRA_SLEEP_MINUTES, minutes);
         requireContext().sendBroadcast(intent);
-        Toast.makeText(requireContext(),
+        com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(),
                 minutes == 0 ? getString(R.string.sleep_timer_cancelled)
-                        : getString(R.string.sleep_timer_set, minutes),
-                Toast.LENGTH_SHORT).show();
+                        : minutes == com.cappielloantonio.tempo.service.BaseMediaService.SLEEP_END_OF_SONG
+                        ? getString(R.string.menu_sleep_end_of_song_set)
+                        : getString(R.string.sleep_timer_set, minutes));
+        // The service writes the end time as it gets the broadcast: look again a moment later.
+        sleepBadgeHandler.postDelayed(this::refreshSleepTimerBadge, 300);
     }
+
+    private static final String OPTIONS_SHEET = "now_playing_options";
+    private final android.os.Handler sleepBadgeHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable sleepBadgeRefresh = new Runnable() {
+        @Override
+        public void run() {
+            refreshSleepTimerBadge();
+            sleepBadgeHandler.postDelayed(this, 30_000);
+        }
+    };
 
     private void initOverflowMenu() {
         if (overflowMenuButton == null) return;
-        overflowMenuButton.setOnClickListener(v -> {
-            PopupMenu popup = new PopupMenu(requireContext(), v);
-            popup.getMenuInflater().inflate(R.menu.menu_now_playing_overflow, popup.getMenu());
-            long sleepLeftMs = Preferences.getSleepTimerEnd() - System.currentTimeMillis();
-            if (sleepLeftMs > 0) {
-                popup.getMenu().findItem(R.id.menu_sleep_timer).setTitle(
-                        getString(R.string.sleep_timer_title_active, (int) Math.ceil(sleepLeftMs / 60000.0)));
+        overflowMenuButton.setOnClickListener(v -> showOptions());
+    }
+
+    /** The options sheet for the song playing (the ⋯ button, or a long-press on the artwork). */
+    public void showOptions() {
+        if (!isAdded() || getChildFragmentManager().findFragmentByTag(OPTIONS_SHEET) != null) return;
+        if (playerBottomSheetViewModel.getLiveMedia().getValue() == null) return;
+        new com.cappielloantonio.tempo.ui.menu.NowPlayingOptionsSheet().show(getChildFragmentManager(), OPTIONS_SHEET);
+    }
+
+    /** The moon on the ⋯ button while a sleep timer runs. */
+    public void refreshSleepTimerBadge() {
+        if (bind == null) return;
+        View badge = bind.getRoot().findViewById(R.id.sleep_timer_badge);
+        if (badge != null) badge.setVisibility(Preferences.getSleepTimerEnd() > System.currentTimeMillis() ? View.VISIBLE : View.GONE);
+    }
+
+    public void goToAlbum() {
+        playerBottomSheetViewModel.getLiveAlbum().observe(getViewLifecycleOwner(), album -> {
+            if (album != null) {
+                Bundle bundle = new Bundle();
+                bundle.putParcelable(Constants.ALBUM_OBJECT, album);
+                NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
+                activity.collapseBottomSheetDelayed();
             }
-            popup.setOnMenuItemClickListener(item -> {
-                int id = item.getItemId();
-                if (id == R.id.menu_add_to_playlist) {
-                    launchPlaylistChooser();
-                    return true;
-                } else if (id == R.id.menu_sleep_timer) {
-                    showSleepTimerDialog();
-                    return true;
-                } else if (id == R.id.menu_go_to_album) {
-                    playerBottomSheetViewModel.getLiveAlbum().observe(getViewLifecycleOwner(), album -> {
-                        if (album != null) {
-                            Bundle bundle = new Bundle();
-                            bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-                            NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
-                            activity.collapseBottomSheetDelayed();
-                        }
-                    });
-                    return true;
-                } else if (id == R.id.menu_go_to_artist) {
-                    playerBottomSheetViewModel.getLiveArtist().observe(getViewLifecycleOwner(), artist -> {
-                        if (artist != null) {
-                            Bundle bundle = new Bundle();
-                            bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
-                            NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
-                            activity.collapseBottomSheetDelayed();
-                        }
-                    });
-                    return true;
-                } else if (id == R.id.menu_instant_mix) {
-                    Child media = playerBottomSheetViewModel.getLiveMedia().getValue();
-                    if (media != null) {
-                        ListenableFuture<MediaBrowser> activityBrowserFuture = activity.getMediaBrowserListenableFuture();
-                        if (activityBrowserFuture == null) return true;
-
-                        isFirstBatch = true;
-                        Toast.makeText(requireContext(), R.string.bottom_sheet_generating_instant_mix, Toast.LENGTH_SHORT).show();
-
-                        playerBottomSheetViewModel.getMediaInstantMix(activity, media).observe(activity, mixMedia -> {
-                            if (mixMedia == null || mixMedia.isEmpty()) return;
-                            if (getActivity() == null) return;
-
-                            MusicUtil.ratingFilter(mixMedia);
-
-                            if (isFirstBatch) {
-                                isFirstBatch = false;
-                                MediaManager.startQueue(activityBrowserFuture, mixMedia, 0);
-                                activity.setBottomSheetInPeek(true);
-                            } else {
-                                MediaManager.enqueue(activityBrowserFuture, mixMedia, true);
-                            }
-                        });
-                    }
-                    return true;
-                } else if (id == R.id.menu_track_info) {
-                    if (mediaBrowserListenableFuture != null && mediaBrowserListenableFuture.isDone()) {
-                        try {
-                            MediaBrowser browser = mediaBrowserListenableFuture.get();
-                            new TrackInfoDialog(browser.getMediaMetadata())
-                                    .show(activity.getSupportFragmentManager(), null);
-                        } catch (Exception ignored) {
-                        }
-                    }
-                    return true;
-                }
-                return false;
-            });
-            popup.show();
         });
     }
 
-    private void launchPlaylistChooser() {
+    public void goToArtist() {
+        playerBottomSheetViewModel.getLiveArtist().observe(getViewLifecycleOwner(), artist -> {
+            if (artist != null) {
+                Bundle bundle = new Bundle();
+                bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
+                NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
+                activity.collapseBottomSheetDelayed();
+            }
+        });
+    }
+
+    public void startInstantMix() {
+        Child media = playerBottomSheetViewModel.getLiveMedia().getValue();
+        if (media == null) return;
+        ListenableFuture<MediaBrowser> activityBrowserFuture = activity.getMediaBrowserListenableFuture();
+        if (activityBrowserFuture == null) return;
+
+        isFirstBatch = true;
+        com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(), getString(R.string.menu_toast_starting_radio, media.getTitle()));
+
+        playerBottomSheetViewModel.getMediaInstantMix(activity, media).observe(activity, mixMedia -> {
+            if (mixMedia == null || mixMedia.isEmpty()) return;
+            if (getActivity() == null) return;
+
+            MusicUtil.ratingFilter(mixMedia);
+
+            if (isFirstBatch) {
+                isFirstBatch = false;
+                MediaManager.startQueue(activityBrowserFuture, mixMedia, 0);
+                activity.setBottomSheetInPeek(true);
+            } else {
+                MediaManager.enqueue(activityBrowserFuture, mixMedia, true);
+            }
+        });
+    }
+
+    public void showTrackInfo() {
+        if (mediaBrowserListenableFuture != null && mediaBrowserListenableFuture.isDone()) {
+            try {
+                MediaBrowser browser = mediaBrowserListenableFuture.get();
+                new TrackInfoDialog(browser.getMediaMetadata())
+                        .show(activity.getSupportFragmentManager(), null);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** Sets the speed and shows it on the player's speed button. */
+    public void applyPlaybackSpeed(float speed) {
+        Preferences.setPlaybackSpeed(speed);
+        if (mediaBrowserListenableFuture != null && mediaBrowserListenableFuture.isDone()) {
+            try {
+                mediaBrowserListenableFuture.get().setPlaybackParameters(new PlaybackParameters(speed));
+            } catch (Exception ignored) {
+            }
+        }
+        if (playbackSpeedButton != null) playbackSpeedButton.setText(getString(R.string.player_playback_speed, speed));
+    }
+
+    public void launchPlaylistChooser() {
         Child media = playerBottomSheetViewModel.getLiveMedia().getValue();
         if (media != null) {
             Bundle bundle = new Bundle();
@@ -1963,6 +1944,7 @@ public class PlayerControllerFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        sleepBadgeHandler.post(sleepBadgeRefresh);
         bindMediaService();
         if (lyricsMode != null) lyricsMode.setActive(true);
     }
@@ -1970,6 +1952,7 @@ public class PlayerControllerFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
+        sleepBadgeHandler.removeCallbacks(sleepBadgeRefresh);
         if (lyricsMode != null) lyricsMode.setActive(false);
         if (isServiceBound) {
             requireActivity().unbindService(serviceConnection);

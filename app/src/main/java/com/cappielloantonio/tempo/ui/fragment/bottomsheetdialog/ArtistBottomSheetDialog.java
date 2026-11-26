@@ -85,6 +85,8 @@ public class ArtistBottomSheetDialog extends BottomSheetDialogFragment implement
         favoriteToggle.setChecked(artistBottomSheetViewModel.getArtist().getStarred() != null);
         favoriteToggle.setOnClickListener(v -> {
             artistBottomSheetViewModel.setFavorite(requireContext());
+            boolean liked = artistBottomSheetViewModel.getArtist().getStarred() != null;
+            com.cappielloantonio.tempo.ui.menu.TopToast.show(view, getString(liked ? R.string.menu_toast_liked : R.string.menu_toast_unliked));
         });
 
         TextView playRadio = view.findViewById(R.id.play_radio_text_view);

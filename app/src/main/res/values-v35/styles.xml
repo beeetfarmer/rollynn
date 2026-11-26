@@ -34,5 +34,9 @@
         <item name="android:scrollbars">none</item>
 
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="bottomSheetDialogTheme">@style/OptionsSheetDialog</item>
+        <item name="popupMenuStyle">@style/FloatingMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/FloatingMenuText</item>
+        <item name="textAppearanceSmallPopupMenu">@style/FloatingMenuText</item>
     </style>
 </resources>

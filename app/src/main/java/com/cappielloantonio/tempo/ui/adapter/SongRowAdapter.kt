@@ -44,6 +44,8 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
     interface Listener {
         fun onTrack(row: SongRow.Track)
         fun onTrackMore(row: SongRow.Track, anchor: View)
+        /** A long-press: the quick menu where there is one, the full menu otherwise. */
+        fun onTrackLongPress(row: SongRow.Track, anchor: View) = onTrackMore(row, anchor)
         fun onHeart(row: SongRow.Track) {}
         fun onRecommendation(row: SongRow.Recommendation) {}
         fun onAdd(row: SongRow.Recommendation) {}
@@ -210,7 +212,7 @@ class SongRowAdapter(private val listener: Listener) : ListAdapter<SongRow, Recy
                 b.root.isClickable = false
             } else {
                 b.root.setOnClickListener { listener.onTrack(row) }
-                b.root.setOnLongClickListener { listener.onTrackMore(row, b.songMore); true }
+                b.root.setOnLongClickListener { listener.onTrackLongPress(row, b.songMore); true }
             }
             bindPlayback(row)
         }

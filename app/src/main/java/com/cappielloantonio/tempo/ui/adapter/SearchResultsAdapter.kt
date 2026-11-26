@@ -37,6 +37,8 @@ class SearchResultsAdapter(private val listener: Listener) : ListAdapter<SearchI
         /** Plays the results' songs from [index]. */
         fun onSong(index: Int)
         fun onSongMore(song: Child, index: Int)
+        /** A long-press on a song: the quick menu. */
+        fun onSongLongPress(song: Child, index: Int) = onSongMore(song, index)
         fun onArtist(artist: ArtistID3)
         fun onArtistMore(artist: ArtistID3)
         fun onAlbum(album: AlbumID3)
@@ -176,7 +178,7 @@ class SearchResultsAdapter(private val listener: Listener) : ListAdapter<SearchI
                 ctx.getString(R.string.search_explicit).lowercase().takeIf { song.isExplicit }).joinToString(", ")
             more.contentDescription = ctx.getString(R.string.search_more_content_description, song.title)
             itemView.setOnClickListener { listener.onSong(item.index) }
-            itemView.setOnLongClickListener { listener.onSongMore(song, item.index); true }
+            itemView.setOnLongClickListener { listener.onSongLongPress(song, item.index); true }
             more.setOnClickListener { listener.onSongMore(song, item.index) }
         }
     }

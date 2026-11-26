@@ -115,7 +115,11 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
 
         ToggleButton favoriteToggle = view.findViewById(R.id.button_favorite);
         favoriteToggle.setChecked(albumBottomSheetViewModel.getAlbum().getStarred() != null);
-        favoriteToggle.setOnClickListener(v -> albumBottomSheetViewModel.setFavorite(requireContext()));
+        favoriteToggle.setOnClickListener(v -> {
+            albumBottomSheetViewModel.setFavorite(requireContext());
+            boolean liked = albumBottomSheetViewModel.getAlbum().getStarred() != null;
+            com.cappielloantonio.tempo.ui.menu.TopToast.show(view, getString(liked ? R.string.menu_toast_liked : R.string.menu_toast_unliked));
+        });
 
         TextView playRadio = view.findViewById(R.id.play_radio_text_view);
         playRadio.setOnClickListener(v -> {
@@ -266,6 +270,11 @@ public class AlbumBottomSheetDialog extends BottomSheetDialogFragment implements
         if (removeAllTextView == null) {
             return;
         }
+        applyRemoveAllVisibility();
+        if (getView() != null) com.cappielloantonio.tempo.ui.menu.TrackMenus.tidyCards(getView());
+    }
+
+    private void applyRemoveAllVisibility() {
 
         if (currentAlbumTracks == null || currentAlbumTracks.isEmpty()) {
             removeAllTextView.setVisibility(View.GONE);

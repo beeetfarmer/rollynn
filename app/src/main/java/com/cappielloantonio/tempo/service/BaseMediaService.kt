@@ -61,6 +61,10 @@ open class BaseMediaService : MediaLibraryService() {
         const val ACTION_APPLY_EQUALIZER = "com.cappielloantonio.tempo.service.APPLY_EQUALIZER"
         const val ACTION_SET_SLEEP_TIMER = "com.cappielloantonio.tempo.service.SET_SLEEP_TIMER"
         const val EXTRA_SLEEP_MINUTES = "sleep_minutes"
+        /** As the minutes: pause when the current song ends. */
+        const val SLEEP_END_OF_SONG = -1
+        /** The volume fades out over this long before the timer pauses. */
+        const val SLEEP_FADE_MS = 10_000L
     }
 
     private val sleepTimerHandler = Handler(Looper.getMainLooper())
@@ -171,6 +175,15 @@ open class BaseMediaService : MediaLibraryService() {
 
     fun initializePlayerListener(player: Player) {
         player.addListener(object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                // "End of song": the player paused itself at the end of the track; stop doing so.
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM && Preferences.getSleepTimerMinutes() == SLEEP_END_OF_SONG) {
+                    exoplayer.pauseAtEndOfMediaItems = false
+                    Preferences.setSleepTimerEnd(0)
+                    Preferences.setSleepTimerMinutes(0)
+                }
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 Log.d(TAG, "onMediaItemTransition" + player.currentMediaItemIndex)
                 currentTrackScrobbled = false
@@ -548,10 +561,21 @@ open class BaseMediaService : MediaLibraryService() {
         )
     }
 
-    /** Schedules (or cancels, when minutes <= 0) pausing playback after the given number of minutes. */
+    /**
+     * Schedules pausing playback after the given number of minutes, fading the volume out over the
+     * last [SLEEP_FADE_MS]; [SLEEP_END_OF_SONG] pauses when the current song ends; 0 cancels.
+     */
     private fun handleSleepTimer(minutes: Int) {
         sleepTimerRunnable?.let { sleepTimerHandler.removeCallbacks(it) }
         sleepTimerRunnable = null
+        restoreSleepVolume()
+        exoplayer.pauseAtEndOfMediaItems = false
+        if (minutes == SLEEP_END_OF_SONG) {
+            exoplayer.pauseAtEndOfMediaItems = true
+            Preferences.setSleepTimerEnd(Long.MAX_VALUE)
+            Preferences.setSleepTimerMinutes(SLEEP_END_OF_SONG)
+            return
+        }
         if (minutes <= 0) {
             Preferences.setSleepTimerEnd(0)
             Preferences.setSleepTimerMinutes(0)
@@ -560,14 +584,39 @@ open class BaseMediaService : MediaLibraryService() {
         val delayMillis = minutes * 60_000L
         Preferences.setSleepTimerEnd(System.currentTimeMillis() + delayMillis)
         Preferences.setSleepTimerMinutes(minutes)
-        val runnable = Runnable {
-            if (exoplayer.isPlaying) exoplayer.pause()
-            Preferences.setSleepTimerEnd(0)
-            Preferences.setSleepTimerMinutes(0)
-            sleepTimerRunnable = null
-        }
+        val runnable = Runnable { fadeOutAndPause() }
         sleepTimerRunnable = runnable
-        sleepTimerHandler.postDelayed(runnable, delayMillis)
+        sleepTimerHandler.postDelayed(runnable, (delayMillis - SLEEP_FADE_MS).coerceAtLeast(0))
+    }
+
+    private var sleepVolume: Float? = null
+
+    /** Lowers the volume step by step over [SLEEP_FADE_MS], then pauses and puts it back. */
+    private fun fadeOutAndPause() {
+        val start = sleepVolume ?: exoplayer.volume.also { sleepVolume = it }
+        val begun = System.currentTimeMillis()
+        val step = object : Runnable {
+            override fun run() {
+                val left = 1f - (System.currentTimeMillis() - begun).toFloat() / SLEEP_FADE_MS
+                if (left > 0f && exoplayer.isPlaying) {
+                    exoplayer.volume = start * left
+                    sleepTimerRunnable = this
+                    sleepTimerHandler.postDelayed(this, 100)
+                    return
+                }
+                if (exoplayer.isPlaying) exoplayer.pause()
+                restoreSleepVolume()
+                Preferences.setSleepTimerEnd(0)
+                Preferences.setSleepTimerMinutes(0)
+                sleepTimerRunnable = null
+            }
+        }
+        step.run()
+    }
+
+    private fun restoreSleepVolume() {
+        sleepVolume?.let { exoplayer.volume = it }
+        sleepVolume = null
     }
 
     /** When auto-by-genre is on, switches the live equalizer to the preset matching the track's genre. */

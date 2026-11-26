@@ -605,7 +605,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaLongClick(Bundle bundle) {
-        Navigation.findNavController(requireView()).navigate(R.id.songBottomSheetDialog, bundle);
+        com.cappielloantonio.tempo.ui.menu.TrackMenus.open(this, bundle);
     }
 
     @Override

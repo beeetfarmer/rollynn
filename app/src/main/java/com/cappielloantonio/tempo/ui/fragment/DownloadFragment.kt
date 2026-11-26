@@ -192,7 +192,7 @@ class DownloadFragment : Fragment(), ClickCallback, SongRowAdapter.Listener {
         (activity as? MainActivity)?.setBottomSheetInPeek(true)
     }
 
-    override fun onMediaLongClick(bundle: Bundle) = findNavController().navigate(R.id.songBottomSheetDialog, bundle)
+    override fun onMediaLongClick(bundle: Bundle) = com.cappielloantonio.tempo.ui.menu.TrackMenus.open(this, bundle)
 
     override fun onDownloadGroupLongClick(bundle: Bundle) = findNavController().navigate(R.id.downloadBottomSheetDialog, bundle)
 
@@ -260,6 +260,9 @@ class DownloadFragment : Fragment(), ClickCallback, SongRowAdapter.Listener {
 
     override fun onTrackMore(row: SongRow.Track, anchor: View) =
         findNavController().navigate(R.id.songBottomSheetDialog, bundleOf(Constants.TRACK_OBJECT to row.song))
+
+    override fun onTrackLongPress(row: SongRow.Track, anchor: View) =
+        com.cappielloantonio.tempo.ui.menu.TrackQuickMenu.show(this, bundleOf(Constants.TRACK_OBJECT to row.song))
 
     // Settings
 

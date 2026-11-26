@@ -35,6 +35,18 @@ public class PlayerCoverFragment extends Fragment {
 
         playerBottomSheetViewModel = new ViewModelProvider(requireActivity()).get(PlayerBottomSheetViewModel.class);
 
+        // A long-press on the artwork opens the same options as the player's ⋯.
+        view.setOnLongClickListener(v -> {
+            for (Fragment f = getParentFragment(); f != null; f = f.getParentFragment()) {
+                if (f instanceof PlayerControllerFragment) {
+                    ((PlayerControllerFragment) f).showOptions();
+                    return true;
+                }
+            }
+            return false;
+        });
+        view.setLongClickable(true);
+
         return view;
     }
 

@@ -17285,4 +17285,312 @@
             column="13"/>
     </issue>
 
+    <issue
+        id="MissingTranslation"
+        message='"menu_more_options" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_more_options"&gt;More options&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1106"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_like" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_like"&gt;Like&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1107"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_unlike" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_unlike"&gt;Unlike&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1108"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_liked" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_liked"&gt;Added to Liked Songs&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1109"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_unliked" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_unliked"&gt;Removed from Liked Songs&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1110"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_playing_next" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_playing_next"&gt;Playing next&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1111"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_added_to_queue" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_added_to_queue"&gt;Added to end of queue&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1112"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_downloading" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_downloading"&gt;Downloading…&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1113"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_download_removed" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_download_removed"&gt;Download removed&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1114"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_toast_starting_radio" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_toast_starting_radio"&gt;Starting %1$s radio&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1115"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_link_copied" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_link_copied"&gt;Link copied&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1116"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_remove_download" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_remove_download"&gt;Remove Download&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1117"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_all_options" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_all_options"&gt;All Options…&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1118"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_play_song" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_play_song"&gt;Play %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1119"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_quick_actions_for" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_quick_actions_for"&gt;Quick actions for %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1120"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_explicit" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_explicit"&gt;Explicit&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1121"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_audio_quality" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_audio_quality"&gt;Audio Quality&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1122"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_quality_lossless" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_quality_lossless"&gt;Lossless&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1123"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_badge_lossless" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_badge_lossless"&gt;LOSSLESS&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1124"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_quality_kbps" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_quality_kbps"&gt;%1$d kbps&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1125"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_quality_transcoded" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_quality_transcoded"&gt;%1$s · %2$d kbps&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1126"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_play_on_another_device" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_play_on_another_device"&gt;Play on Another Device…&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1127"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_sleep_timer_running" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_sleep_timer_running"&gt;Sleep timer on&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1128"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_sleep_end_of_song" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_sleep_end_of_song"&gt;End of song&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1129"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_sleep_end_of_song_set" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_sleep_end_of_song_set"&gt;Pausing at the end of this song&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1130"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_sleep_one_hour" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_sleep_one_hour"&gt;1 hour&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1131"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_minutes_short" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_minutes_short"&gt;%1$d min&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1132"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"menu_option_selected" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="menu_option_selected"&gt;%1$s, selected&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1133"
+            column="13"/>
+    </issue>
+
 </issues>

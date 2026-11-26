@@ -576,7 +576,10 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) minimizeDocksOnOutsideTouch(ev);
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            com.cappielloantonio.tempo.ui.menu.TrackMenus.lastTouchY = ev.getRawY();
+            minimizeDocksOnOutsideTouch(ev);
+        }
         return super.dispatchTouchEvent(ev);
     }
 

@@ -1,137 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Laid out after Design/MenuNowPlaying: header, quick tiles, grouped rows. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingBottom="28dp">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="12dp"
-        android:clipChildren="false">
-
-        <!-- Header -->
-        <ImageView
-            android:id="@+id/podcast_cover_image_view"
-            android:layout_width="54dp"
-            android:layout_height="54dp"
-            android:layout_margin="2dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/podcast_title_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:ellipsize="marquee"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:singleLine="true"
-            android:text="@string/label_placeholder"
-            app:layout_constraintBottom_toBottomOf="@+id/podcast_cover_image_view"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/podcast_cover_image_view"
-            app:layout_constraintTop_toTopOf="@+id/podcast_cover_image_view" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    <View style="@style/OptionsGrabber" />
 
     <LinearLayout
-        android:id="@+id/option_linear_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="8dp"
-        android:paddingBottom="12dp"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent">
-
-        <TextView
-            android:id="@+id/play_next_text_view"
-            style="@style/LabelMedium"
+        android:orientation="vertical">
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_play_next"
-            android:visibility="gone" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp">
 
-        <TextView
-            android:id="@+id/add_to_queue_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_add_to_queue"
-            android:visibility="gone" />
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/podcast_cover_image_view"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                app:shapeAppearance="@style/SearchShape.R10" />
 
-        <TextView
-            android:id="@+id/download_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_download"
-            android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/remove_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_remove"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/delete_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_delete" />
-
-        <TextView
-            android:id="@+id/go_to_channel_text_view"
-            style="@style/LabelMedium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:paddingStart="20dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:visibility="gone"
-            android:paddingBottom="12dp"
-            android:text="@string/podcast_bottom_sheet_go_to_channel" />
-
+                <TextView
+                    android:id="@+id/podcast_title_text_view"
+                    style="@style/OptionsTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <TextView
+                    android:id="@+id/play_next_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_play_next"
+                    android:text="@string/podcast_bottom_sheet_play_next" />
+
+                <TextView
+                    android:id="@+id/add_to_queue_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_play_last"
+                    android:text="@string/podcast_bottom_sheet_add_to_queue" />
+
+                <TextView
+                    android:id="@+id/download_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_download"
+                    android:text="@string/podcast_bottom_sheet_download" />
+
+                <TextView
+                    android:id="@+id/remove_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_download"
+                    android:text="@string/podcast_bottom_sheet_remove" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <TextView
+                    android:id="@+id/go_to_channel_text_view"
+                    style="@style/OptionsRow"
+                    android:drawableStart="@drawable/ic_menu_radio"
+                    android:text="@string/podcast_bottom_sheet_go_to_channel" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/OptionsCard"
+                android:tag="options_card">
+
+                <TextView
+                    android:id="@+id/delete_text_view"
+                    style="@style/OptionsRow.Danger"
+                    android:drawableStart="@drawable/ic_menu_trash"
+                    android:text="@string/podcast_bottom_sheet_delete" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

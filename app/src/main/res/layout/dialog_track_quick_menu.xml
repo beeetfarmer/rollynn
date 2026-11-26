@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on a song: the row lifted as a card, the quick actions underneath. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/quick_scrim"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#8C08080C"
+    android:clickable="true"
+    android:focusable="false">
+
+    <LinearLayout
+        android:id="@+id/quick_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:background="@drawable/bg_quick_card"
+        android:clickable="true"
+        android:elevation="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/quick_cover"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/SearchShape.R10" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/quick_title"
+                    style="@style/OptionsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/quick_explicit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_search_badge"
+                    android:includeFontPadding="false"
+                    android:contentDescription="@string/menu_explicit"
+                    android:fontFamily="@font/inter_extra_bold"
+                    android:gravity="center"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/search_explicit_badge"
+                    android:textColor="?attr/colorSurface"
+                    android:textSize="10sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/quick_subtitle"
+                style="@style/OptionsSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/quick_play"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_quick_play"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_menu_play"
+            app:tint="?attr/colorOnPrimary" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quick_panel"
+        android:layout_width="262dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:background="@drawable/bg_floating_menu"
+        android:clickable="true"
+        android:clipToOutline="true"
+        android:divider="@drawable/divider_options"
+        android:elevation="24dp"
+        android:orientation="vertical"
+        android:showDividers="middle" />
+</FrameLayout>

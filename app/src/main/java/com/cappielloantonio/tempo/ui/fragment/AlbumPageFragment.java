@@ -599,7 +599,9 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
 
     @Override
     public void onMediaLongClick(Bundle bundle) {
-        Navigation.findNavController(requireView()).navigate(R.id.songBottomSheetDialog, bundle);
+        AlbumID3 album = albumPageViewModel.getAlbum().getValue();
+        if (album != null) bundle.putString(com.cappielloantonio.tempo.ui.menu.TrackMenus.ON_ALBUM, album.getId());
+        com.cappielloantonio.tempo.ui.menu.TrackMenus.open(this, bundle);
     }
 
     private void observePlayback() {

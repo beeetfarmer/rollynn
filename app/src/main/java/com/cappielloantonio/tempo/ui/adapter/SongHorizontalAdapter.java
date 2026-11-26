@@ -458,7 +458,7 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
             itemView.setOnClickListener(v -> onClick());
             itemView.setOnLongClickListener(v -> onLongClick());
 
-            item.searchResultSongMoreButton.setOnClickListener(v -> onLongClick());
+            item.searchResultSongMoreButton.setOnClickListener(v -> onMoreClick(true));
         }
 
         public void onClick() {
@@ -486,7 +486,13 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
         }
 
         private boolean onLongClick() {
+            return onMoreClick(false);
+        }
+
+        /** [full]: the row's ⋯ opens the whole menu; a long-press the quick one. */
+        private boolean onMoreClick(boolean full) {
             Bundle bundle = new Bundle();
+            bundle.putBoolean(com.cappielloantonio.tempo.ui.menu.TrackMenus.FULL, full);
             bundle.putParcelable(Constants.TRACK_OBJECT, songs.get(getBindingAdapterPosition()));
             bundle.putInt(Constants.ITEM_POSITION, getBindingAdapterPosition());
 

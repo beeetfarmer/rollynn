@@ -29,9 +29,10 @@ import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
-import com.cappielloantonio.tempo.ui.dialog.PlaylistChooserDialog;
 import com.cappielloantonio.tempo.ui.dialog.RatingDialog;
 import com.cappielloantonio.tempo.ui.dialog.TrackInfoDialog;
+import com.cappielloantonio.tempo.ui.menu.TopToast;
+import com.cappielloantonio.tempo.ui.menu.TrackMenus;
 import com.cappielloantonio.tempo.util.AssetLinkUtil;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.DownloadUtil;
@@ -130,7 +131,13 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         favoriteToggle.setChecked(songBottomSheetViewModel.getSong().getStarred() != null);
         favoriteToggle.setOnClickListener(v -> {
             songBottomSheetViewModel.setFavorite(requireContext());
+            boolean liked = songBottomSheetViewModel.getSong().getStarred() != null;
+            favoriteToggle.setChecked(liked);
+            favoriteToggle.setContentDescription(getString(liked ? R.string.menu_unlike : R.string.menu_like));
+            TopToast.show(view, getString(liked ? R.string.menu_toast_liked : R.string.menu_toast_unliked));
         });
+        favoriteToggle.setContentDescription(getString(favoriteToggle.isChecked() ? R.string.menu_unlike : R.string.menu_like));
+        TrackMenus.bindQualityBadge(view.findViewById(R.id.song_quality_badge), song);
         favoriteToggle.setOnLongClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.TRACK_OBJECT, song);
@@ -181,6 +188,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         playNext.setOnClickListener(v -> {
             MediaManager.enqueue(mediaBrowserListenableFuture, song, true);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
+            TopToast.show(requireActivity(), getString(R.string.menu_toast_playing_next));
             dismissBottomSheet();
         });
 
@@ -188,6 +196,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         addToQueue.setOnClickListener(v -> {
             MediaManager.enqueue(mediaBrowserListenableFuture, song, false);
             ((MainActivity) requireActivity()).setBottomSheetInPeek(true);
+            TopToast.show(requireActivity(), getString(R.string.menu_toast_added_to_queue));
             dismissBottomSheet();
         });
 
@@ -205,27 +214,15 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
 
         downloadButton = view.findViewById(R.id.download_text_view);
         downloadButton.setOnClickListener(v -> {
-            if (Preferences.getDownloadDirectoryUri() == null) {
-                DownloadUtil.getDownloadTracker(requireContext()).download(
-                        MappingUtil.mapDownload(song),
-                        new Download(song)
-                );
-            } else {
-                ExternalAudioWriter.downloadToUserDirectory(requireContext(), song);
-            }
+            TrackMenus.download(requireContext(), song);
+            TopToast.show(requireActivity(), getString(R.string.menu_toast_downloading));
             dismissBottomSheet();
         });
 
         removeButton = view.findViewById(R.id.remove_text_view);
         removeButton.setOnClickListener(v -> {
-            if (Preferences.getDownloadDirectoryUri() == null) {
-                DownloadUtil.getDownloadTracker(requireContext()).remove(
-                        MappingUtil.mapDownload(song),
-                        new Download(song)
-                );
-            } else {
-                ExternalAudioReader.delete(song);
-            }
+            TrackMenus.removeDownload(requireContext(), song);
+            TopToast.show(requireActivity(), getString(R.string.menu_toast_download_removed));
             dismissBottomSheet();
         });
 
@@ -241,7 +238,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
                 songBottomSheetViewModel.removeFromPlaylist(playlistId, itemPosition, new com.cappielloantonio.tempo.repository.PlaylistRepository.AddToPlaylistCallback() {
                     @Override
                     public void onSuccess() {
-                        Toast.makeText(requireContext(), R.string.playlist_chooser_dialog_toast_remove_success, Toast.LENGTH_SHORT).show();
+                        TopToast.show(requireActivity(), getString(R.string.playlist_chooser_dialog_toast_remove_success));
                         dismissBottomSheet();
                     }
 
@@ -261,13 +258,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
 
         TextView addToPlaylist = view.findViewById(R.id.add_to_playlist_text_view);
         addToPlaylist.setOnClickListener(v -> {
-            Bundle bundle = new Bundle();
-            bundle.putParcelableArrayList(Constants.TRACKS_OBJECT, new ArrayList<>(Collections.singletonList(song)));
-
-            PlaylistChooserDialog dialog = new PlaylistChooserDialog();
-            dialog.setArguments(bundle);
-            dialog.show(requireActivity().getSupportFragmentManager(), null);
-
+            TrackMenus.addToPlaylist(requireActivity(), Collections.singletonList(song));
             dismissBottomSheet();
         });
 
@@ -300,17 +291,10 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         goToArtist.setVisibility(songBottomSheetViewModel.getSong().getArtistId() != null ? View.VISIBLE : View.GONE);
 
         TextView share = view.findViewById(R.id.share_text_view);
-        share.setOnClickListener(v -> songBottomSheetViewModel.shareTrack().observe(getViewLifecycleOwner(), sharedTrack -> {
-            if (sharedTrack != null) {
-                ClipboardManager clipboardManager = (ClipboardManager) requireActivity().getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clipData = ClipData.newPlainText(getString(R.string.app_name), sharedTrack.getUrl());
-                clipboardManager.setPrimaryClip(clipData);
-                refreshShares();
-                dismissBottomSheet();
-            } else {
-                Toast.makeText(requireContext(), getString(R.string.share_unsupported_error), Toast.LENGTH_SHORT).show();
-                dismissBottomSheet();
-            }
+        share.setOnClickListener(v -> TrackMenus.share(requireActivity(), getViewLifecycleOwner(), songBottomSheetViewModel, shared -> {
+            if (shared) refreshShares();
+            dismissBottomSheet();
+            return kotlin.Unit.INSTANCE;
         }));
 
         share.setVisibility(Preferences.isSharingEnabled() ? View.VISIBLE : View.GONE);
@@ -321,6 +305,8 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
             dialog.show(requireActivity().getSupportFragmentManager(), null);
             dismissBottomSheet();
         });
+
+        TrackMenus.tidyCards(view);
     }
 
     @Override
@@ -337,15 +323,9 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
             return;
         }
 
-        if (Preferences.getDownloadDirectoryUri() == null) {
-            boolean downloaded = DownloadUtil.getDownloadTracker(requireContext()).isDownloaded(song.getId());
-            downloadButton.setVisibility(downloaded ? View.GONE : View.VISIBLE);
-            removeButton.setVisibility(downloaded ? View.VISIBLE : View.GONE);
-        } else {
-            boolean hasLocal = ExternalAudioReader.getUri(song) != null;
-            downloadButton.setVisibility(hasLocal ? View.GONE : View.VISIBLE);
-            removeButton.setVisibility(hasLocal ? View.VISIBLE : View.GONE);
-        }
+        boolean downloaded = TrackMenus.isDownloaded(requireContext(), song);
+        downloadButton.setVisibility(downloaded ? View.GONE : View.VISIBLE);
+        removeButton.setVisibility(downloaded ? View.VISIBLE : View.GONE);
     }
 
     private void initAssetLinkChips(View root) {

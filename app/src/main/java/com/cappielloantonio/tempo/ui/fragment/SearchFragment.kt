@@ -358,10 +358,15 @@ class SearchFragment : Fragment(), SearchResultsAdapter.Listener {
     }
 
     override fun onSongMore(song: Child, index: Int) {
-        findNavController().navigate(R.id.songBottomSheetDialog, Bundle().apply {
-            putParcelable(Constants.TRACK_OBJECT, song)
-            putInt(Constants.ITEM_POSITION, index)
-        })
+        findNavController().navigate(R.id.songBottomSheetDialog, songMenuArgs(song, index))
+    }
+
+    override fun onSongLongPress(song: Child, index: Int) =
+        com.cappielloantonio.tempo.ui.menu.TrackQuickMenu.show(this, songMenuArgs(song, index))
+
+    private fun songMenuArgs(song: Child, index: Int) = Bundle().apply {
+        putParcelable(Constants.TRACK_OBJECT, song)
+        putInt(Constants.ITEM_POSITION, index)
     }
 
     override fun onArtist(artist: ArtistID3) {

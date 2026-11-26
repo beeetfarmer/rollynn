@@ -140,10 +140,14 @@ abstract class SongPageFragment : Fragment(), SongRowAdapter.Listener {
     }
 
     override fun onTrackMore(row: SongRow.Track, anchor: View) {
-        val args = songMenuArgs(row)
-        args.putAll(bundleOf(Constants.TRACK_OBJECT to row.song))
-        findNavController().navigate(R.id.songBottomSheetDialog, args)
+        findNavController().navigate(R.id.songBottomSheetDialog, menuArgs(row))
     }
+
+    override fun onTrackLongPress(row: SongRow.Track, anchor: View) =
+        com.cappielloantonio.tempo.ui.menu.TrackQuickMenu.show(this, menuArgs(row))
+
+    private fun menuArgs(row: SongRow.Track): Bundle =
+        songMenuArgs(row).apply { putAll(bundleOf(Constants.TRACK_OBJECT to row.song)) }
 
     /** A single, never-rebound view at the top or bottom of the list. */
     private class FixedView(private val view: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
