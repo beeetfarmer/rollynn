@@ -46,6 +46,7 @@ import com.cappielloantonio.tempo.ui.activity.base.BaseActivity;
 import com.cappielloantonio.tempo.ui.dialog.ConnectionAlertDialog;
 import com.cappielloantonio.tempo.ui.dialog.GithubTempoUpdateDialog;
 import com.cappielloantonio.tempo.ui.dialog.WhatsNewDialog;
+import com.cappielloantonio.tempo.repository.SystemRepository;
 import com.cappielloantonio.tempo.ui.dialog.ServerUnreachableDialog;
 import com.cappielloantonio.tempo.ui.fragment.PlayerBottomSheetFragment;
 import com.cappielloantonio.tempo.util.AssetLinkNavigator;
@@ -201,6 +202,13 @@ public class MainActivity extends BaseActivity {
         if (playerExpanded || pageStatusBarColor != null) {
             applyPlayerSystemBarColors(playerExpanded);
         }
+    }
+
+    @Override
+    protected void onStop() {
+        // Opening the app again pings afresh; no need to keep looking while it's away.
+        recheckHandler.removeCallbacks(serverRecheck);
+        super.onStop();
     }
 
     @Override
@@ -1064,23 +1072,58 @@ public class MainActivity extends BaseActivity {
                 resetView();
             } else {
                 mainViewModel.ping().observe(this, subsonicResponse -> {
-                    if (subsonicResponse == null) {
-                        NetworkUtil.setServerReachable(false);
-                        serverReachable.setValue(false);
-                        if (Preferences.showServerUnreachableDialog() && getSupportFragmentManager().findFragmentByTag("ServerUnreachableDialog") == null) {
-                            ServerUnreachableDialog dialog = new ServerUnreachableDialog();
-                            dialog.show(getSupportFragmentManager(), "ServerUnreachableDialog");
-                        }
-                    } else {
-                        NetworkUtil.setServerReachable(true);
-                        serverReachable.setValue(true);
-                        Preferences.setOpenSubsonic(subsonicResponse.getOpenSubsonic() != null && subsonicResponse.getOpenSubsonic());
-                        com.cappielloantonio.tempo.glide.CoverArtCache.cacheAllDownloads();
-                        schedulePlaylistSync();
+                    if (subsonicResponse != null) {
+                        onServerAnswered(subsonicResponse);
+                        return;
                     }
+                    // Screens stop waiting on the server at once, but a slow answer isn't no answer:
+                    // on mobile data the first reply can take 15-20s, so ask again with patience.
+                    markServerUnreachable();
+                    mainViewModel.ping(SystemRepository.PATIENT_PING_TIMEOUT_SECONDS).observe(this, slow -> {
+                        if (slow != null) {
+                            onServerAnswered(slow);
+                            return;
+                        }
+                        if (Preferences.showServerUnreachableDialog() && getSupportFragmentManager().findFragmentByTag(UNREACHABLE_DIALOG) == null) {
+                            new ServerUnreachableDialog().show(getSupportFragmentManager(), UNREACHABLE_DIALOG);
+                        }
+                        scheduleServerRecheck();
+                    });
                 });
             }
         }
+    }
+
+    private static final String UNREACHABLE_DIALOG = "ServerUnreachableDialog";
+    /** How often to look for the server again while it's out of reach. */
+    static final long SERVER_RECHECK_MS = 30_000;
+    private final Handler recheckHandler = new Handler(android.os.Looper.getMainLooper());
+    private final Runnable serverRecheck = () ->
+            mainViewModel.ping(SystemRepository.PATIENT_PING_TIMEOUT_SECONDS).observe(this, response -> {
+                if (response != null) onServerAnswered(response);
+                else scheduleServerRecheck();
+            });
+
+    private void scheduleServerRecheck() {
+        recheckHandler.removeCallbacks(serverRecheck);
+        recheckHandler.postDelayed(serverRecheck, SERVER_RECHECK_MS);
+    }
+
+    private void markServerUnreachable() {
+        NetworkUtil.setServerReachable(false);
+        serverReachable.setValue(false);
+    }
+
+    /** The server replied: everything that waits on it can carry on, and the warning goes. */
+    private void onServerAnswered(com.cappielloantonio.tempo.subsonic.models.SubsonicResponse response) {
+        recheckHandler.removeCallbacks(serverRecheck);
+        NetworkUtil.setServerReachable(true);
+        serverReachable.setValue(true);
+        androidx.fragment.app.Fragment dialog = getSupportFragmentManager().findFragmentByTag(UNREACHABLE_DIALOG);
+        if (dialog instanceof androidx.fragment.app.DialogFragment) ((androidx.fragment.app.DialogFragment) dialog).dismissAllowingStateLoss();
+        Preferences.setOpenSubsonic(response.getOpenSubsonic() != null && response.getOpenSubsonic());
+        com.cappielloantonio.tempo.glide.CoverArtCache.cacheAllDownloads();
+        schedulePlaylistSync();
     }
 
     private void schedulePlaylistSync() {

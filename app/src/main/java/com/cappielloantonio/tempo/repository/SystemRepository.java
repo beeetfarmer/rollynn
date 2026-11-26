@@ -22,6 +22,9 @@ import retrofit2.Response;
 public class SystemRepository {
     private static final int PING_TIMEOUT_SECONDS = 6;
 
+    /** For a second try: mobile data waking up can take 15-20s, and a slow server isn't a missing one. */
+    public static final int PATIENT_PING_TIMEOUT_SECONDS = 30;
+
     public void checkUserCredential(SystemCallback callback) {
         App.getSubsonicClientInstance(false)
                 .getSystemClient()
@@ -53,6 +56,10 @@ public class SystemRepository {
     }
 
     public MutableLiveData<SubsonicResponse> ping() {
+        return ping(PING_TIMEOUT_SECONDS);
+    }
+
+    public MutableLiveData<SubsonicResponse> ping(int timeoutSeconds) {
         MutableLiveData<SubsonicResponse> pingResult = new MutableLiveData<>();
 
         Call<ApiResponse> call = App.getSubsonicClientInstance(false)
@@ -60,7 +67,7 @@ public class SystemRepository {
                 .ping();
         // The app treats the server as reachable until this fails, so an unreachable one
         // would stall every screen for the full 20s connect timeout; a ping is tiny.
-        call.timeout().timeout(PING_TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+        call.timeout().timeout(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS);
         call.enqueue(new Callback<ApiResponse>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {

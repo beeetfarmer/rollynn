@@ -34,6 +34,10 @@ public class MainViewModel extends AndroidViewModel {
         return systemRepository.ping();
     }
 
+    public LiveData<SubsonicResponse> ping(int timeoutSeconds) {
+        return systemRepository.ping(timeoutSeconds);
+    }
+
     public LiveData<List<OpenSubsonicExtension>> getOpenSubsonicExtensions() {
         return systemRepository.getOpenSubsonicExtensions();
     }
