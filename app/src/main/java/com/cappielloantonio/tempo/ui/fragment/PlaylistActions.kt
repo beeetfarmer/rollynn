@@ -94,7 +94,7 @@ class PlaylistActions(
                 snackbar(context.getString(R.string.playlist_download_started, playlist.name))
             }
         }
-        sheet.tile(if (row.pinned) R.string.playlist_unpin else R.string.playlist_pin, R.drawable.ic_menu_star) { pinPlaylist(playlist, !row.pinned) }
+        sheet.tile(if (row.pinned) R.string.playlist_unpin else R.string.playlist_pin, if (row.pinned) R.drawable.ic_menu_unpin else R.drawable.ic_menu_pin) { pinPlaylist(playlist, !row.pinned) }
         if (!offline) sheet.tile(R.string.playlist_share, R.drawable.ic_menu_share) { share(playlist) }
 
         sheet.row(R.string.playlist_play_next, R.drawable.ic_menu_play_next) { enqueue(playlist, true) }
@@ -122,7 +122,7 @@ class PlaylistActions(
             context.getString(R.string.playlist_folder_kind, context.resources.getQuantityString(R.plurals.playlist_count, inside.size, inside.size)),
             folderCovers = inside.take(4).map { it.coverArtId })
         if (!NetworkUtil.isServerUnreachable()) sheet.tile(R.string.menu_download_all_button, R.drawable.ic_menu_download) { downloadFolder(folder) }
-        sheet.tile(if (folder.pinned) R.string.playlist_unpin else R.string.playlist_pin, R.drawable.ic_menu_star) {
+        sheet.tile(if (folder.pinned) R.string.playlist_unpin else R.string.playlist_pin, if (folder.pinned) R.drawable.ic_menu_unpin else R.drawable.ic_menu_pin) {
             val pinned = !folder.pinned
             viewModel.background { folders.setPinned(folder.id, pinned) }
             snackbar(context.getString(if (pinned) R.string.playlist_pinned else R.string.playlist_unpinned, folder.name)) {

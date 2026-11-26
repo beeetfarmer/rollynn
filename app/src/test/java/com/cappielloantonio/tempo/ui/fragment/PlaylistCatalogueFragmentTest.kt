@@ -243,6 +243,24 @@ class PlaylistCatalogueFragmentTest {
     }
 
     @Test
+    fun pinAndUnpinShowAPinNotAStar() {
+        val list = rows { names(it).isNotEmpty() }
+        val anchor = view<View>(R.id.playlists_recycler)
+        val sheet = { com.cappielloantonio.tempo.ui.menu.OptionsSheet.latest!! }
+
+        tab.onPlaylistMore(item(list, "Charlie"), anchor)
+        assertEquals(R.drawable.ic_menu_pin, sheet().icon("Pin"))
+        sheet().dismiss()
+
+        tab.onPlaylistMore(item(list, "Delta"), anchor)
+        assertEquals("a pinned playlist offers a struck-out pin", R.drawable.ic_menu_unpin, sheet().icon("Unpin"))
+        sheet().dismiss()
+
+        tab.onFolderMore(list.filterIsInstance<LibraryRow.Folder>().single(), anchor)
+        assertEquals(R.drawable.ic_menu_pin, sheet().icon("Pin"))
+    }
+
+    @Test
     fun pinningFromTheMenuCanBeUndone() {
         val list = rows { names(it).isNotEmpty() }
         tab.onPlaylistMore(item(list, "Charlie"), view(R.id.playlists_recycler))

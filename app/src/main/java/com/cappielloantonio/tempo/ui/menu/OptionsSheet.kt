@@ -128,6 +128,9 @@ class OptionsSheet(private val context: Context) {
     fun labels(): List<String> = (tiles + groups.flatten()).map { it.label.toString() }
 
     @VisibleForTesting
+    fun icon(label: String): Int = (tiles + groups.flatten()).single { it.label.toString() == label }.icon
+
+    @VisibleForTesting
     fun click(label: String) {
         val entry = (tiles + groups.flatten()).single { it.label.toString() == label }
         dialog?.dismiss()
