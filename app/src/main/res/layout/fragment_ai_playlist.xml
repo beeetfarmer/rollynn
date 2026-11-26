@@ -10,12 +10,37 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/ai_playlist_toolbar"
+        <!-- Top bar like Add to Playlist: Cancel on the left, the title centred. -->
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="@string/ai_playlist_title" />
+            android:layout_height="58dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <TextView
+                android:id="@+id/ai_playlist_cancel"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="start"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:fontFamily="@font/inter_semi_bold"
+                android:gravity="center_vertical"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/playlist_chooser_dialog_cancel_button"
+                android:textColor="?attr/colorPrimary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal"
+                android:fontFamily="@font/inter_bold"
+                android:gravity="center"
+                android:text="@string/ai_playlist_title"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="17sp" />
+        </FrameLayout>
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -25,54 +50,75 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="16dp"
+                android:paddingStart="20dp"
+                android:paddingTop="20dp"
+                android:paddingEnd="20dp"
                 android:paddingBottom="@dimen/global_padding_bottom">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/ai_playlist_name_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <TextView
+                    style="@style/AddOverline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/ai_playlist_name_edit_text"
+                    android:text="@string/ai_playlist_name_hint"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <EditText
+                    android:id="@+id/ai_playlist_name_edit_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_add_name_field"
+                    android:fontFamily="@font/inter_semi_bold"
+                    android:hint="@string/add_to_playlist_new_name_hint"
+                    android:imeOptions="actionNext"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
+                    android:textSize="16sp" />
+
+                <TextView
+                    style="@style/AddOverline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:labelFor="@id/ai_playlist_prompt_edit_text"
+                    android:text="@string/ai_playlist_prompt_hint"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <EditText
+                    android:id="@+id/ai_playlist_prompt_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/ai_playlist_name_hint">
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_add_name_field"
+                    android:fontFamily="@font/inter_medium"
+                    android:gravity="top|start"
+                    android:hint="@string/ai_playlist_prompt_helper"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="4"
+                    android:padding="14dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
+                    android:textSize="16sp" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/ai_playlist_name_edit_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionNext"
-                        android:inputType="textCapSentences"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/ai_playlist_prompt_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:hint="@string/ai_playlist_prompt_hint"
-                    app:helperText="@string/ai_playlist_prompt_helper">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/ai_playlist_prompt_edit_text"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="top|start"
-                        android:inputType="textMultiLine|textCapSentences"
-                        android:minLines="4" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
+                <TextView
                     android:id="@+id/ai_playlist_generate_button"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:paddingVertical="12dp"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="28dp"
+                    android:background="@drawable/bg_add_cta_on"
+                    android:elevation="10dp"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
                     android:text="@string/ai_playlist_generate"
-                    android:textAllCaps="false"
-                    app:icon="@drawable/ic_playlist_add" />
+                    android:textColor="?attr/colorOnPrimary"
+                    android:textSize="17sp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </LinearLayout>

@@ -18,7 +18,7 @@ import com.cappielloantonio.tempo.service.MediaManager
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderChooserDialog
-import com.cappielloantonio.tempo.ui.dialog.PlaylistFolderEditorDialog
+import com.cappielloantonio.tempo.ui.dialog.NameDialog
 import com.cappielloantonio.tempo.ui.menu.OptionsSheet
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
@@ -130,9 +130,9 @@ class PlaylistActions(
             }
         }
         sheet.row(R.string.playlist_folder_rename, R.drawable.ic_menu_edit) {
-            PlaylistFolderEditorDialog(folder.name) { name ->
+            NameDialog.folder(fragment.parentFragmentManager, folder.name) { name ->
                 viewModel.background { folders.renameFolder(folder.id, name) }
-            }.show(fragment.parentFragmentManager, null)
+            }
         }
         sheet.row(R.string.playlist_move_to_folder_ellipsis, R.drawable.ic_menu_folder) { moveFolder(folder) }
         sheet.group()
@@ -185,9 +185,9 @@ class PlaylistActions(
     }
 
     fun newFolder(parentId: Long?) {
-        PlaylistFolderEditorDialog(null) { name ->
+        NameDialog.folder(fragment.parentFragmentManager, null) { name ->
             viewModel.background { folders.createFolder(name, parentId) }
-        }.show(fragment.parentFragmentManager, null)
+        }
     }
 
     private fun downloadFolder(folder: PlaylistFolder) {

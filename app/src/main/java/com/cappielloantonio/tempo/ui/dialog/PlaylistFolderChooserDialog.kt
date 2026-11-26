@@ -50,12 +50,12 @@ class PlaylistFolderChooserDialog(
     /** Makes a new top-level folder and picks it. */
     private fun createFolder() {
         val onSelect = onSelect
-        PlaylistFolderEditorDialog(null) { name ->
+        NameDialog.folder(parentFragmentManager, null) { name ->
             Thread {
                 val id = PlaylistFolderRepository().createFolder(name, null)
                 Handler(Looper.getMainLooper()).post { onSelect.onSelect(id) }
             }.start()
-        }.show(parentFragmentManager, null)
+        }
     }
 
     private data class FolderItem(

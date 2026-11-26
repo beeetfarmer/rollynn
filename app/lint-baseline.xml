@@ -17945,4 +17945,26 @@
             column="13"/>
     </issue>
 
+    <issue
+        id="MissingTranslation"
+        message='"playlist_folder_rename_title" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="playlist_folder_rename_title"&gt;Rename Folder&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1178"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"playlist_folder_name_example" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="playlist_folder_name_example"&gt;e.g. Road Trips&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1179"
+            column="13"/>
+    </issue>
+
 </issues>

@@ -27,6 +27,7 @@ import com.cappielloantonio.tempo.audiomuse.AudioMuseRepository
 import com.cappielloantonio.tempo.databinding.FragmentPlaylistCatalogueBinding
 import com.cappielloantonio.tempo.service.MediaService
 import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
+import com.cappielloantonio.tempo.ui.dialog.NameDialog
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import com.cappielloantonio.tempo.ui.menu.TopToast
 import com.cappielloantonio.tempo.util.PlaylistAdder
@@ -189,10 +190,9 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         menu.show()
     }
 
-    /** Makes an empty playlist and opens the edit page to name it. */
-    private fun newPlaylist() {
-        val name = getString(R.string.playlist_new_playlist)
-        PlaylistAdder.add(emptyList(), emptyList(), listOf(name), false, null) { outcome ->
+    /** Asks for a name, makes the empty playlist and opens it. */
+    private fun newPlaylist() = NameDialog.newPlaylist(parentFragmentManager) { name, isPublic ->
+        PlaylistAdder.add(emptyList(), emptyList(), listOf(name), false, isPublic) { outcome ->
             val id = outcome.added.firstOrNull()?.playlistId
             if (id == null) {
                 val reason = outcome.failed.firstOrNull()?.second
@@ -201,7 +201,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
             }
             if (!isAdded) return@add
             val playlist = Playlist(id, name, 0, 0, null).apply { owner = Preferences.getUser() }
-            actions.edit(playlist)
+            findNavController().navigate(R.id.playlistPageFragment, bundleOf(Constants.PLAYLIST_OBJECT to playlist, "is_offline" to false))
         }
     }
 

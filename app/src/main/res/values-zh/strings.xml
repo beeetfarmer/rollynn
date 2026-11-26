@@ -1154,4 +1154,6 @@
         <item quantity="other">已将%1$s添加到 %2$d 个歌单</item>
     </plurals>
     <string name="playlist_create_failed">无法创建播放列表</string>
+    <string name="playlist_folder_rename_title">重命名文件夹</string>
+    <string name="playlist_folder_name_example">例如：自驾游</string>
 </resources>

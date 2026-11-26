@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Naming a new playlist or folder, laid out like Add to Playlist: top bar, field, button. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/name_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:id="@+id/name_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="78dp"
+        android:paddingEnd="20dp">
+
+        <TextView
+            android:id="@+id/name_label"
+            style="@style/AddOverline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/name_field"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <EditText
+            android:id="@+id/name_field"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_add_name_field"
+            android:fontFamily="@font/inter_semi_bold"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
+            android:textSize="16sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/name_public"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:fontFamily="@font/inter_medium"
+            android:text="@string/playlist_chooser_dialog_visibility_switch_label"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="15sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/name_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@drawable/bg_add_top_bar"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/name_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="58dp"
+            android:layout_gravity="start|bottom"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:fontFamily="@font/inter_semi_bold"
+            android:gravity="center_vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/playlist_chooser_dialog_cancel_button"
+            android:textColor="?attr/colorPrimary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/name_title"
+            android:layout_width="wrap_content"
+            android:layout_height="58dp"
+            android:layout_gravity="center_horizontal|bottom"
+            android:fontFamily="@font/inter_bold"
+            android:gravity="center"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="17sp" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/name_cta_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:paddingStart="20dp"
+        android:paddingTop="26dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="26dp">
+
+        <TextView
+            android:id="@+id/name_cta"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="@drawable/bg_add_cta_on"
+            android:fontFamily="@font/inter_bold"
+            android:gravity="center"
+            android:textColor="?attr/colorOnPrimary"
+            android:textSize="17sp" />
+    </FrameLayout>
+</FrameLayout>

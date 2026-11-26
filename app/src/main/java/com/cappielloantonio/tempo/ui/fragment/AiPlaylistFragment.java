@@ -42,7 +42,7 @@ public class AiPlaylistFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         bind = FragmentAiPlaylistBinding.inflate(inflater, container, false);
-        bind.aiPlaylistToolbar.setNavigationOnClickListener(v -> Navigation.findNavController(v).navigateUp());
+        bind.aiPlaylistCancel.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
         bind.aiPlaylistGenerateButton.setOnClickListener(v -> generate());
         return bind.getRoot();
     }
@@ -58,8 +58,8 @@ public class AiPlaylistFragment extends Fragment {
     private void generate() {
         String name = text(bind.aiPlaylistNameEditText.getText());
         String prompt = text(bind.aiPlaylistPromptEditText.getText());
-        bind.aiPlaylistNameLayout.setError(name.isEmpty() ? getString(R.string.ai_playlist_name_required) : null);
-        bind.aiPlaylistPromptLayout.setError(prompt.isEmpty() ? getString(R.string.ai_playlist_prompt_required) : null);
+        bind.aiPlaylistNameEditText.setError(name.isEmpty() ? getString(R.string.ai_playlist_name_required) : null);
+        bind.aiPlaylistPromptEditText.setError(prompt.isEmpty() ? getString(R.string.ai_playlist_prompt_required) : null);
         if (name.isEmpty() || prompt.isEmpty()) return;
 
         AudioMuseApi api = AudioMuseClient.getApi();
