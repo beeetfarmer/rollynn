@@ -107,6 +107,9 @@ object Preferences {
     private const val EQUALIZER_BAND_LEVELS = "equalizer_band_levels"
     private const val EQUALIZER_CUSTOM_PRESETS = "equalizer_custom_presets"
     private const val RECENT_PLAYLISTS = "recent_playlists"
+    /** Enough for Add to Playlist's "Recently updated" row. */
+    private const val RECENT_PLAYLISTS_KEPT = 10
+    private const val ADD_TO_PLAYLIST_OPEN_FOLDERS = "add_to_playlist_open_folders"
     private const val EQUALIZER_ACTIVE_PRESET = "equalizer_active_preset"
     private const val EQUALIZER_CAPABILITIES = "equalizer_capabilities"
     private const val EQUALIZER_AUTO_BY_GENRE = "equalizer_auto_by_genre"
@@ -1053,8 +1056,19 @@ object Preferences {
 
     @JvmStatic
     fun addRecentPlaylistId(id: String) {
-        val ids = (listOf(id) + getRecentPlaylistIds().filter { it != id }).take(2)
+        val ids = (listOf(id) + getRecentPlaylistIds().filter { it != id }).take(RECENT_PLAYLISTS_KEPT)
         App.getInstance().preferences.edit().putString(RECENT_PLAYLISTS, ids.joinToString("\n")).apply()
+    }
+
+    /** The folders left open on Add to Playlist. */
+    @JvmStatic
+    fun getAddToPlaylistOpenFolders(): Set<Long> =
+        App.getInstance().preferences.getStringSet(ADD_TO_PLAYLIST_OPEN_FOLDERS, null)
+            ?.mapNotNull { it.toLongOrNull() }?.toSet() ?: emptySet()
+
+    @JvmStatic
+    fun setAddToPlaylistOpenFolders(ids: Set<Long>) {
+        App.getInstance().preferences.edit().putStringSet(ADD_TO_PLAYLIST_OPEN_FOLDERS, ids.map { it.toString() }.toSet()).apply()
     }
 
     @JvmStatic
