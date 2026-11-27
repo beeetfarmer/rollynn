@@ -294,4 +294,37 @@ class HomeDataTest {
         assertEquals(at(1, 0, month = Calendar.JANUARY, year = 2026), year.last + 1)
         assertFalse(at(1, 0, month = Calendar.JANUARY, year = 2026) in year)
     }
+
+    @Test
+    fun discoveryNeverPicksTheArtistShowingWhenThereIsAnother() {
+        val pool = listOf("a", "b", "c")
+        repeat(50) { seed ->
+            val next = HomeData.nextDiscovery(pool, "b", kotlin.random.Random(seed))
+            assertTrue(next in setOf("a", "c"))
+        }
+    }
+
+    @Test
+    fun discoveryReachesEveryOtherArtistInThePool() {
+        val pool = listOf("a", "b", "c", "d")
+        val seen = (0 until 200).map { HomeData.nextDiscovery(pool, "a", kotlin.random.Random(it)) }.toSet()
+        assertEquals(setOf("b", "c", "d"), seen)
+    }
+
+    @Test
+    fun discoveryWithOneArtistKeepsShowingIt() {
+        assertEquals("a", HomeData.nextDiscovery(listOf("a"), "a"))
+        assertEquals("a", HomeData.nextDiscovery(listOf("a", "a", null), "a"))
+    }
+
+    @Test
+    fun discoveryWithNothingShowingPicksFromThePool() {
+        assertTrue(HomeData.nextDiscovery(listOf("a", "b"), null) in setOf("a", "b"))
+    }
+
+    @Test
+    fun anEmptyDiscoveryPoolPicksNobody() {
+        assertEquals(null, HomeData.nextDiscovery(emptyList(), null))
+        assertEquals(null, HomeData.nextDiscovery(listOf(null), "a"))
+    }
 }

@@ -82,6 +82,8 @@ class HomeSections(
         const val ARTIST = CELL
         const val SONG = 52
         const val HISTORY_SONGS = 20
+        /** How many of the most played artists Discovery draws similar artists from. */
+        const val DISCOVERY_SEEDS = 5
         /** Sections built before the first frame; the rest come one per frame after. */
         const val FIRST_FRAME = 2
         const val TIMELINE = 136
@@ -128,6 +130,9 @@ class HomeSections(
 
         fun body(view: View, lp: LinearLayout.LayoutParams = ui.lp()) = root.addView(view, lp)
     }
+
+    /** Shows Discovery's next artist; for tests. */
+    internal var discoveryNext: (() -> Unit)? = null
 
     private var order: List<HomeSection> = emptyList()
     private var building = false
@@ -536,26 +541,50 @@ class HomeSections(
         card.addView(bottom, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         s.body(FrameLayout(context).apply { setPadding(ui.dp(20), 0, ui.dp(20), 0); addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(230))) })
 
+        // Artists like the ones played most, none already played a lot; a new one each time
+        // Home is built, and a sideways swipe brings the next.
+        val pool = ArrayList<Pair<ArtistID3, String?>>()
+        var shown: ArtistID3? = null
+        fun show(entry: Pair<ArtistID3, String?>) {
+            val (pick, because) = entry
+            shown = pick
+            reason.text = context.getString(R.string.home_discovery_because, because)
+            name.text = pick.name
+            monogram.text = HomeData.initials(pick.name)
+            about.text = context.resources.getQuantityString(R.plurals.home_discovery_albums, pick.albumCount, pick.albumCount)
+            ui.load(image, pick.coverArtId ?: pick.id, CustomGlideRequest.ResourceType.Artist)
+            playButton.contentDescription = context.getString(R.string.home_play_named, pick.name)
+            playButton.setOnClickListener { playWhenReady(vm.getArtistBestOf(owner, pick), pick.name.orEmpty()) }
+            card.setOnClickListener { openArtist(pick) }
+            card.contentDescription = context.getString(R.string.home_pair, pick.name, reason.text)
+            s.show(true)
+        }
+        fun next() {
+            HomeData.nextDiscovery(pool.map { it.first.id }, shown?.id)?.let { id -> show(pool.first { it.first.id == id }) }
+        }
+        discoveryNext = ::next
+        val swipe = android.view.GestureDetector(context, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(e1: android.view.MotionEvent?, e2: android.view.MotionEvent, vx: Float, vy: Float): Boolean {
+                if (kotlin.math.abs(vx) > 600 && kotlin.math.abs(vx) > kotlin.math.abs(vy)) { next(); return true }
+                return false
+            }
+        })
+        @Suppress("ClickableViewAccessibility")
+        card.setOnTouchListener { _, e -> swipe.onTouchEvent(e) }
+        ViewCompat.addAccessibilityAction(card, context.getString(R.string.home_discovery_next)) { _, _ -> next(); true }
+
         observe(vm.getTopPlayedArtists(owner)) { top ->
             val known = top.orEmpty()
             if (known.isEmpty()) { s.show(false); return@observe }
-            val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
-            val seed = known[day % minOf(3, known.size)]
-            observe(ArtistRepository().getArtistFullInfo(seed.id)) { info ->
-                val knownIds = known.mapNotNull { it.id }.toSet()
-                val fresh = info?.similarArtists.orEmpty().filter { it.id != null && it.id !in knownIds }
-                if (fresh.isEmpty()) { s.show(false); return@observe }
-                val pick = fresh[day % fresh.size]
-                reason.text = context.getString(R.string.home_discovery_because, seed.name)
-                name.text = pick.name
-                monogram.text = HomeData.initials(pick.name)
-                about.text = context.resources.getQuantityString(R.plurals.home_discovery_albums, pick.albumCount, pick.albumCount)
-                ui.load(image, pick.coverArtId ?: pick.id, CustomGlideRequest.ResourceType.Artist)
-                playButton.contentDescription = context.getString(R.string.home_play_named, pick.name)
-                playButton.setOnClickListener { playWhenReady(vm.getArtistBestOf(owner, pick), pick.name.orEmpty()) }
-                card.setOnClickListener { openArtist(pick) }
-                card.contentDescription = context.getString(R.string.home_pair, pick.name, reason.text)
-                s.show(true)
+            val knownIds = known.mapNotNull { it.id }.toSet()
+            pool.clear()
+            known.take(DISCOVERY_SEEDS).forEach { seed ->
+                observe(ArtistRepository().getArtistFullInfo(seed.id)) { info ->
+                    val added = info?.similarArtists.orEmpty().filter { a -> a.id != null && a.id !in knownIds && pool.none { it.first.id == a.id } }
+                    pool += added.map { it to seed.name }
+                    if (shown == null || pool.none { it.first.id == shown?.id }) next()
+                    if (pool.isEmpty() && shown == null) s.show(false)
+                }
             }
         }
     }

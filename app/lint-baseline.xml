@@ -18783,6 +18783,17 @@
 
     <issue
         id="MissingTranslation"
+        message='"home_discovery_next" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_discovery_next"&gt;Next artist&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1254"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
         message='"home_flashback_one_year" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
         errorLine1='    &lt;string name="home_flashback_one_year"&gt;This week, one year ago&lt;/string&gt;'
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">

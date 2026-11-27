@@ -135,6 +135,15 @@ object HomeData {
         }
     }
 
+    // Discovery
+
+    /** A random artist from [pool] other than [current] (unless it is the only one); null when empty. */
+    fun nextDiscovery(pool: List<String?>, current: String?, random: kotlin.random.Random = kotlin.random.Random.Default): String? {
+        val ids = pool.filterNotNull().distinct()
+        val others = ids.filter { it != current }
+        return if (others.isEmpty()) ids.firstOrNull() else others[random.nextInt(others.size)]
+    }
+
     // Top artists
 
     data class Bubble(val x: Float, val y: Float, val size: Float)

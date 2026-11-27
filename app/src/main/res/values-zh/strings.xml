@@ -1230,6 +1230,7 @@
     <string name="home_release_single">%1$s，单曲</string>
     <string name="home_release_ep">%1$s，EP</string>
     <string name="home_discovery_because">因为你常听%1$s</string>
+    <string name="home_discovery_next">下一位艺人</string>
     <string name="home_flashback_one_year">一年前的这一周</string>
     <string name="home_flashback_two_years">两年前的这一周</string>
     <string name="home_flashback_subtitle">%1$s。那时你一直在循环这些歌。</string>
