@@ -280,4 +280,50 @@ class SeeAllPagesTest {
         assertTrue(SeeAll.matches("amb", "Ámbar"))
         assertFalse(SeeAll.matches("zzz", "Ámbar", null))
     }
+
+    // Library
+
+    private fun tiles(): List<View> {
+        val entries = view<LinearLayout>(R.id.library_entries)
+        return (0 until entries.childCount).flatMap { r -> (entries.getChildAt(r) as LinearLayout).let { row -> (0 until row.childCount).map { row.getChildAt(it) } } }
+    }
+
+    private fun tile(label: String) = tiles().single { it.findViewById<TextView>(R.id.library_entry_label).text == label }
+
+    @Test
+    fun libraryOpensWithShortcutTilesTwoToARow() {
+        page.activity.navController.navigate(R.id.libraryFragment)
+        page.settle()
+        assertEquals(listOf("Playlists", "Liked Songs", "Albums", "Artists", "Genres", "Downloads"),
+            tiles().map { it.findViewById<TextView>(R.id.library_entry_label).text.toString() })
+        assertEquals(3, view<LinearLayout>(R.id.library_entries).childCount)
+    }
+
+    @Test
+    fun eachLibraryTileOpensItsPage() {
+        val expected = mapOf(
+            "Playlists" to R.id.playlistCatalogueFragment,
+            "Liked Songs" to R.id.likedSongsFragment,
+            "Albums" to R.id.albumCatalogueFragment,
+            "Artists" to R.id.artistCatalogueFragment,
+            "Genres" to R.id.genreCatalogueFragment,
+            "Downloads" to R.id.downloadFragment,
+        )
+        for ((label, destination) in expected) {
+            page.activity.navController.navigate(R.id.libraryFragment)
+            page.settle()
+            tile(label).performClick()
+            page.settle()
+            assertEquals(label, destination, page.activity.navController.currentDestination?.id)
+        }
+    }
+
+    @Test
+    fun thePlaylistsTileAsksForEveryPlaylist() {
+        page.activity.navController.navigate(R.id.libraryFragment)
+        page.settle()
+        tile("Playlists").performClick()
+        page.settle()
+        assertEquals(Constants.PLAYLIST_ALL, page.current().requireArguments().getString(Constants.PLAYLIST_ALL))
+    }
 }

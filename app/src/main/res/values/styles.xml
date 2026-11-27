@@ -91,6 +91,20 @@
         <item name="cornerSize">9dp</item>
     </style>
 
+    <!-- Library's section headings and See all links, as on Home. -->
+    <style name="LibrarySectionTitle">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">@font/inter_extra_bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="LibrarySeeAll">
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/inter_semi_bold</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
     <style name="TabScreenTitle">
         <item name="android:textSize">40sp</item>
         <item name="android:textStyle">bold</item>

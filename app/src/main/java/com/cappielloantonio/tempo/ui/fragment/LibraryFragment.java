@@ -108,6 +108,7 @@ public class LibraryFragment extends Fragment implements ClickCallback {
     }
 
     private void init() {
+        initEntries();
         bind.albumCatalogueTextViewClickable.setOnClickListener(v -> activity.navController.navigate(R.id.action_libraryFragment_to_albumCatalogueFragment));
         bind.artistCatalogueTextViewClickable.setOnClickListener(v -> activity.navController.navigate(R.id.action_libraryFragment_to_artistCatalogueFragment));
         bind.genreCatalogueTextViewClickable.setOnClickListener(v -> activity.navController.navigate(R.id.action_libraryFragment_to_genreCatalogueFragment));
@@ -140,6 +141,36 @@ public class LibraryFragment extends Fragment implements ClickCallback {
             libraryViewModel.refreshPlaylistSample(getViewLifecycleOwner());
             return true;
         });
+    }
+
+    /** The shortcut tiles to the full pages, two to a row. */
+    private void initEntries() {
+        int[][] entries = {
+                {R.string.tab_title_playlists, R.drawable.ic_queue, R.id.playlistCatalogueFragment},
+                {R.string.liked_title, R.drawable.ic_favorite, R.id.likedSongsFragment},
+                {R.string.library_title_album, R.drawable.ic_album, R.id.albumCatalogueFragment},
+                {R.string.library_title_artist, R.drawable.ic_artist, R.id.artistCatalogueFragment},
+                {R.string.library_title_genre, R.drawable.ic_view_list, R.id.genreCatalogueFragment},
+                {R.string.tab_title_downloads, R.drawable.ic_download, R.id.downloadFragment},
+        };
+        LayoutInflater inflater = getLayoutInflater();
+        android.widget.LinearLayout row = null;
+        for (int i = 0; i < entries.length; i++) {
+            if (i % 2 == 0) {
+                row = new android.widget.LinearLayout(requireContext());
+                bind.libraryEntries.addView(row);
+            }
+            int[] entry = entries[i];
+            View tile = inflater.inflate(R.layout.item_library_entry, row, false);
+            ((android.widget.ImageView) tile.findViewById(R.id.library_entry_icon)).setImageResource(entry[1]);
+            ((TextView) tile.findViewById(R.id.library_entry_label)).setText(entry[0]);
+            tile.setOnClickListener(v -> {
+                Bundle bundle = new Bundle();
+                if (entry[2] == R.id.playlistCatalogueFragment) bundle.putString(Constants.PLAYLIST_ALL, Constants.PLAYLIST_ALL);
+                activity.navController.navigate(entry[2], bundle);
+            });
+            row.addView(tile);
+        }
     }
 
     private void initAppBar() {

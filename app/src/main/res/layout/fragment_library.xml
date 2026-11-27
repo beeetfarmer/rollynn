@@ -24,6 +24,15 @@
             android:orientation="vertical"
             android:paddingBottom="@dimen/global_padding_bottom">
 
+            <!--  Shortcuts to the full pages  -->
+            <LinearLayout
+                android:id="@+id/library_entries"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingBottom="18dp" />
+
             <!--  Music Folder  -->
             <LinearLayout
                 android:id="@+id/library_music_folder_sector"
@@ -35,7 +44,7 @@
                 tools:visibility="visible">
 
                 <TextView
-                    style="@style/TitleLarge"
+                    style="@style/LibrarySectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="16dp"
@@ -79,7 +88,7 @@
 
                     <TextView
                         android:id="@+id/album_catalogue_sample_text_view_refreshable"
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -89,7 +98,7 @@
 
                     <TextView
                         android:id="@+id/album_catalogue_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="8dp"
@@ -132,7 +141,7 @@
 
                     <TextView
                         android:id="@+id/artist_catalogue_sample_text_view_refreshable"
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -143,7 +152,7 @@
 
                     <TextView
                         android:id="@+id/artist_catalogue_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="8dp"
@@ -186,7 +195,7 @@
 
                     <TextView
                         android:id="@+id/genre_catalogue_sample_text_view_refreshable"
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -197,7 +206,7 @@
 
                     <TextView
                         android:id="@+id/genre_catalogue_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="8dp"
@@ -238,7 +247,7 @@
 
                     <TextView
                         android:id="@+id/playlist_catalogue_sample_text_view_refreshable"
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -248,7 +257,7 @@
 
                     <TextView
                         android:id="@+id/playlist_catalogue_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="8dp"
@@ -290,7 +299,7 @@
 
                     <TextView
                         android:id="@+id/music_video_catalogue_sample_text_view_refreshable"
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -300,7 +309,7 @@
 
                     <TextView
                         android:id="@+id/music_video_catalogue_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="8dp"
