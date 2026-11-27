@@ -81,9 +81,21 @@ class HomeUi(val context: Context) {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    /**
+     * Loads a cover into one of Home's [cover] views. Those crop and round the art themselves,
+     * so Glide's crop and rounding are skipped: that lets the art decode straight into GPU
+     * memory as a hardware bitmap. Home holds dozens of covers at once (carousels keep their
+     * off-screen cards), and as software bitmaps every one was uploaded to the GPU again each
+     * time the player closed over Home, stalling that frame for a fifth of a second.
+     */
     fun load(view: ImageView, coverArtId: String?, type: CustomGlideRequest.ResourceType = CustomGlideRequest.ResourceType.Album) {
-        CustomGlideRequest.Builder.from(context, coverArtId, type).build().into(view)
+        request(coverArtId, type).into(view)
     }
+
+    internal fun request(coverArtId: String?, type: CustomGlideRequest.ResourceType) =
+        CustomGlideRequest.Builder.from(context, coverArtId, type).build()
+            .dontTransform()
+            .set(com.bumptech.glide.load.resource.bitmap.Downsampler.ALLOW_HARDWARE_CONFIG, true)
 
     fun icon(@DrawableRes icon: Int, color: Int, sizeDp: Int = 24): ImageView = ImageView(context).apply {
         setImageResource(icon)
