@@ -113,6 +113,23 @@ class NavidromeClient {
         return songs.map { it.toChild() }
     }
 
+    /** Recently played songs with when each was last played, newest first. */
+    fun getRecentPlays(count: Int): List<Pair<Child, Long>> {
+        val songs = executeWithAuth { token ->
+            service.getSongs(
+                auth = token,
+                sort = "play_date",
+                order = "DESC",
+                start = 0,
+                end = count,
+                recentlyPlayed = true,
+                libraryId = activeLibraryId()
+            )
+        } ?: return emptyList()
+
+        return songs.mapNotNull { song -> parseDate(song.playDate)?.let { song.toChild() to it.time } }
+    }
+
     /**
      * Main artists of recently played songs, most recent first. Navidrome stamps a play on every
      * credited artist, so its own recently played artist list also holds featured artists.
@@ -216,12 +233,31 @@ class NavidromeClient {
         return null
     }
 
+    /** An ISO 8601 time as Navidrome sends it ("2026-11-27T10:15:30.123Z" or with an offset). */
+    internal fun parseDate(value: String?): java.util.Date? {
+        val m = Regex("""(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.\d+)?(Z|[+-]\d\d:?\d\d)?""").find(value ?: return null) ?: return null
+        val (y, mo, d, h, mi, sec, zone) = m.destructured
+        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+        cal.clear()
+        cal.set(y.toInt(), mo.toInt() - 1, d.toInt(), h.toInt(), mi.toInt(), sec.toInt())
+        var millis = cal.timeInMillis
+        if (zone.isNotEmpty() && zone != "Z") {
+            val digits = zone.substring(1).replace(":", "")
+            val offset = (digits.substring(0, 2).toInt() * 60 + digits.substring(2, 4).toInt()) * 60_000L
+            millis -= if (zone[0] == '+') offset else -offset
+        }
+        if (y.toInt() < 1971) return null
+        return java.util.Date(millis)
+    }
+
     private fun NavidromeArtist.toArtistID3(): ArtistID3 {
         return ArtistID3(
             id = id,
             name = name,
             coverArtId = coverArtId ?: "ar-$id",
             albumCount = albumCount ?: 0,
+            playCount = playCount,
+            played = parseDate(playDate),
             starred = if (starred == true) java.util.Date() else null
         )
     }
