@@ -121,7 +121,7 @@
         android:id="@+id/musicVideoCatalogueFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.MusicVideoCatalogueFragment"
         android:label="MusicVideoCatalogueFragment"
-        tools:layout="@layout/fragment_music_video_catalogue" />
+        tools:layout="@layout/fragment_see_all" />
     <fragment
         android:id="@+id/downloadFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.DownloadFragment"
@@ -273,7 +273,7 @@
         android:id="@+id/musicVideoListPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.MusicVideoListPageFragment"
         android:label="MusicVideoListPageFragment"
-        tools:layout="@layout/fragment_music_video_list_page" />
+        tools:layout="@layout/fragment_see_all" />
     <fragment
         android:id="@+id/albumPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.AlbumPageFragment"

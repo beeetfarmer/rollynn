@@ -9,7 +9,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.cappielloantonio.tempo.databinding.ItemHorizontalMusicVideoBinding;
+import com.cappielloantonio.tempo.databinding.ItemSearchVideoTileBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.popinn.PopinnVideo;
 import com.cappielloantonio.tempo.util.Constants;
@@ -31,7 +31,10 @@ public class MusicVideoHorizontalAdapter extends RecyclerView.Adapter<MusicVideo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        ItemHorizontalMusicVideoBinding view = ItemHorizontalMusicVideoBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        ItemSearchVideoTileBinding view = ItemSearchVideoTileBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        // A gap between the two columns of the See all grid.
+        int gap = Math.round(6 * parent.getResources().getDisplayMetrics().density);
+        view.getRoot().setPadding(gap, view.getRoot().getPaddingTop(), gap, view.getRoot().getPaddingBottom());
         return new ViewHolder(view);
     }
 
@@ -39,10 +42,10 @@ public class MusicVideoHorizontalAdapter extends RecyclerView.Adapter<MusicVideo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         PopinnVideo video = videos.get(position);
 
-        holder.item.musicVideoTitleLabel.setText(video.getTitle());
-        MusicVideoUtil.bindSubtitle(holder.item.musicVideoSubtitleLabel, video, true);
-        bindDuration(holder.item.musicVideoDurationLabel, video);
-        MusicVideoUtil.loadThumbnail(holder.item.musicVideoThumbnailImageView, video);
+        holder.item.searchCardTitle.setText(video.getTitle());
+        MusicVideoUtil.bindSubtitle(holder.item.searchCardSubtitle, video, true);
+        bindDuration(holder.item.searchCardDuration, video);
+        MusicVideoUtil.loadThumbnail(holder.item.searchCardArt, video);
     }
 
     private void bindDuration(TextView label, PopinnVideo video) {
@@ -84,9 +87,9 @@ public class MusicVideoHorizontalAdapter extends RecyclerView.Adapter<MusicVideo
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        ItemHorizontalMusicVideoBinding item;
+        ItemSearchVideoTileBinding item;
 
-        ViewHolder(ItemHorizontalMusicVideoBinding item) {
+        ViewHolder(ItemSearchVideoTileBinding item) {
             super(item.getRoot());
             this.item = item;
 

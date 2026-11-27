@@ -1077,6 +1077,9 @@
     <plurals name="artist_count">
         <item quantity="other">%d 位艺术家</item>
     </plurals>
+    <plurals name="music_video_count">
+        <item quantity="other">%d 个视频</item>
+    </plurals>
     <plurals name="artist_album_count">
         <item quantity="other">%d 张专辑</item>
     </plurals>

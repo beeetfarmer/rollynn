@@ -281,6 +281,64 @@ class SeeAllPagesTest {
         assertFalse(SeeAll.matches("zzz", "Ámbar", null))
     }
 
+    // Music videos
+
+    @Test
+    fun musicVideosHaveTheSharedHeaderWithServerSortPillsAndNoFind() {
+        com.cappielloantonio.tempo.util.Preferences.setMusicVideoCatalogueSort(com.cappielloantonio.tempo.util.Preferences.MUSIC_VIDEO_SORT_ALPHABETICAL)
+        open(R.id.musicVideoCatalogueFragment, from = R.id.libraryFragment)
+        assertEquals("Library", text(R.id.library_back))
+        assertEquals("Music Videos", text(R.id.library_title))
+        assertEquals(listOf("Date added", "Alphabetically"), pills().map { it.text.toString() })
+        assertTrue("the stored sort is ticked", pills()[1].isChecked)
+        assertFalse("the server sorts a library too big to hold, so there is no find", view<View>(R.id.library_find).isShown)
+        assertFalse(view<View>(R.id.page_play).isShown)
+        assertEquals(2, (view<RecyclerView>(R.id.see_all_list).layoutManager as GridLayoutManager).spanCount)
+    }
+
+    @Test
+    fun aVideoSortPillIsRemembered() {
+        open(R.id.musicVideoCatalogueFragment)
+        pill("Date added")
+        assertEquals(com.cappielloantonio.tempo.util.Preferences.MUSIC_VIDEO_SORT_DATE_ADDED,
+            com.cappielloantonio.tempo.util.Preferences.getMusicVideoCatalogueSort())
+    }
+
+    @Test
+    fun noVideosSaysSoWithACountOfNone() {
+        open(R.id.musicVideoCatalogueFragment)
+        assertEquals("0 videos", text(R.id.library_count))
+        assertTrue(view<View>(R.id.see_all_message).isShown)
+        assertEquals("Nothing here yet", text(R.id.see_all_message))
+    }
+
+    @Test
+    fun anArtistsVideosAreTitledWithTheirNameWithoutPills() {
+        open(R.id.musicVideoListPageFragment, bundleOf(Constants.MUSIC_VIDEO_ARTIST_ID to "p1", Constants.MUSIC_VIDEO_ARTIST_NAME to "Mira Vale"))
+        assertEquals("Home", text(R.id.library_back))
+        assertEquals("Mira Vale", text(R.id.library_title))
+        assertFalse("nothing to sort", (view<View>(R.id.see_all_sorts).parent as View).isShown)
+        assertFalse(view<View>(R.id.library_find).isShown)
+    }
+
+    @Test
+    fun videoTilesShowTheirArtTitleDetailsAndLength() {
+        open(R.id.musicVideoCatalogueFragment)
+        val list = view<RecyclerView>(R.id.see_all_list)
+        val adapter = list.adapter as com.cappielloantonio.tempo.ui.adapter.MusicVideoHorizontalAdapter
+        adapter.addItems(listOf(
+            com.cappielloantonio.tempo.popinn.PopinnVideo(id = "v1", title = "Neon Tides", artistName = "Mira Vale", album = "Afterglow", duration = 245),
+            com.cappielloantonio.tempo.popinn.PopinnVideo(id = "v2", title = "Static", artistName = "Arjun"),
+        ))
+        layOut(list)
+        val first = list.findViewHolderForAdapterPosition(0)!!.itemView
+        assertEquals("Neon Tides", first.findViewById<TextView>(R.id.search_card_title).text.toString())
+        assertEquals("Mira Vale · Afterglow", first.findViewById<TextView>(R.id.search_card_subtitle).text.toString())
+        assertEquals("4:05", first.findViewById<TextView>(R.id.search_card_duration).text.toString())
+        assertEquals("no length, no badge", View.GONE, list.findViewHolderForAdapterPosition(1)!!.itemView.findViewById<View>(R.id.search_card_duration).visibility)
+        assertTrue("tiles sit side by side", list.findViewHolderForAdapterPosition(1)!!.itemView.left > first.left)
+    }
+
     // Library
 
     private fun tiles(): List<View> {

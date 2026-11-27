@@ -1,6 +1,8 @@
 package com.cappielloantonio.tempo.ui.fragment;
 
 import android.os.Bundle;
+import java.util.Collections;
+import kotlin.Unit;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,17 +10,16 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.OptIn;
 import androidx.annotation.Nullable;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.FragmentMusicVideoListPageBinding;
+import com.cappielloantonio.tempo.databinding.FragmentSeeAllBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.popinn.PopinnVideoResult;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
@@ -33,7 +34,7 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
     /** Start the next page this many rows before the end. */
     private static final int PREFETCH_DISTANCE = 10;
 
-    private FragmentMusicVideoListPageBinding bind;
+    private FragmentSeeAllBinding bind;
 
     private MainActivity activity;
     private MusicVideoListPageViewModel musicVideoListPageViewModel;
@@ -45,7 +46,7 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         activity = (MainActivity) getActivity();
 
-        bind = FragmentMusicVideoListPageBinding.inflate(inflater, container, false);
+        bind = FragmentSeeAllBinding.inflate(inflater, container, false);
         View view = bind.getRoot();
         musicVideoListPageViewModel = new ViewModelProvider(requireActivity()).get(MusicVideoListPageViewModel.class);
 
@@ -74,36 +75,24 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
         musicVideoListPageViewModel.artistId = artistId;
         musicVideoListPageViewModel.artistName = artistName;
 
-        bind.pageTitleLabel.setText(artistName != null ? artistName : getString(R.string.music_video_list_page_title));
     }
 
+    /** The shared See all header: back link, the artist's name and the count; newest first, so no pills or find. */
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        bind.toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-
-        bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            if ((bind.musicVideoInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                bind.toolbar.setTitle(R.string.music_video_list_page_title);
-            } else {
-                bind.toolbar.setTitle(R.string.empty_string);
-            }
-        });
+        String artistName = musicVideoListPageViewModel.artistName;
+        SeeAll.INSTANCE.bind(this, bind.seeAllHeader, artistName != null ? artistName : getString(R.string.music_video_list_page_title),
+                Collections.emptyList(), 0, index -> Unit.INSTANCE, query -> Unit.INSTANCE);
+        bind.seeAllHeader.seeAllFind.getRoot().setVisibility(View.GONE);
     }
 
     private void initMusicVideoListView() {
-        LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
-        bind.musicVideoListRecyclerView.setLayoutManager(layoutManager);
+        GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        bind.seeAllList.setLayoutManager(layoutManager);
 
         musicVideoAdapter = new MusicVideoHorizontalAdapter(this);
-        bind.musicVideoListRecyclerView.setAdapter(musicVideoAdapter);
+        bind.seeAllList.setAdapter(musicVideoAdapter);
 
-        bind.musicVideoListRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        bind.seeAllList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy <= 0 || isLoading) return;
@@ -123,7 +112,7 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
         if (isLoading || !musicVideoListPageViewModel.hasMore(loaded)) return;
 
         isLoading = true;
-        if (bind != null && loaded == 0) bind.musicVideoListProgressBar.setVisibility(View.VISIBLE);
+        if (bind != null && loaded == 0) bind.seeAllProgress.setVisibility(View.VISIBLE);
 
         // Each page is a one-shot LiveData. The observer is removed as soon as it
         // fires, so a long scroll does not leave one behind per page.
@@ -141,12 +130,14 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
         isLoading = false;
         if (bind == null) return;
 
-        bind.musicVideoListProgressBar.setVisibility(View.GONE);
+        bind.seeAllProgress.setVisibility(View.GONE);
         if (result == null) return;
 
         musicVideoListPageViewModel.total = result.getTotal();
         musicVideoAdapter.addItems(result.getVideos());
-        bind.pageSubtitleLabel.setText(getString(R.string.generic_list_page_count, result.getTotal()));
+        bind.seeAllMessage.setText(R.string.see_all_empty);
+        bind.seeAllMessage.setVisibility(musicVideoAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        SeeAll.INSTANCE.count(bind.seeAllHeader, getResources().getQuantityString(R.plurals.music_video_count, result.getTotal(), result.getTotal()));
 
         // An empty page while more was expected would otherwise loop forever.
         if (result.getVideos().isEmpty()) {

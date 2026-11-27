@@ -1,25 +1,26 @@
 package com.cappielloantonio.tempo.ui.fragment;
 
 import android.os.Bundle;
+import java.util.Arrays;
+import java.util.List;
+import kotlin.Unit;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.OptIn;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
-import com.cappielloantonio.tempo.databinding.FragmentMusicVideoCatalogueBinding;
+import com.cappielloantonio.tempo.databinding.FragmentSeeAllBinding;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
 import com.cappielloantonio.tempo.popinn.PopinnVideoResult;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
@@ -43,7 +44,7 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
     /** Start the next page this many rows before the end. */
     private static final int PREFETCH_DISTANCE = 15;
 
-    private FragmentMusicVideoCatalogueBinding bind;
+    private FragmentSeeAllBinding bind;
 
     private MainActivity activity;
     private MusicVideoCatalogueViewModel musicVideoCatalogueViewModel;
@@ -55,7 +56,7 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         activity = (MainActivity) getActivity();
 
-        bind = FragmentMusicVideoCatalogueBinding.inflate(inflater, container, false);
+        bind = FragmentSeeAllBinding.inflate(inflater, container, false);
         View view = bind.getRoot();
         musicVideoCatalogueViewModel = new ViewModelProvider(requireActivity()).get(MusicVideoCatalogueViewModel.class);
 
@@ -71,34 +72,29 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
         bind = null;
     }
 
+    /** The shared See all header: back link, title, count and the sort pills (the server sorts, so no find). */
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        bind.toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-
-        bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            if ((bind.musicVideoInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                bind.toolbar.setTitle(R.string.music_video_catalogue_title);
-            } else {
-                bind.toolbar.setTitle(R.string.empty_string);
-            }
-        });
+        List<String> sorts = Arrays.asList(Preferences.MUSIC_VIDEO_SORT_DATE_ADDED, Preferences.MUSIC_VIDEO_SORT_ALPHABETICAL);
+        SeeAll.INSTANCE.bind(this, bind.seeAllHeader, getString(R.string.music_video_catalogue_title),
+                Arrays.asList(getString(R.string.music_video_catalogue_sort_date_added), getString(R.string.music_video_catalogue_sort_alphabetical)),
+                Math.max(0, sorts.indexOf(musicVideoCatalogueViewModel.getSort())),
+                index -> {
+                    if (musicVideoCatalogueViewModel.setSort(sorts.get(index))) restartPaging();
+                    return Unit.INSTANCE;
+                },
+                query -> Unit.INSTANCE);
+        bind.seeAllHeader.seeAllFind.getRoot().setVisibility(View.GONE);
     }
 
     private void initMusicVideoCatalogueView() {
-        LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
-        bind.musicVideoCatalogueRecyclerView.setLayoutManager(layoutManager);
-        bind.musicVideoCatalogueRecyclerView.setHasFixedSize(true);
+        GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
+        bind.seeAllList.setLayoutManager(layoutManager);
+        bind.seeAllList.setHasFixedSize(true);
 
         musicVideoAdapter = new MusicVideoHorizontalAdapter(this);
-        bind.musicVideoCatalogueRecyclerView.setAdapter(musicVideoAdapter);
+        bind.seeAllList.setAdapter(musicVideoAdapter);
 
-        bind.musicVideoCatalogueRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        bind.seeAllList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy <= 0 || isLoading) return;
@@ -109,33 +105,10 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
             }
         });
 
-        bind.musicVideoSortImageView.setOnClickListener(view -> showSortMenu(view));
-
         // A fresh adapter starts empty, so paging always restarts from the top
         // rather than trusting a total left over from a previous visit.
         musicVideoCatalogueViewModel.total = -1;
         loadNextPage();
-    }
-
-    private void showSortMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(requireContext(), anchor);
-        popup.getMenuInflater().inflate(R.menu.sort_music_video_popup_menu, popup.getMenu());
-
-        popup.setOnMenuItemClickListener(menuItem -> {
-            String sort;
-            if (menuItem.getItemId() == R.id.menu_music_video_sort_alphabetical) {
-                sort = Preferences.MUSIC_VIDEO_SORT_ALPHABETICAL;
-            } else if (menuItem.getItemId() == R.id.menu_music_video_sort_date_added) {
-                sort = Preferences.MUSIC_VIDEO_SORT_DATE_ADDED;
-            } else {
-                return false;
-            }
-
-            if (musicVideoCatalogueViewModel.setSort(sort)) restartPaging();
-            return true;
-        });
-
-        popup.show();
     }
 
     /** Drops everything loaded and starts again under the new sort. */
@@ -144,7 +117,7 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
 
         isLoading = false;
         musicVideoAdapter.clear();
-        bind.musicVideoCatalogueRecyclerView.scrollToPosition(0);
+        bind.seeAllList.scrollToPosition(0);
         loadNextPage();
     }
 
@@ -153,7 +126,7 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
         if (isLoading || !musicVideoCatalogueViewModel.hasMore(loaded)) return;
 
         isLoading = true;
-        if (bind != null && loaded == 0) bind.musicVideoCatalogueProgressBar.setVisibility(View.VISIBLE);
+        if (bind != null && loaded == 0) bind.seeAllProgress.setVisibility(View.VISIBLE);
 
         // Each page is a one-shot LiveData. The observer is removed as soon as it
         // fires, so a long scroll does not leave one behind per page.
@@ -171,12 +144,14 @@ public class MusicVideoCatalogueFragment extends Fragment implements ClickCallba
         isLoading = false;
         if (bind == null) return;
 
-        bind.musicVideoCatalogueProgressBar.setVisibility(View.GONE);
+        bind.seeAllProgress.setVisibility(View.GONE);
         if (result == null) return;
 
         musicVideoCatalogueViewModel.total = result.getTotal();
         musicVideoAdapter.addItems(result.getVideos());
-        bind.pageSubtitleLabel.setText(getString(R.string.generic_list_page_count, result.getTotal()));
+        bind.seeAllMessage.setText(R.string.see_all_empty);
+        bind.seeAllMessage.setVisibility(musicVideoAdapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        SeeAll.INSTANCE.count(bind.seeAllHeader, getResources().getQuantityString(R.plurals.music_video_count, result.getTotal(), result.getTotal()));
 
         // An empty page while more was expected would otherwise loop forever.
         if (result.getVideos().isEmpty()) {

@@ -86,6 +86,6 @@ public final class MusicVideoUtil {
     }
 
     private static void appendSeparator(StringBuilder builder) {
-        if (builder.length() > 0) builder.append(" • ");
+        if (builder.length() > 0) builder.append(" · ");
     }
 }
