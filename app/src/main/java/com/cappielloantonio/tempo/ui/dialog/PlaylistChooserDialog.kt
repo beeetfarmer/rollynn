@@ -37,7 +37,7 @@ import com.google.android.material.R as MaterialR
 
 /**
  * Add to Playlist, full screen (Design/AddToPlaylist): what's being added, a find field, an inline
- * New Playlist, the recently used covers, every playlist the user can change in its folders, and
+ * New Playlist, the recently used covers, every playlist in its folders, and
  * one button that adds to all the ticked ones. Takes the songs as [Constants.TRACKS_OBJECT].
  */
 class PlaylistChooserDialog : DialogFragment() {

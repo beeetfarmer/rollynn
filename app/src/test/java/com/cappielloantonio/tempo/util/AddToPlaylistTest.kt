@@ -17,8 +17,7 @@ class AddToPlaylistTest {
 
     /**
      * Road Trips (1) holds Late Night and Highway, and the folder Coast (2) holding Goa;
-     * Theirs (3) holds only someone else's playlist; Monsoon and Deep Focus are loose;
-     * Smart is read-only and Riya's is someone else's.
+     * Theirs (3) holds someone else's playlist; Monsoon, Deep Focus and the read-only Smart Mix are loose.
      */
     private val folders = listOf(folder(1, "Road Trips"), folder(2, "Coast", parent = 1), folder(3, "Theirs", order = 1))
     private val entries = listOf(
@@ -52,30 +51,30 @@ class AddToPlaylistTest {
 
     @Test
     fun foldersComeFirstClosedThenTheLoosePlaylistsByName() {
-        assertEquals(listOf("f1", "df", "mm"), keys(model().rows()))
+        assertEquals(listOf("f1", "f3", "df", "mm", "smart"), keys(model().rows()))
     }
 
     @Test
-    fun onlyPlaylistsTheUserCanChangeAreOffered() {
-        val all = keys(model(expanded = setOf(1, 2, 3)).rows()) + keys(model(query = "i").rows())
-        assertFalse("read-only playlists can't take songs", "smart" in all)
-        assertFalse("nor can someone else's", "riya" in all)
-        assertFalse("a folder of only theirs is hidden", "f3" in all)
+    fun everyPlaylistIsOfferedLikeOnThePlaylistsTab() {
+        val all = keys(model(expanded = setOf(1, 2, 3)).rows())
+        assertTrue("read-only playlists show; the server says if they refuse", "smart" in all)
+        assertTrue("so do someone else's", "riya" in all)
+        assertTrue("and the folder holding them", "f3" in all)
     }
 
     @Test
     fun anOpenFolderShowsItsSubFoldersThenItsPlaylistsIndented() {
         val rows = model(expanded = setOf(1L)).rows()
-        assertEquals(listOf("f1", "f2", "ln", "hw", "df", "mm"), keys(rows))
+        assertEquals(listOf("f1", "f2", "ln", "hw", "f3", "df", "mm", "smart"), keys(rows))
         val folder = rows[0] as AddRow.Folder
         assertTrue(folder.expanded)
         assertEquals("Late Night, Highway and Goa", 3, folder.playlistCount)
         assertEquals(1, (rows[1] as AddRow.Folder).depth)
         assertEquals(1, (rows[2] as AddRow.Item).depth)
-        assertEquals(0, (rows[4] as AddRow.Item).depth)
+        assertEquals(0, (rows[5] as AddRow.Item).depth)
 
         val deeper = model(expanded = setOf(1L, 2L)).rows()
-        assertEquals(listOf("f1", "f2", "goa", "ln", "hw", "df", "mm"), keys(deeper))
+        assertEquals(listOf("f1", "f2", "goa", "ln", "hw", "f3", "df", "mm", "smart"), keys(deeper))
         assertEquals(2, (deeper[2] as AddRow.Item).depth)
     }
 
@@ -102,13 +101,13 @@ class AddToPlaylistTest {
 
     @Test
     fun recentsPutTheLastUsedFirstThenTheLatestChanged() {
-        val recent = model(recent = listOf("hw", "gone", "smart")).recents(limit = 4)
-        assertEquals("unknown and read-only ids are skipped", listOf("hw", "ln", "mm", "df"), keys(recent))
+        val recent = model(recent = listOf("hw", "gone", "mm")).recents(limit = 4)
+        assertEquals("unknown ids are skipped", listOf("hw", "mm", "smart", "riya"), keys(recent))
     }
 
     @Test
     fun theTwoLastUsedPlaylistsLeadTheLooseOnes() {
-        assertEquals(listOf("f1", "mm", "df"), keys(model(recent = listOf("mm", "ln")).rows()))
+        assertEquals(listOf("f1", "f3", "mm", "df", "smart"), keys(model(recent = listOf("mm", "ln")).rows()))
     }
 
     @Test

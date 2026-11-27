@@ -47,8 +47,7 @@ class AddToPlaylistViewModel(application: Application) : AndroidViewModel(applic
     /** Asks once per playlist which of the songs it holds, so those rows can say so. */
     fun lookUpContents(library: PlaylistLibrary) {
         if (NetworkUtil.isServerUnreachable() || songs.isEmpty()) return
-        val model = model(library)
-        val ids = library.playlists.filter(model::canEdit).map { it.id }.filter(asked::add)
+        val ids = library.playlists.map { it.id }.filter(asked::add)
         PlaylistAdder.fetchContents(ids, songs.map { it.id }.toSet()) { id, holds ->
             contained[id] = holds
             tick()

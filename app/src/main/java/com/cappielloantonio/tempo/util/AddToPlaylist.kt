@@ -64,10 +64,9 @@ class AddToPlaylist(
     /** Playlists last added to, most recent first. */
     private val recentIds: List<String>,
 ) {
-    private val editable: List<Playlist> = library.playlists.filter(::canEdit)
+    // Every playlist, as on the Playlists tab; the server says why if one can't take songs.
+    private val editable: List<Playlist> = library.playlists
     private val editableIds = editable.map { it.id }.toSet()
-
-    fun canEdit(playlist: Playlist) = library.isMine(playlist) && playlist.readonly != true
 
     val searching get() = query.isNotBlank()
 

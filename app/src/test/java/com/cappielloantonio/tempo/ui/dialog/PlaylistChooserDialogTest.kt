@@ -49,9 +49,7 @@ class PlaylistChooserDialogTest {
         `when`(client.playlists).thenAnswerOk("""{"status":"ok","playlists":{"playlist":[
             {"id":"ln","name":"Late Night Drive","owner":"me","songCount":42},
             {"id":"hw","name":"Highway Anthems","owner":"me","songCount":36},
-            {"id":"mm","name":"Monsoon Mornings","owner":"me","songCount":28},
-            {"id":"smart","name":"Smart Mix","owner":"me","readonly":true},
-            {"id":"riya","name":"Riya's Mix","owner":"riya"}]}}""")
+            {"id":"mm","name":"Monsoon Mornings","owner":"me","songCount":28}]}}""")
         `when`(client.getPlaylist("ln")).thenAnswerOk("""{"status":"ok","playlist":{"id":"ln","entry":[{"id":"s1"}]}}""")
         `when`(client.getPlaylist("hw")).thenAnswerOk("""{"status":"ok","playlist":{"id":"hw","entry":[]}}""")
         `when`(client.getPlaylist("mm")).thenAnswerOk("""{"status":"ok","playlist":{"id":"mm","entry":[]}}""")
@@ -119,12 +117,24 @@ class PlaylistChooserDialogTest {
     }
 
     @Test
-    fun onlyEditablePlaylistsShowInTheirFolders() {
+    fun foldersHoldTheirPlaylistsAndTheRestAreLoose() {
         val d = open()
         assertEquals(listOf("f1", "mm"), d.rows { it.size == 2 }.map { it.key })
         val folder = d.rows()[0] as AddRow.Folder
         assertEquals("Road Trips", folder.folder.name)
         assertEquals(2, folder.playlistCount)
+    }
+
+    @Test
+    fun everyPlaylistOnThePlaylistsTabIsOfferedIncludingOthersAndReadOnly() {
+        `when`(client.playlists).thenAnswerOk("""{"status":"ok","playlists":{"playlist":[
+            {"id":"mm","name":"Monsoon Mornings","owner":"me","songCount":28},
+            {"id":"smart","name":"Smart Mix","owner":"me","readonly":true},
+            {"id":"riya","name":"Riya's Mix","owner":"riya"}]}}""")
+        `when`(client.getPlaylist("smart")).thenAnswerOk("""{"status":"ok","playlist":{"id":"smart","entry":[]}}""")
+        `when`(client.getPlaylist("riya")).thenAnswerOk("""{"status":"ok","playlist":{"id":"riya","entry":[]}}""")
+        val d = open()
+        assertEquals(listOf("mm", "riya", "smart"), d.rows { it.size == 3 }.map { it.key })
     }
 
     @Test
