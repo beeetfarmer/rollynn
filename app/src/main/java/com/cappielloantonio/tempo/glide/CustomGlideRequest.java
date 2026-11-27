@@ -20,6 +20,10 @@ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.bumptech.glide.request.target.Target;
+import com.bumptech.glide.request.RequestListener;
+import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.signature.ObjectKey;
 import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.R;
@@ -36,6 +40,9 @@ import java.util.function.IntConsumer;
 public class CustomGlideRequest {
 
     public static final int CORNER_RADIUS = Preferences.isCornerRoundingEnabled() ? Preferences.getRoundedCornerSize() : 1;
+
+    /** The size the cover is decoded at to read its edge colour. */
+    static final int EDGE_SAMPLE = 200;
 
     public static final DiskCacheStrategy DEFAULT_DISK_CACHE_STRATEGY = DiskCacheStrategy.ALL;
 
@@ -170,14 +177,34 @@ public class CustomGlideRequest {
             Builder.from(context, null, type).build().into(view);
             return;
         }
-        loadAlbumArtBitmap(context, coverId, 200, new CustomTarget<Bitmap>() {
+        // The same address as every other cover, so the art already shown in a list or the
+        // mini player comes from the cache instead of a server round trip; decoded small.
+        loadAlbumArtBitmap(context, coverId, Preferences.getImageSize(), new CustomTarget<Bitmap>(EDGE_SAMPLE, EDGE_SAMPLE) {
             @Override
             public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                 if (!Objects.equals(coverId, view.getTag())) return;
                 int edge = PlayerBackgroundUtil.edgeColor(resource);
-                onEdgeColor.accept(edge);
+                // The art on screen stays until the new art is ready, rather than a flat
+                // placeholder flashing up, and the colour below changes with it, not before.
+                Drawable current = snapshot(view);
                 backgroundRequest(context, coverId, type,
                         new ArtFadeTransformation(PlayerBackgroundUtil.backgroundTopColor(context, edge), fadeStart, extend))
+                        .placeholder(current)
+                        .listener(new RequestListener<Drawable>() {
+                            @Override
+                            public boolean onLoadFailed(@Nullable GlideException e, Object model,
+                                                        @NonNull Target<Drawable> target, boolean isFirstResource) {
+                                if (Objects.equals(coverId, view.getTag())) onEdgeColor.accept(edge);
+                                return false;
+                            }
+
+                            @Override
+                            public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model, Target<Drawable> target,
+                                                           @NonNull DataSource dataSource, boolean isFirstResource) {
+                                if (Objects.equals(coverId, view.getTag())) onEdgeColor.accept(edge);
+                                return false;
+                            }
+                        })
                         .into(view);
             }
 
@@ -192,6 +219,20 @@ public class CustomGlideRequest {
             public void onLoadCleared(@Nullable Drawable placeholder) {
             }
         });
+    }
+
+    /**
+     * A copy of what {@code view} shows now, or null when it shows nothing. A copy, as Glide may
+     * recycle the bitmap of the request being replaced while it would still be on screen.
+     */
+    @Nullable
+    static Drawable snapshot(ImageView view) {
+        if (view.getDrawable() == null || view.getWidth() <= 0 || view.getHeight() <= 0) return null;
+        Bitmap copy = Bitmap.createBitmap(view.getWidth(), view.getHeight(), Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(copy);
+        canvas.translate(-view.getScrollX(), -view.getScrollY());
+        view.draw(canvas);
+        return new android.graphics.drawable.BitmapDrawable(view.getResources(), copy);
     }
 
     public static class Builder {

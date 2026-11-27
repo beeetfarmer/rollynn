@@ -321,8 +321,10 @@ public class PlayerBottomSheetFragment extends Fragment {
             return;
         }
 
-        CustomGlideRequest.loadAlbumArtBitmap(requireContext(), coverId, 200,
-                new com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>() {
+        // The cover's usual address, decoded small: the same cached copy the cover above
+        // reads its colour from, so the two change together instead of one waiting on the server.
+        CustomGlideRequest.loadAlbumArtBitmap(requireContext(), coverId, Preferences.getImageSize(),
+                new com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>(200, 200) {
                     @Override
                     public void onResourceReady(@NonNull android.graphics.Bitmap resource,
                                                 @Nullable com.bumptech.glide.request.transition.Transition<? super android.graphics.Bitmap> transition) {
