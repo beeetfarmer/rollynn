@@ -81,6 +81,18 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> playerDominantColor = new MutableLiveData<>(null);
     private final Gson gson = new Gson();
 
+    /** The cover id and edge colour of the art the player's cover has just put on screen. */
+    private final MutableLiveData<android.util.Pair<String, Integer>> coverShown = new MutableLiveData<>(null);
+
+    public LiveData<android.util.Pair<String, Integer>> getCoverShown() {
+        return coverShown;
+    }
+
+    /** Called by the cover once its art is on screen, so the colours below change with it. */
+    public void setCoverShown(String coverId, int edge) {
+        coverShown.setValue(new android.util.Pair<>(coverId, edge));
+    }
+
     public LiveData<Integer> getPlayerDominantColor() {
         return playerDominantColor;
     }

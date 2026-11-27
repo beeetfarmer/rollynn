@@ -99,15 +99,28 @@ public class PlayerCoverFragment extends Fragment {
         });
     }
 
+    /**
+     * Whether {@code metadata} is the empty stand-in the player reports for a moment while it
+     * switches tracks or queues, before the new song's details arrive. Every real song carries
+     * extras (a song without art just has no coverArtId in them).
+     */
+    static boolean isInterim(MediaMetadata metadata) {
+        return metadata == null || metadata.extras == null;
+    }
+
     private void setCover(MediaMetadata mediaMetadata) {
         if (bind == null) return;
+        // Keep the current art until the new song's details arrive: drawing the empty stand-in
+        // showed the plain placeholder, and the new art then faded in from that dark block.
+        if (isInterim(mediaMetadata)) return;
         // Blurred and dissolved into its edge colour, which the player sheet also
         // uses for the background below, so the art melts into it (Apple Music style).
         // The cover overhangs the title, so the art stays sharp almost down to it and
         // the fade happens behind the text.
-        CustomGlideRequest.loadFadedArt(requireContext(),
-                mediaMetadata.extras != null ? mediaMetadata.extras.getString("coverArtId") : null,
+        String coverId = mediaMetadata.extras.getString("coverArtId");
+        CustomGlideRequest.loadFadedArt(requireContext(), coverId,
                 CustomGlideRequest.ResourceType.Song, bind.nowPlayingSongCoverImageView, edge -> {
+                    if (coverId != null) playerBottomSheetViewModel.setCoverShown(coverId, edge);
                 }, null, 0.95f, getResources().getDimensionPixelSize(com.cappielloantonio.tempo.R.dimen.player_cover_overhang));
     }
 }

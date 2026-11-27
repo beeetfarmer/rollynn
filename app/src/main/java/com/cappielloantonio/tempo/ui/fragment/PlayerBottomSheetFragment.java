@@ -76,6 +76,7 @@ public class PlayerBottomSheetFragment extends Fragment {
         initFavoriteButton();
         applyPlayerBackgroundColor();
         applyPlayerTextColor();
+        initCoverColours();
 
         return view;
     }
@@ -114,6 +115,7 @@ public class PlayerBottomSheetFragment extends Fragment {
     @Override
     public void onDestroyView() {
         if (progressBarHandler != null) progressBarHandler.removeCallbacks(progressBarRunnable);
+        coverColourHandler.removeCallbacksAndMessages(null);
         releaseMediaBrowser();
         mediaBrowserListenableFuture = null;
         player = null;
@@ -332,21 +334,14 @@ public class PlayerBottomSheetFragment extends Fragment {
                         if (bind == null || !coverId.equals(backgroundCoverId)) return;
 
                         int dominant = PlayerBackgroundUtil.edgeColor(resource);
-                        playerBottomSheetViewModel.setPlayerDominantColor(dominant);
                         // The lyrics background's colours; quick on this small bitmap.
                         playerBottomSheetViewModel.setLyricsPalette(com.cappielloantonio.tempo.util.LyricsPalette.from(
                                 androidx.palette.graphics.Palette.from(resource).generate()));
-
-                        // One solid colour (as on the album and artist pages) so the
-                        // controls' white/black picked from it reads everywhere.
-                        bind.playerBodyLayout.playerBodyBottomSheetViewPager.setBackgroundColor(
-                                PlayerBackgroundUtil.backgroundTopColor(requireContext(), dominant));
-                        // Both bars transparent so the album art shows under the
-                        // status bar and the coloured background flows under the
-                        // navigation bar, edge to edge.
-                        ((MainActivity) requireActivity()).setPlayerDynamicBarColors(
-                                android.graphics.Color.TRANSPARENT,
-                                android.graphics.Color.TRANSPARENT);
+                        // The colours below change when the cover's new art is on screen (see
+                        // initCoverColours), not before it, or the old art sits on the new colour.
+                        // Should the cover not report, these colours go on after a moment anyway.
+                        coverColourHandler.removeCallbacksAndMessages(null);
+                        coverColourHandler.postDelayed(() -> applyCoverColours(coverId, dominant), COVER_COLOUR_FALLBACK_MS);
                     }
 
                     @Override
@@ -361,6 +356,35 @@ public class PlayerBottomSheetFragment extends Fragment {
                 });
     }
 
+
+    private final Handler coverColourHandler = new Handler(android.os.Looper.getMainLooper());
+    static final long COVER_COLOUR_FALLBACK_MS = 1500;
+
+    /** Colours the player when the cover reports its new art is on screen. */
+    private void initCoverColours() {
+        playerBottomSheetViewModel.getCoverShown().observe(getViewLifecycleOwner(), shown -> {
+            if (shown == null) return;
+            if (shown.first.equals(backgroundCoverId)) coverColourHandler.removeCallbacksAndMessages(null);
+            applyCoverColours(shown.first, shown.second);
+        });
+    }
+
+    /**
+     * Paints the player body (and the controls, through the dominant colour) for {@code coverId}
+     * with its art's edge colour; ignored once another track's cover is current.
+     */
+    private void applyCoverColours(String coverId, int dominant) {
+        if (bind == null || coverId == null || !coverId.equals(backgroundCoverId)) return;
+        playerBottomSheetViewModel.setPlayerDominantColor(dominant);
+        // One solid colour (as on the album and artist pages) so the controls' white/black
+        // picked from it reads everywhere.
+        bind.playerBodyLayout.playerBodyBottomSheetViewPager.setBackgroundColor(
+                PlayerBackgroundUtil.backgroundTopColor(requireContext(), dominant));
+        // Both bars transparent so the album art shows under the status bar and the coloured
+        // background flows under the navigation bar, edge to edge.
+        ((MainActivity) requireActivity()).setPlayerDynamicBarColors(
+                android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT);
+    }
 
     private void setMediaControllerUI(MediaBrowser mediaBrowser) {
         if (mediaBrowser.getMediaMetadata().extras != null) {
