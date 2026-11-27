@@ -573,6 +573,21 @@ public class MediaManager {
         }
     }
 
+    /** Notes a counted play of a song in the local play log. */
+    @OptIn(markerClass = UnstableApi.class)
+    public static void logPlay(MediaItem mediaItem) {
+        if (mediaItem == null || mediaItem.mediaMetadata.extras == null) return;
+        android.os.Bundle e = mediaItem.mediaMetadata.extras;
+        String id = e.getString("id");
+        // Only songs count; radio and podcasts aren't part of Flashback or Best of.
+        if (id == null || !com.cappielloantonio.tempo.util.Constants.MEDIA_TYPE_MUSIC.equals(e.getString("type"))) return;
+        com.cappielloantonio.tempo.model.PlayLog play = new com.cappielloantonio.tempo.model.PlayLog(0, id,
+                e.getString("title"), e.getString("artist"), e.getString("artistId"), e.getString("album"),
+                e.getString("albumId"), e.getString("coverArtId"), e.getInt("duration"), System.currentTimeMillis(),
+                Preferences.getServerId());
+        new Thread(() -> com.cappielloantonio.tempo.database.AppDatabase.getInstance().playLogDao().insert(play)).start();
+    }
+
     private static QueueRepository getQueueRepository() {
         return new QueueRepository();
     }

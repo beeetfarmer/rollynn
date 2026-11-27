@@ -15,6 +15,7 @@ import com.cappielloantonio.tempo.database.dao.FavoriteDao;
 import com.cappielloantonio.tempo.database.dao.LyricsDao;
 import com.cappielloantonio.tempo.database.dao.PlaylistDao;
 import com.cappielloantonio.tempo.database.dao.PlaylistFolderDao;
+import com.cappielloantonio.tempo.database.dao.PlayLogDao;
 import com.cappielloantonio.tempo.database.dao.QueueDao;
 import com.cappielloantonio.tempo.database.dao.RecentSearchDao;
 import com.cappielloantonio.tempo.database.dao.ScrobbleDao;
@@ -29,6 +30,7 @@ import com.cappielloantonio.tempo.model.Queue;
 import com.cappielloantonio.tempo.model.RecentSearch;
 import com.cappielloantonio.tempo.model.PlaylistFolder;
 import com.cappielloantonio.tempo.model.PlaylistFolderEntry;
+import com.cappielloantonio.tempo.model.PlayLog;
 import com.cappielloantonio.tempo.model.Scrobble;
 import com.cappielloantonio.tempo.model.Server;
 import com.cappielloantonio.tempo.model.SessionMediaItem;
@@ -40,8 +42,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 @UnstableApi
 @Database(
-        version = 22,
-        entities = {Queue.class, Server.class, RecentSearch.class, Download.class, Chronology.class, Favorite.class, SessionMediaItem.class, Playlist.class, LyricsCache.class, Scrobble.class, PlaylistFolder.class, PlaylistFolderEntry.class, DownloadPlaylistEntry.class},
+        version = 23,
+        entities = {Queue.class, Server.class, RecentSearch.class, Download.class, Chronology.class, Favorite.class, SessionMediaItem.class, Playlist.class, LyricsCache.class, Scrobble.class, PlaylistFolder.class, PlaylistFolderEntry.class, DownloadPlaylistEntry.class, PlayLog.class},
         autoMigrations = {@AutoMigration(from = 10, to = 11), @AutoMigration(from = 11, to = 12)}
 )
 @TypeConverters({DateConverters.class})
@@ -163,10 +165,21 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    // A log of every counted play, for the Home screen's Flashback, Best of and Your top songs.
+    static final Migration MIGRATION_22_23 = new Migration(22, 23) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `play_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`song_id` TEXT NOT NULL, `title` TEXT, `artist` TEXT, `artist_id` TEXT, `album` TEXT, `album_id` TEXT, " +
+                    "`cover_art_id` TEXT, `duration` INTEGER NOT NULL, `played_at` INTEGER NOT NULL, `server` TEXT)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_play_log_played_at` ON `play_log` (`played_at`)");
+        }
+    };
+
     public static synchronized AppDatabase getInstance() {
         if (instance == null) {
             instance = Room.databaseBuilder(App.getContext(), AppDatabase.class, DB_NAME)
-                    .addMigrations(MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22)
+                    .addMigrations(MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23)
                     .fallbackToDestructiveMigration()
                     .build();
         }
@@ -195,4 +208,6 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract ScrobbleDao scrobbleDao();
 
     public abstract PlaylistFolderDao playlistFolderDao();
+
+    public abstract PlayLogDao playLogDao();
 }

@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 @RunWith(RobolectricTestRunner::class)
 class AppDatabaseMigrationTest {
     private val schemas = File("schemas/com.cappielloantonio.tempo.database.AppDatabase")
-    private val currentVersion = 22
+    private val currentVersion = 23
     private val roomThread = Executors.newSingleThreadExecutor()
 
     private fun schema(version: Int): JsonObject =
@@ -282,6 +282,31 @@ class AppDatabaseMigrationTest {
         assertEquals(listOf(listOf("p1", "2", "4")), rows("SELECT playlist_id, folder_id, sort_order FROM playlist_folder_entry"))
         val folders = onRoomThread { playlistFolderDao().getAllFoldersSync() }
         assertEquals(listOf(false, false), folders.map { it.pinned })
+    }
+
+    @Test
+    fun version22GainsAnEmptyPlayLogAndKeepsEverythingElse() {
+        createDatabase(22) { insertUserData() }
+
+        assertUserDataKept()
+        assertEquals(listOf("0"), rows("SELECT COUNT(*) FROM play_log").single())
+        assertEquals(
+            listOf("id", "song_id", "title", "artist", "artist_id", "album", "album_id", "cover_art_id", "duration", "played_at", "server"),
+            columns("play_log"),
+        )
+        assertTrue(rows("PRAGMA index_list(`play_log`)").any { it[1] == "index_play_log_played_at" })
+    }
+
+    @Test
+    fun theMigratedPlayLogTakesPlays() {
+        createDatabase(22)
+
+        onRoomThread {
+            playLogDao().insert(com.cappielloantonio.tempo.model.PlayLog(songId = "s1", title = "One", artist = "A", artistId = "a",
+                album = "Al", albumId = "al", coverArtId = "c", duration = 200, playedAt = 50, server = "srv"))
+        }
+
+        assertEquals(listOf(listOf("s1", "200", "50", "srv")), rows("SELECT song_id, duration, played_at, server FROM play_log"))
     }
 
     @Test

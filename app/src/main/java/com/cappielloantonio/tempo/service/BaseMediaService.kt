@@ -103,6 +103,7 @@ open class BaseMediaService : MediaLibraryService() {
                 currentTrackScrobbled = true
                 MediaManager.scrobble(player.currentMediaItem, true, System.currentTimeMillis())
                 MediaManager.saveChronology(player.currentMediaItem)
+                MediaManager.logPlay(player.currentMediaItem)
                 player.currentMediaItem?.mediaMetadata?.extras?.getString("id")?.let {
                     MediaManager.postScrobbleEvent(it)
                 }
@@ -369,6 +370,7 @@ open class BaseMediaService : MediaLibraryService() {
                     currentTrackScrobbled = true
                     MediaManager.scrobble(player.currentMediaItem, true, System.currentTimeMillis())
                     MediaManager.saveChronology(player.currentMediaItem)
+                    MediaManager.logPlay(player.currentMediaItem)
                 }
 
                 if (playbackState == Player.STATE_BUFFERING) {
@@ -406,6 +408,7 @@ open class BaseMediaService : MediaLibraryService() {
                         currentTrackScrobbled = true
                         MediaManager.scrobble(oldPosition.mediaItem, true, System.currentTimeMillis())
                         MediaManager.saveChronology(oldPosition.mediaItem)
+                        MediaManager.logPlay(oldPosition.mediaItem)
                     }
 
                     if (oldPosition.mediaItemIndex == newPosition.mediaItemIndex) {
