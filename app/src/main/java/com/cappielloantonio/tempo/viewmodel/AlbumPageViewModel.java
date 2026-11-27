@@ -67,7 +67,9 @@ public class AlbumPageViewModel extends AndroidViewModel {
 
     public void setAlbum(LifecycleOwner owner, AlbumID3 album) {
         this.albumId = album.getId();
-        this.album.postValue(album);
+        // Straight away, not posted: the page observes right after this, and a posted value
+        // would first show it the album opened before.
+        this.album.setValue(album);
         this.artistId = album.getArtistId();
 
         albumRepository.getAlbum(album.getId()).observe(owner, albums -> {
@@ -97,7 +99,9 @@ public class AlbumPageViewModel extends AndroidViewModel {
     private void removeFavoriteOffline(AlbumID3 album) {
         favoriteRepository.starLater(null, album.getId(), null, false);
         album.setStarred(null);
-        this.album.postValue(album);
+        // Straight away, not posted: the page observes right after this, and a posted value
+        // would first show it the album opened before.
+        this.album.setValue(album);
     }
 
     private void removeFavoriteOnline(AlbumID3 album) {
@@ -109,13 +113,17 @@ public class AlbumPageViewModel extends AndroidViewModel {
         });
 
         album.setStarred(null);
-        this.album.postValue(album);
+        // Straight away, not posted: the page observes right after this, and a posted value
+        // would first show it the album opened before.
+        this.album.setValue(album);
     }
 
     private void setFavoriteOffline(AlbumID3 album) {
         favoriteRepository.starLater(null, album.getId(), null, true);
         album.setStarred(new Date());
-        this.album.postValue(album);
+        // Straight away, not posted: the page observes right after this, and a posted value
+        // would first show it the album opened before.
+        this.album.setValue(album);
     }
 
     private void setFavoriteOnline(AlbumID3 album) {
@@ -127,7 +135,9 @@ public class AlbumPageViewModel extends AndroidViewModel {
         });
 
         album.setStarred(new Date());
-        this.album.postValue(album);
+        // Straight away, not posted: the page observes right after this, and a posted value
+        // would first show it the album opened before.
+        this.album.setValue(album);
     }
 
     public LiveData<ArtistID3> getArtist() {
