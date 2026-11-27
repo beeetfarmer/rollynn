@@ -287,12 +287,12 @@
         android:id="@+id/songListPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.SongListPageFragment"
         android:label="SongListPageFragment"
-        tools:layout="@layout/fragment_song_list_page" />
+        tools:layout="@layout/fragment_song_page" />
     <fragment
         android:id="@+id/albumListPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.AlbumListPageFragment"
         android:label="AlbumListPageFragment"
-        tools:layout="@layout/fragment_album_list_page">
+        tools:layout="@layout/fragment_see_all">
         <action
             android:id="@+id/action_albumListPageFragment_to_albumPageFragment"
             app:destination="@id/albumPageFragment" />
@@ -301,7 +301,7 @@
         android:id="@+id/artistListPageFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.ArtistListPageFragment"
         android:label="ArtistListPageFragment"
-        tools:layout="@layout/fragment_artist_list_page">
+        tools:layout="@layout/fragment_see_all">
         <action
             android:id="@+id/action_artistListPageFragment_to_artistPageFragment"
             app:destination="@id/artistPageFragment" />

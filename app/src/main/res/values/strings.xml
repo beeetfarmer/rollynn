@@ -1252,6 +1252,9 @@
     <string name="home_release_ep">%1$s, EP</string>
     <string name="home_discovery_because">Because you play %1$s</string>
     <string name="home_discovery_next">Next artist</string>
+    <string name="see_all_find_hint">Find in %1$s</string>
+    <string name="see_all_empty">Nothing here yet</string>
+    <string name="see_all_empty_hint">Songs show up here as you listen.</string>
     <string name="home_flashback_one_year">This week, one year ago</string>
     <string name="home_flashback_two_years">This week, two years ago</string>
     <string name="home_flashback_subtitle">%1$s. You had these on repeat.</string>

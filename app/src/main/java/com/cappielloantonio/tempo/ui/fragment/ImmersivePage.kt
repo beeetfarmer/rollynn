@@ -54,6 +54,8 @@ object ImmersivePage {
         val previous = fragment.findNavController().previousBackStackEntry ?: return fragment.getString(R.string.page_back)
         return when (previous.destination.id) {
             R.id.playlistCatalogueFragment -> fragment.getString(R.string.tab_title_playlists)
+            R.id.homeFragment -> fragment.getString(R.string.home_title)
+            R.id.libraryFragment -> fragment.getString(R.string.tab_title_library)
             R.id.playlistFolderFragment -> {
                 val library: PlaylistLibraryViewModel by fragment.activityViewModels()
                 val id = previous.arguments?.getLong(Constants.PLAYLIST_FOLDER_ID)
