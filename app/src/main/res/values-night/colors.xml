@@ -8,5 +8,6 @@
 
     <color name="searchPlaceholderColor">#CFCFCF</color>
     <color name="searchColor">#DADADA</color>
+    <!-- Flashback's warm amber (Design/HOME_SPEC.md), darker on light backgrounds. -->
+    <color name="home_warm">#FFB36B</color>
 </resources>
-

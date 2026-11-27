@@ -16,33 +16,88 @@
         app:elevation="0dp"
         app:liftOnScroll="false">
 
-        <FrameLayout
+        <!-- Context line, title, library filter, Edit Home and the avatar (HOME_SPEC §3). -->
+        <LinearLayout
             android:id="@+id/home_title_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/colorSurface"
+            android:gravity="bottom"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp"
             app:layout_scrollFlags="scroll|enterAlways|snap">
 
-            <TextView
-                android:id="@+id/toolbar_title"
-                style="@style/TabScreenTitle"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:paddingEnd="56dp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_context"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_semi_bold"
+                    android:includeFontPadding="false"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/toolbar_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/inter_extra_bold"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="-0.03"
+                    android:maxLines="3"
+                    android:text="@string/home_title"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="34sp" />
+            </LinearLayout>
 
             <ImageButton
                 android:id="@+id/home_library_filter"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_gravity="end|bottom"
-                android:layout_marginEnd="12dp"
-                android:layout_marginBottom="6dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_home_round_button"
                 android:contentDescription="@string/home_library_filter_content_description"
+                android:foreground="@drawable/ripple_oval"
                 android:scaleType="centerInside"
                 app:srcCompat="@drawable/ic_filter_list"
                 app:tint="?attr/colorOnSurface" />
-        </FrameLayout>
+
+            <ImageButton
+                android:id="@+id/home_edit_button"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_home_round_button"
+                android:contentDescription="@string/home_edit_title"
+                android:foreground="@drawable/ripple_oval"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                app:srcCompat="@drawable/ic_home_sliders"
+                app:tint="?attr/colorOnSurface" />
+
+            <TextView
+                android:id="@+id/home_avatar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_home_avatar"
+                android:contentDescription="@string/home_profile"
+                android:fontFamily="@font/inter_extra_bold"
+                android:foreground="@drawable/ripple_oval"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:textColor="?attr/colorOnPrimary"
+                android:textSize="16sp" />
+        </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/homeTabLayout"

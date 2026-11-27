@@ -13,6 +13,7 @@ import com.cappielloantonio.tempo.interfaces.StarCallback;
 import com.cappielloantonio.tempo.model.Chronology;
 import com.cappielloantonio.tempo.model.Favorite;
 import com.cappielloantonio.tempo.model.HomeSector;
+import com.cappielloantonio.tempo.ui.home.HomeLayout;
 import com.cappielloantonio.tempo.popinn.PopinnClient;
 import com.cappielloantonio.tempo.popinn.PopinnRepository;
 import com.cappielloantonio.tempo.popinn.PopinnVideo;
@@ -32,8 +33,6 @@ import com.cappielloantonio.tempo.subsonic.models.Share;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.util.Constants.SeedType;
 import com.cappielloantonio.tempo.util.Preferences;
-import com.google.common.reflect.TypeToken;
-import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -87,12 +86,11 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<List<Child>> allStarredTracks = new MutableLiveData<>(null);
     private boolean fetchingAllStarred = false;
 
-    private List<HomeSector> sectors;
-
     public HomeViewModel(@NonNull Application application) {
         super(application);
 
-        setHomeSectorList();
+        // A new activity starts from the stored layout (it may have been restored meanwhile).
+        HomeLayout.reload();
 
         songRepository = new SongRepository();
         albumRepository = new AlbumRepository();
@@ -468,85 +466,14 @@ public class HomeViewModel extends AndroidViewModel {
         sharingRepository.getShares().observe(owner, this.shares::postValue);
     }
 
+    /** Rereads Home's layout, e.g. after a settings backup is restored. */
     public void refreshHomeSectorList() {
-        setHomeSectorList();
+        HomeLayout.reload();
     }
 
-    private void setHomeSectorList() {
-        if (Preferences.getHomeSectorList() != null && !Preferences.getHomeSectorList().equals("null")) {
-            sectors = new Gson().fromJson(
-                    Preferences.getHomeSectorList(),
-                    new TypeToken<List<HomeSector>>() {
-                    }.getType()
-            );
-
-            // Add missing sectors if any (e.g. after an app update)
-            List<HomeSector> standardSectors = fillStandardHomeSectorList();
-            boolean changed = false;
-            for (HomeSector standardSector : standardSectors) {
-                if (sectors.stream().noneMatch(s -> s.getId().equals(standardSector.getId()))) {
-                    sectors.add(standardSector);
-                    changed = true;
-                }
-            }
-            // One-time: hide "This week's top songs" for existing installs too, since
-            // it's built from local play history and can't be scoped to a library.
-            if (!Preferences.isTopSongsDefaultHiddenApplied()) {
-                for (HomeSector sector : sectors) {
-                    if (Constants.HOME_SECTOR_TOP_SONGS.equals(sector.getId())) {
-                        sector.setVisible(false);
-                        changed = true;
-                    }
-                }
-                Preferences.setTopSongsDefaultHiddenApplied(true);
-            }
-
-            if (changed) {
-                Preferences.setHomeSectorList(sectors);
-            }
-        } else {
-            Preferences.setTopSongsDefaultHiddenApplied(true);
-            sectors = fillStandardHomeSectorList();
-        }
-    }
-
-    private List<HomeSector> fillStandardHomeSectorList() {
-        List<HomeSector> sectors = new ArrayList<>();
-
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_DISCOVERY, getApplication().getString(R.string.home_title_discovery), true, 1));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_MADE_FOR_YOU, getApplication().getString(R.string.home_title_made_for_you), true, 2));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_BEST_OF, getApplication().getString(R.string.home_title_best_of), true, 3));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_RADIO_STATION, getApplication().getString(R.string.home_title_radio_station), true, 4));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_TOP_SONGS, getApplication().getString(R.string.home_title_top_songs), false, 5));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_TRACKS, getApplication().getString(R.string.home_title_starred_tracks), true, 6));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_ALBUMS, getApplication().getString(R.string.home_title_starred_albums), true, 7));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_STARRED_ARTISTS, getApplication().getString(R.string.home_title_starred_artists), true, 8));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_NEW_RELEASES, getApplication().getString(R.string.home_title_new_releases), true, 9));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_FLASHBACK, getApplication().getString(R.string.home_title_flashback), true, 10));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_MOST_PLAYED, getApplication().getString(R.string.home_title_most_played), true, 11));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_LAST_PLAYED, getApplication().getString(R.string.home_title_last_played), true, 12));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_RECENTLY_ADDED, getApplication().getString(R.string.home_title_recently_added), true, 13));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_PINNED_PLAYLISTS, getApplication().getString(R.string.home_title_pinned_playlists), true, 14));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_SHARED, getApplication().getString(R.string.home_title_shares), true, 15));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_HISTORY, getApplication().getString(R.string.home_title_history), true, 16));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_RECENTLY_PLAYED_ARTISTS, getApplication().getString(R.string.home_title_recently_played_artists), true, 17));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_TOP_PLAYED_ARTISTS, getApplication().getString(R.string.home_title_top_played_artists), true, 18));
-        sectors.add(new HomeSector(Constants.HOME_SECTOR_TOP_PLAYED_SONGS, getApplication().getString(R.string.home_title_top_played_songs), true, 19));
-
-        return sectors;
-    }
-
+    /** Every section in the stored format: the ones on Home first, in order, flagged visible. */
     public List<HomeSector> getHomeSectorList() {
-        return sectors;
-    }
-
-    public boolean checkHomeSectorVisibility(String sectorId) {
-        if (sectors == null) return true;
-        HomeSector sector = sectors.stream()
-                .filter(s -> s.getId().equals(sectorId))
-                .findAny()
-                .orElse(null);
-        return sector == null || !sector.isVisible();
+        return HomeLayout.INSTANCE.toStored(HomeLayout.INSTANCE.current());
     }
 
     public void setOfflineFavorite() {

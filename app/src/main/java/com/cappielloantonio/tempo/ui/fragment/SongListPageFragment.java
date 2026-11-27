@@ -154,6 +154,12 @@ public class SongListPageFragment extends Fragment implements ClickCallback {
             songListPageViewModel.title = Constants.MEDIA_DOWNLOADED;
             songListPageViewModel.toolbarTitle = getString(R.string.song_list_page_downloaded);
             bind.pageTitleLabel.setText(getString(R.string.song_list_page_downloaded));
+        } else if (requireArguments().getParcelableArrayList(Constants.TRACKS_OBJECT) != null) {
+            // A list handed over as is, e.g. Home's Your top songs.
+            songListPageViewModel.title = Constants.MEDIA_CHRONOLOGY;
+            songListPageViewModel.given = requireArguments().getParcelableArrayList(Constants.TRACKS_OBJECT);
+            songListPageViewModel.toolbarTitle = requireArguments().getString(Constants.SONG_LIST_TITLE, "");
+            bind.pageTitleLabel.setText(songListPageViewModel.toolbarTitle);
         } else if (requireArguments().getParcelable(Constants.ALBUM_OBJECT) != null) {
             songListPageViewModel.album = requireArguments().getParcelable(Constants.ALBUM_OBJECT);
             songListPageViewModel.title = Constants.MEDIA_FROM_ALBUM;

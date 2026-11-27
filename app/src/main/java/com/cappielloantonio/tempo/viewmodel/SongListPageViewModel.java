@@ -35,6 +35,7 @@ public class SongListPageViewModel extends AndroidViewModel {
     public Genre genre;
     public ArtistID3 artist;
     public AlbumID3 album;
+    public List<Child> given;
 
     private MutableLiveData<List<Child>> songList;
 
@@ -78,6 +79,9 @@ public class SongListPageViewModel extends AndroidViewModel {
                 break;
             case Constants.MEDIA_TOP_PLAYED:
                 songList = songRepository.getTopPlayedSongs(500);
+                break;
+            case Constants.MEDIA_CHRONOLOGY:
+                songList = new MutableLiveData<>(given != null ? new ArrayList<>(given) : new ArrayList<>());
                 break;
         }
 

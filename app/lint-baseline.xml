@@ -17967,4 +17967,1137 @@
             column="13"/>
     </issue>
 
+    <issue
+        id="MissingTranslation"
+        message='"home_name_starred_tracks" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_name_starred_tracks"&gt;Starred tracks&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1180"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_name_starred_albums" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_name_starred_albums"&gt;Starred albums&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1181"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_name_starred_artists" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_name_starred_artists"&gt;Starred artists&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1182"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_last_played" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_last_played"&gt;Pick up where you stopped&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1183"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_history" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_history"&gt;Your last 20 songs on a timeline&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1184"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_made_for_you" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_made_for_you"&gt;Mixes for you, flip through the deck&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1185"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_new_releases" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_new_releases"&gt;The newest albums, by day&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1186"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_discovery" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_discovery"&gt;One artist picked for you&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1187"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_flashback" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_flashback"&gt;What you played a year ago&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1188"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_top_artists" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_top_artists"&gt;Sized by how much you play them&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1189"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_top_songs" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_top_songs"&gt;Your chart with play counts&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1190"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_starred_tracks" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_starred_tracks"&gt;Songs you starred&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1191"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_recent_artists" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_recent_artists"&gt;Artists you played lately&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1192"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_recently_added" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_recently_added"&gt;New in your library&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1193"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_playlists" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_playlists"&gt;Your playlists&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1194"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_most_played" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_most_played"&gt;Albums you play most&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1195"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_videos" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_videos"&gt;New music videos&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1196"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_best_of" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_best_of"&gt;Your top album by year&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1197"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_radio" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_radio"&gt;Live internet radio&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1198"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_your_top_songs" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_your_top_songs"&gt;Your most played songs this year&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1199"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_starred_albums" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_starred_albums"&gt;Albums you starred&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1200"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_starred_artists" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_starred_artists"&gt;Artists you starred&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1201"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_desc_shares" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_desc_shares"&gt;Music you shared&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1202"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_preset_balanced" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_preset_balanced"&gt;Balanced&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1203"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_preset_discover" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_preset_discover"&gt;Discover more&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1204"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_preset_library" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_preset_library"&gt;My library first&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1205"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_preset_stats" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_preset_stats"&gt;Listening stats&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1206"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_preset_minimal" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_preset_minimal"&gt;Minimal&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1207"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_title" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_title"&gt;Home&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1208"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_context_morning" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_context_morning"&gt;%1$s morning&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1209"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_context_afternoon" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_context_afternoon"&gt;%1$s afternoon&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1210"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_context_evening" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_context_evening"&gt;%1$s evening&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1211"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_context_night" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_context_night"&gt;%1$s night&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1212"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_profile" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_profile"&gt;Your profile&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1213"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_see_all" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_see_all"&gt;See all&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1214"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_title" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_title"&gt;Edit Home&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1215"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_subtitle" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_subtitle"&gt;Changes show behind this panel right away&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1216"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_done" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_done"&gt;Done&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1217"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_starting_layouts" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_starting_layouts"&gt;Start from a layout&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1218"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_on" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_on"&gt;On your Home&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1219"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_more" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_more"&gt;More sections&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1220"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_all_on" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_all_on"&gt;Every section is on your Home.&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1221"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_reset" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_reset"&gt;Reset to default&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1222"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_hide" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_hide"&gt;Hide %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1223"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_add" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_add"&gt;Add %1$s to Home&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1224"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_move_up" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_move_up"&gt;Move %1$s up&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1225"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_move_down" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_move_down"&gt;Move %1$s down&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1226"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_moved" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_moved"&gt;Moved %1$s to position %2$d&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1227"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_added" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_added"&gt;Added %1$s to Home&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1228"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_hidden" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_edit_hidden"&gt;Hid %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1229"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_resume" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_resume"&gt;Resume&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1230"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_resume_playing" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_resume_playing"&gt;Playing&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1231"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_resume_progress" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_resume_progress"&gt;Track %1$d of %2$d, %3$s left&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1232"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_resume_queue" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_resume_queue"&gt;Your queue&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1233"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_duration_hr_min" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_duration_hr_min"&gt;%1$d hr %2$d min&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1234"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_duration_min" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_duration_min"&gt;%1$d min&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1235"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_at_time" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_at_time"&gt;%1$s at %2$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1240"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_kind" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_kind"&gt;Mix&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1241"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_shuffle_kind" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_shuffle_kind"&gt;Shuffle&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1242"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_name" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_name"&gt;%1$s Mix&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1243"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_desc" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_desc"&gt;Built around %1$s and artists like them&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1244"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_shuffle_name" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_shuffle_name"&gt;Library Shuffle&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1245"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_shuffle_desc" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_shuffle_desc"&gt;A random pick from your whole library&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1246"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_next" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_next"&gt;Next mix&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1247"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_mix_position" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_mix_position"&gt;%1$d of %2$d mixes&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1248"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_play_named" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_play_named"&gt;Play %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1249"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_starting_mix" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_starting_mix"&gt;Starting %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1250"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_day_today" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_day_today"&gt;Today&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1251"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_day_yesterday" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_day_yesterday"&gt;Yesterday&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1252"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_day_last" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_day_last"&gt;Last %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1253"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_release_album" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_release_album"&gt;%1$s, album&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1254"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_release_single" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_release_single"&gt;%1$s, single&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1255"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_release_ep" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_release_ep"&gt;%1$s, EP&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1256"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_discovery_because" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_discovery_because"&gt;Because you play %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1257"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_flashback_one_year" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_flashback_one_year"&gt;This week, one year ago&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1260"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_flashback_two_years" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_flashback_two_years"&gt;This week, two years ago&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1261"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_flashback_subtitle" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_flashback_subtitle"&gt;%1$s. You had these on repeat.&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1262"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_range" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_range"&gt;%1$s to %2$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1263"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_flashback_play" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_flashback_play"&gt;Play that week&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1264"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_top_artists_caption" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_top_artists_caption"&gt;Sized by how often you play them&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1265"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_chart_row" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_chart_row"&gt;Rank %1$d, %2$s, %3$s, %4$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1266"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_starred" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_starred"&gt;Starred&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1267"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_last_week" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_last_week"&gt;Last week&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1268"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_video_new" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_video_new"&gt;New&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1269"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_best_of_album" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_best_of_album"&gt;Your album of %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1270"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_best_of_play" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_best_of_play"&gt;Play top 50 of %1$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1271"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_pair" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_pair"&gt;%1$s, %2$s&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1272"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_radio_live" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_radio_live"&gt;Live&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1273"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_radio_play" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_radio_play"&gt;Play %1$s, live&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1274"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_radio_playing" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_radio_playing"&gt;Playing %1$s, live&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1275"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_your_top_title" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_your_top_title"&gt;Your Top Songs %1$d&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1276"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_your_top_subtitle" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_your_top_subtitle"&gt;Built from what you play most this year.&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1277"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_your_top_cover" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_your_top_cover"&gt;top songs&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1278"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_open" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_open"&gt;Open&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1279"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_play" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_play"&gt;Play&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1280"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_shared" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="home_shared"&gt;%1$s shared&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1281"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_on_count" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_edit_on_count"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1282"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_edit_hidden_count" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_edit_hidden_count"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1286"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_plays" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_plays"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1298"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_hours_ago" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_hours_ago"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1302"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_days_ago" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_days_ago"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1306"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"home_discovery_albums" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;plurals name="home_discovery_albums"&gt;'
+        errorLine2="             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1310"
+            column="14"/>
+    </issue>
+
+    <issue
+        id="MissingTranslation"
+        message='"playlist_sort_most_songs" is not translated in "de" (German), "hi" (Hindi), "kn" (Kannada), "ru" (Russian), "ko" (Korean), "pt" (Portuguese), "it" (Italian), "bn" (Bangla), "fr" (French), "ta" (Tamil), "es" (Spanish), "pa" (Punjabi), "te" (Telugu), "pl" (Polish), "ro" (Romanian), "ca" (Catalan), "tr" (Turkish), "ml" (Malayalam)'
+        errorLine1='    &lt;string name="playlist_sort_most_songs"&gt;Most songs&lt;/string&gt;'
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="1311"
+            column="13"/>
+    </issue>
+
 </issues>

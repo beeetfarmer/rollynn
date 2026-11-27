@@ -102,7 +102,7 @@ object Preferences {
     private const val PLAYLISTS_SORT = "playlists_sort"
     private const val PLAYLISTS_GRID = "playlists_grid"
     private const val LIKED_SORT = "liked_sort"
-    private const val DEFAULT_HOME_SORT_PLAYLISTS_SORT_ORDER = Constants.PLAYLIST_ORDER_BY_RANDOM
+    private const val DEFAULT_HOME_SORT_PLAYLISTS_SORT_ORDER = Constants.PLAYLIST_ORDER_BY_NAME
     private const val EQUALIZER_ENABLED = "equalizer_enabled"
     private const val EQUALIZER_BAND_LEVELS = "equalizer_band_levels"
     private const val EQUALIZER_CUSTOM_PRESETS = "equalizer_custom_presets"
@@ -1303,6 +1303,14 @@ object Preferences {
     @JvmStatic
     fun isHomeScreenTitleEnabled(): Boolean {
         return App.getInstance().preferences.getBoolean(HOME_SCREEN_TITLE_ENABLED, true)
+    }
+
+    /** A title the user wrote for Home, or null for the stock greeting (Home then says "Home"). */
+    @JvmStatic
+    fun getCustomHomeTitle(): String? {
+        if (!isHomeScreenTitleEnabled()) return null
+        val title = getHomeScreenTitle().trim()
+        return title.takeIf { it.isNotEmpty() && it != "Welcome Back, Sailor!" }
     }
 
     @JvmStatic

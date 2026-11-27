@@ -3,4 +3,6 @@
     <item name="playlist_action_move_up" type="id" />
     <item name="playlist_action_move_down" type="id" />
     <item name="top_toast_action" type="id" />
+    <item name="home_edit_done" type="id" />
+    <item name="home_edit_reset" type="id" />
 </resources>

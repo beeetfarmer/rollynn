@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +14,8 @@ import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.FragmentHomeBinding;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.fragment.pager.HomePager;
+import com.cappielloantonio.tempo.ui.home.EditHomeSheet;
+import com.cappielloantonio.tempo.ui.home.HomeData;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -78,6 +79,12 @@ public class HomeFragment extends Fragment {
             activity.getServerReachable().observe(getViewLifecycleOwner(), reachable ->
                     libraryFilter.setVisibility(Boolean.FALSE.equals(reachable) ? View.GONE : View.VISIBLE));
         }
+
+        androidx.core.view.ViewCompat.setAccessibilityHeading(bind.toolbarTitle, true);
+        bind.homeEditButton.setOnClickListener(v -> EditHomeSheet.show(this));
+        String user = Preferences.getUser();
+        bind.homeAvatar.setText(user == null || user.isEmpty() ? "" : user.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
+        bind.homeAvatar.setOnClickListener(v -> activity.navController.navigate(R.id.action_homeFragment_to_settingsFragment));
     }
 
     /**
@@ -141,18 +148,14 @@ public class HomeFragment extends Fragment {
         Runtime.getRuntime().exit(0);
     }
 
+    /** "Wednesday evening" over the title: "Home", or the custom title from settings. */
     private void applyHomeTitle() {
         if (bind == null) return;
-        TextView toolbarTitle = bind.getRoot().findViewById(R.id.toolbar_title);
-        if (toolbarTitle == null) return;
-
-        if (Preferences.isHomeScreenTitleEnabled()) {
-            toolbarTitle.setVisibility(View.VISIBLE);
-            toolbarTitle.setText(Preferences.getHomeScreenTitle());
-            toolbarTitle.setTextSize(32);
-        } else {
-            toolbarTitle.setVisibility(View.GONE);
-        }
+        bind.homeContext.setText(HomeData.INSTANCE.contextLine(requireContext(), System.currentTimeMillis()));
+        String custom = Preferences.getCustomHomeTitle();
+        bind.toolbarTitle.setText(custom != null ? custom : getString(R.string.home_title));
+        // A longer greeting is set a little smaller so a name fits; it wraps rather than being cut.
+        bind.toolbarTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, custom != null && custom.length() > 12 ? 28 : 34);
     }
 
     private void initHomePager() {
@@ -167,7 +170,7 @@ public class HomeFragment extends Fragment {
             pager.addFragment(new HomeTabRadioFragment(), getString(R.string.home_section_radio), R.drawable.ic_play_for_work);
 
         bind.homeViewPager.setAdapter(pager);
-        bind.homeViewPager.setOffscreenPageLimit(3);
+        // Podcast and Radio are made when first opened, not every time Home is.
         bind.homeViewPager.setUserInputEnabled(false);
 
         new TabLayoutMediator(tabLayout, bind.homeViewPager,
