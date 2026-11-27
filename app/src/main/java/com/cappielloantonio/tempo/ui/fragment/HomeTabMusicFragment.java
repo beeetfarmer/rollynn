@@ -91,6 +91,8 @@ public class HomeTabMusicFragment extends Fragment {
         sections = new HomeSections(this, bind.homeSections, () -> mediaBrowserListenableFuture);
         HomeLayout.INSTANCE.getShown().observe(getViewLifecycleOwner(), sections::render);
 
+        restoreScroll();
+
         MediaManager.getScrobbledSongId().observe(getViewLifecycleOwner(), scrobbledId -> {
             if (scrobbledId == null || scrobbledId.isEmpty()) return;
             refreshHandler.removeCallbacks(refreshListening);
@@ -123,8 +125,32 @@ public class HomeTabMusicFragment extends Fragment {
         super.onStop();
     }
 
+    /**
+     * Back from a page opened on Home: scrolls to where it was. The sections arrive over a few
+     * frames, so this follows the content as it grows until the spot fits, or for 1.5 seconds.
+     */
+    private void restoreScroll() {
+        if (!(getParentFragment() instanceof HomeFragment)) return;
+        int target = ((HomeFragment) getParentFragment()).musicScrollY;
+        if (target <= 0) return;
+        androidx.core.widget.NestedScrollView scroll = bind.fragmentHomeNestedScrollView;
+        View content = bind.homeLinearLayoutContainer;
+        long until = android.os.SystemClock.uptimeMillis() + 1500;
+        content.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                int room = Math.max(0, content.getHeight() - scroll.getHeight());
+                scroll.scrollTo(0, Math.min(target, room));
+                if (room >= target || android.os.SystemClock.uptimeMillis() > until) content.removeOnLayoutChangeListener(this);
+            }
+        });
+    }
+
     @Override
     public void onDestroyView() {
+        if (bind != null && getParentFragment() instanceof HomeFragment) {
+            ((HomeFragment) getParentFragment()).musicScrollY = bind.fragmentHomeNestedScrollView.getScrollY();
+        }
         super.onDestroyView();
         refreshHandler.removeCallbacks(refreshListening);
         bind = null;

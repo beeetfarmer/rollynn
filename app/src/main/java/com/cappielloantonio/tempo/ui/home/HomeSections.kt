@@ -71,6 +71,11 @@ class HomeSections(
     private val container: LinearLayout,
     private val browser: () -> ListenableFuture<MediaBrowser>?,
 ) {
+    /** Each background section's last result, by section and server; see [background]. */
+    internal object Kept {
+        val results = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    }
+
     private companion object {
         /** Cover sizes in dp: carousel albums, songs, playlists and artist circles; song rows. */
         const val CELL = 156
@@ -198,10 +203,24 @@ class HomeSections(
     private fun <T> observe(data: LiveData<T>, block: (T?) -> Unit) = data.observe(owner) { if (fragment.view != null) block(it) }
 
     /** Runs [work] off the main thread and hands the result to [done] if Home is still there. */
-    private fun <T> background(work: () -> T, done: (T) -> Unit) {
+    /**
+     * Runs [work] off the main thread for section [s], then [done] with the result. The last
+     * result is kept for the session and drawn straight away the next time Home is built, so
+     * coming back to Home shows the section at once (and at its height, so the scroll position
+     * holds) while it refreshes; [done] runs again only if the result changed.
+     */
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> background(s: Section, work: () -> T, done: (T) -> Unit) {
+        val key = "${s.kind.id}@$server"
+        val kept = Kept.results[key] as T?
+        if (kept != null) done(kept)
         Thread {
             val result = runCatching(work).getOrNull()
-            main.post { if (fragment.view != null && result != null) done(result) }
+            main.post {
+                if (fragment.view == null || result == null || result == kept) return@post
+                Kept.results[key] = result
+                done(result)
+            }
         }.start()
     }
 
@@ -290,7 +309,7 @@ class HomeSections(
         fun update() = s.show(hasCard || hasGrid)
 
         s.reload = {
-            background({
+            background(s, {
                 val queue = QueueRepository()
                 val media = queue.media.orEmpty()
                 Triple(media, queue.lastPlayedMediaIndex, queue.lastPlayedMediaTimestamp)
@@ -352,7 +371,7 @@ class HomeSections(
         val row = ui.horizontal()
         s.body(ui.scroller(row))
         s.reload = {
-            background({ recentPlays() }) { plays ->
+            background(s, { recentPlays() }) { plays ->
                 s.show(plays.isNotEmpty())
                 row.removeAllViews()
                 val songs = plays.map { it.toChild() }
@@ -560,7 +579,7 @@ class HomeSections(
         s.body(FrameLayout(context).apply { setPadding(ui.dp(20), 0, ui.dp(20), 0); addView(card) })
 
         s.reload = {
-            background({
+            background(s, {
                 val now = System.currentTimeMillis()
                 (1..2).asSequence().map { back ->
                     val week = HomeData.weekAgo(now, back)
@@ -938,7 +957,7 @@ class HomeSections(
             card.setOnClickListener { y.album?.albumId?.let { openAlbum(albumOf(it, y.album.album, y.album.artist, y.album.artistId, y.album.coverArtId)) } }
         }
         s.reload = {
-            background({
+            background(s, {
                 val first = dao.firstPlay(server) ?: return@background emptyList<YearTop>()
                 val thisYear = Calendar.getInstance().get(Calendar.YEAR)
                 val firstYear = Calendar.getInstance().apply { timeInMillis = first }.get(Calendar.YEAR)
@@ -1042,7 +1061,7 @@ class HomeSections(
         s.body(FrameLayout(context).apply { setPadding(ui.dp(20), 0, ui.dp(20), 0); addView(card) })
 
         s.reload = {
-            background({
+            background(s, {
                 val year = Calendar.getInstance().get(Calendar.YEAR)
                 val range = HomeData.year(year)
                 year to dao.topSongs(server, range.first, range.last + 1, 50)

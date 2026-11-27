@@ -31,6 +31,13 @@ public class HomeFragment extends Fragment {
     private FragmentHomeBinding bind;
     private MainActivity activity;
 
+    /**
+     * Where the Music tab was scrolled to when this Home was left for a page opened from it.
+     * Kept on the fragment, which outlives its view on the back stack, so going back returns
+     * there while opening Home afresh from the dock starts at the top.
+     */
+    int musicScrollY;
+
     private MaterialToolbar materialToolbar;
     private AppBarLayout appBarLayout;
     private TabLayout tabLayout;

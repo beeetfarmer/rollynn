@@ -40,6 +40,7 @@ class HomeScreenTest {
         AppTestEnv.install()
         AppTestEnv.setPreference("user", "maya")
         Preferences.setHomeSectorList(null)
+        HomeSections.Kept.results.clear()
     }
 
     private fun start(vararg layout: HomeSection) {
@@ -270,6 +271,82 @@ class HomeScreenTest {
 
         page.settle()
         assertEquals(HomeLayout.current().map { it.id }, order())
+    }
+
+    private fun tallHome() {
+        val now = System.currentTimeMillis()
+        (1..6).forEach { log("s$it", now - it * 60_000L) }
+        val albums = (1..8).joinToString(",") { """{"id":"al$it","name":"New $it","artist":"Band"}""" }
+        org.mockito.Mockito.`when`(AppTestEnv.subsonic.albumSongListClient.getAlbumList2(
+            org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+            org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+            .thenAnswerOk("""{"status":"ok","albumList2":{"album":[$albums]}}""")
+        // Two sections with nothing to show come first, so the tall ones are built frames
+        // after Home first lays out, as on a phone.
+        start(HomeSection.SHARES, HomeSection.RADIO, HomeSection.HISTORY, HomeSection.RECENTLY_ADDED)
+    }
+
+    private val scroller get() = view<androidx.core.widget.NestedScrollView>(R.id.fragment_home_nested_scroll_view)
+
+    @Test
+    fun goingBackToHomeReturnsToWhereItWasScrolled() {
+        tallHome()
+        val room = scroller.getChildAt(0).height - scroller.height
+        assertTrue("Home should be taller than the screen: $room", room > 120)
+        scroller.scrollTo(0, room)
+
+        view<View>(R.id.home_avatar).performClick()
+        page.settle()
+        assertEquals(R.id.settingsFragment, activity.navController.currentDestination?.id)
+        activity.navController.popBackStack()
+        page.settle()
+
+        assertEquals(R.id.homeFragment, activity.navController.currentDestination?.id)
+        assertEquals(room, scroller.scrollY)
+    }
+
+    @Test
+    fun openingHomeFromTheDockStartsAtTheTop() {
+        tallHome()
+        scroller.scrollTo(0, 120)
+
+        activity.navController.navigate(R.id.searchFragment)
+        page.settle()
+        activity.navController.navigate(R.id.homeFragment)
+        page.settle()
+
+        assertEquals(0, scroller.scrollY)
+    }
+
+    @Test
+    fun aRebuiltHomeDrawsHistoryAtOnceWhileItRefreshes() {
+        log("s1", System.currentTimeMillis() - 60_000L)
+        start(HomeSection.HISTORY)
+        assertEquals(View.VISIBLE, section(HomeSection.HISTORY).visibility)
+
+        view<View>(R.id.home_avatar).performClick()
+        page.settle()
+        activity.navController.popBackStack()
+        // Laid out, but the refresh thread not yet run: the kept plays already show.
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+
+        assertEquals(View.VISIBLE, section(HomeSection.HISTORY).visibility)
+        assertTrue(texts(section(HomeSection.HISTORY)).toString(), "Song s1" in texts(section(HomeSection.HISTORY)))
+    }
+
+    @Test
+    fun keptResultsAreRefreshedWhenTheyChange() {
+        log("s1", System.currentTimeMillis() - 120_000L)
+        start(HomeSection.HISTORY)
+
+        log("s2", System.currentTimeMillis() - 60_000L)
+        view<View>(R.id.home_avatar).performClick()
+        page.settle()
+        activity.navController.popBackStack()
+        page.settle()
+
+        val words = texts(section(HomeSection.HISTORY))
+        assertTrue(words.toString(), words.indexOf("Song s2") in 0 until words.indexOf("Song s1"))
     }
 
     @Test
