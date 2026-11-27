@@ -252,6 +252,24 @@ class MoreMenusTest {
     }
 
     @Test
+    fun theKeyboardsDoneOnlyClosesTheKeyboardAndMakesNothing() {
+        `when`(client.createPlaylist(any(), any(), any())).thenAnswerOk("""{"status":"ok"}""")
+        go(R.id.playlistCatalogueFragment)
+        newFromPlus("New Playlist")
+        val screen = nameScreen()
+        type(screen, "Rainy Day")
+        screen.find<android.widget.EditText>(R.id.name_field).onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+        page.settle()
+
+        verify(client, org.mockito.Mockito.never()).createPlaylist(any(), any(), any())
+        assertTrue("the page stays open", screen.isAdded && screen.dialog!!.isShowing)
+
+        screen.find<View>(R.id.name_cancel).performClick()
+        page.settle()
+        verify(client, org.mockito.Mockito.never()).createPlaylist(any(), any(), any())
+    }
+
+    @Test
     fun aRefusedNewPlaylistSaysWhy() {
         `when`(client.createPlaylist(any(), any(), any()))
             .thenAnswerOk("""{"status":"failed","error":{"code":50,"message":"not allowed"}}""")

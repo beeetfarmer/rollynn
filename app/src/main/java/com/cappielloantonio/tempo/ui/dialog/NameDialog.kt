@@ -7,7 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
@@ -75,8 +75,10 @@ class NameDialog : DialogFragment() {
         }
         bind.nameField.requestFocus()
         bind.nameField.doAfterTextChanged { render() }
-        bind.nameField.setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) confirm()
+        // The keyboard's Done only closes the keyboard: nothing is made until the button is tapped.
+        bind.nameField.setOnEditorActionListener { field, _, _ ->
+            field.clearFocus()
+            requireContext().getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(field.windowToken, 0)
             true
         }
         bind.nameCancel.setOnClickListener { dismiss() }
