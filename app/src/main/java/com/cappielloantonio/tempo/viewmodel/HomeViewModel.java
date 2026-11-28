@@ -65,6 +65,7 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<List<ArtistID3>> starredArtistsSample = new MutableLiveData<>(null);
     private final MutableLiveData<List<ArtistID3>> bestOfArtists = new MutableLiveData<>(null);
     private final MutableLiveData<List<Child>> starredTracks = new MutableLiveData<>(null);
+    private final MutableLiveData<Integer> starredTrackCount = new MutableLiveData<>(null);
     private final MutableLiveData<List<AlbumID3>> starredAlbums = new MutableLiveData<>(null);
     private final MutableLiveData<List<ArtistID3>> starredArtists = new MutableLiveData<>(null);
     private final MutableLiveData<List<AlbumID3>> mostPlayedAlbumSample = new MutableLiveData<>(null);
@@ -216,6 +217,7 @@ public class HomeViewModel extends AndroidViewModel {
                     return;
                 }
 
+                starredTrackCount.postValue(songs.size());
                 List<Child> sampled = sampleRandomItems(songs, 20);
                 if (!sampled.isEmpty() || starredTracks.getValue() == null || starredTracks.getValue().isEmpty()) {
                     starredTracks.postValue(sampled);
@@ -224,6 +226,12 @@ public class HomeViewModel extends AndroidViewModel {
         }
 
         return starredTracks;
+    }
+
+    /** How many songs are liked in all; {@link #getStarredTracks} holds only a sample of 20. */
+    public LiveData<Integer> getStarredTrackCount(LifecycleOwner owner) {
+        getStarredTracks(owner);
+        return starredTrackCount;
     }
 
     public LiveData<List<AlbumID3>> getStarredAlbums(LifecycleOwner owner) {

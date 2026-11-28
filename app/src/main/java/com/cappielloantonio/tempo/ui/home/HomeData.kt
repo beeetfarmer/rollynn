@@ -20,6 +20,15 @@ import kotlin.math.min
 object HomeData {
     private const val DAY = 24 * 60 * 60 * 1000L
 
+    /** A year needs this many different songs played before Your top songs or Best of shows it. */
+    const val MIN_YEAR_SONGS = 20
+
+    /** ...and Best of needs its top album played at least this often. */
+    const val MIN_ALBUM_PLAYS = 3
+
+    /** Whether a year's play log says enough for Best of: a handful of plays isn't a "best". */
+    fun enoughForAYear(songs: Int, albumPlays: Int) = songs >= MIN_YEAR_SONGS && albumPlays >= MIN_ALBUM_PLAYS
+
     private fun locale(context: Context): Locale = context.resources.configuration.locales[0]
 
     private fun midnight(time: Long): Long = Calendar.getInstance().run {

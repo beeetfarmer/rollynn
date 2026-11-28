@@ -891,7 +891,7 @@ class HomeSections(
             all = lib.playlists
             draw()
         }
-        observe(vm.getStarredTracks(owner)) { songs -> likedCount = songs?.size; draw() }
+        observe(vm.getStarredTrackCount(owner)) { count -> likedCount = count; draw() }
         // Coming back from Settings picks up a new order.
         s.reload = { draw() }
     }
@@ -995,7 +995,7 @@ class HomeSections(
             name.text = y.album?.album
             sub.text = context.getString(R.string.home_pair, y.album?.artist.orEmpty(), plays(y.albumPlays))
             ui.load(cover, y.album?.coverArtId)
-            playTop.text = context.getString(R.string.home_best_of_play, y.year.toString())
+            playTop.text = context.getString(R.string.home_best_of_play, y.top.size, y.year.toString())
             playTop.setOnClickListener { play(y.top.map(PlayCount::toChild)) }
             card.setOnClickListener { y.album?.albumId?.let { openAlbum(albumOf(it, y.album.album, y.album.artist, y.album.artistId, y.album.coverArtId)) } }
         }
@@ -1010,7 +1010,7 @@ class HomeSections(
                     if (songs.isEmpty()) return@mapNotNull null
                     val byAlbum = songs.filter { it.albumId != null }.groupBy { it.albumId }.maxByOrNull { (_, list) -> list.sumOf { it.plays } }
                     YearTop(year, byAlbum?.value?.first(), byAlbum?.value?.sumOf { it.plays } ?: 0, songs.take(50))
-                }
+                }.filter { HomeData.enoughForAYear(it.top.size, it.albumPlays) }
             }) { list ->
                 years = list.filter { it.album != null }
                 if (picked >= years.size) picked = 0
@@ -1097,7 +1097,8 @@ class HomeSections(
         buttons.addView(playButton, ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(36)))
         buttons.addView(open, ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(36)))
         words.addView(title)
-        words.addView(ui.text(13f, R.font.inter_medium, ui.subtle, lines = 3).apply { setText(R.string.home_your_top_subtitle); setLineSpacing(ui.dp(3).toFloat(), 1f) }, ui.lp().apply { topMargin = ui.dp(6) })
+        val subtitle = ui.text(13f, R.font.inter_medium, ui.subtle, lines = 3).apply { setLineSpacing(ui.dp(3).toFloat(), 1f) }
+        words.addView(subtitle, ui.lp().apply { topMargin = ui.dp(6) })
         words.addView(buttons, ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ui.dp(10) })
         card.addView(cover, LinearLayout.LayoutParams(ui.dp(120), ui.dp(120)))
         card.addView(words, ui.lp(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = ui.dp(14) })
@@ -1107,10 +1108,17 @@ class HomeSections(
             background(s, {
                 val year = Calendar.getInstance().get(Calendar.YEAR)
                 val range = HomeData.year(year)
-                year to dao.topSongs(server, range.first, range.last + 1, 50)
-            }) { (year, top) ->
-                s.show(top.isNotEmpty())
-                if (top.isEmpty()) return@background
+                // The log may have started part way through the year; say so rather than claim the whole year.
+                val first = dao.firstPlay(server)?.takeIf { it > range.first }
+                Triple(year, first, dao.topSongs(server, range.first, range.last + 1, 50))
+            }) { (year, since, top) ->
+                val enough = top.size >= HomeData.MIN_YEAR_SONGS
+                s.show(enough)
+                if (!enough) return@background
+                subtitle.text = since?.let {
+                    val pattern = android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM")
+                    context.getString(R.string.home_your_top_since, java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(java.util.Date(it)))
+                } ?: context.getString(R.string.home_your_top_subtitle)
                 val songs = top.map(PlayCount::toChild)
                 val name = context.getString(R.string.home_your_top_title, year)
                 count.text = songs.size.toString()

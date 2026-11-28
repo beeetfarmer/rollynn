@@ -201,15 +201,47 @@ class HomeScreenTest {
     fun yourTopSongsComesFromThisYearsPlays() {
         val now = System.currentTimeMillis()
         repeat(3) { log("hit", now - it * 1000L) }
-        log("other", now - 5000)
+        (1..19).forEach { log("s$it", now - 5000 - it) }
         log("last-year", HomeData.year(Calendar.getInstance().get(Calendar.YEAR) - 1).first + 1000)
         start(HomeSection.YOUR_TOP_SONGS)
 
         val shown = section(HomeSection.YOUR_TOP_SONGS)
         assertEquals(View.VISIBLE, shown.visibility)
         val year = Calendar.getInstance().get(Calendar.YEAR)
-        assertTrue(texts(shown).toString(), string(R.string.home_your_top_title, year) in texts(shown))
-        assertTrue("2" in texts(shown))
+        val words = texts(shown)
+        assertTrue(words.toString(), "Your top songs of $year" in words)
+        assertTrue(words.toString(), "20" in words && "most played" in words)
+    }
+
+    @Test
+    fun yourTopSongsSaysWhenThePhoneStartedCounting() {
+        val now = System.currentTimeMillis()
+        (1..20).forEach { log("s$it", now - it * 1000L) }
+        start(HomeSection.YOUR_TOP_SONGS)
+
+        val words = texts(section(HomeSection.YOUR_TOP_SONGS))
+        val day = java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"), java.util.Locale.getDefault())
+            .format(java.util.Date(now - 20_000L))
+        assertTrue(words.toString(), "Counted on this phone since $day." in words)
+    }
+
+    @Test
+    fun aWholeYearLoggedSaysThisYear() {
+        val thisYear = Calendar.getInstance().get(Calendar.YEAR)
+        log("old", HomeData.year(thisYear - 1).first + 1000)
+        (1..20).forEach { log("s$it", System.currentTimeMillis() - it * 1000L) }
+        start(HomeSection.YOUR_TOP_SONGS)
+
+        assertTrue(string(R.string.home_your_top_subtitle) in texts(section(HomeSection.YOUR_TOP_SONGS)))
+    }
+
+    @Test
+    fun yourTopSongsWaitsForEnoughPlays() {
+        val now = System.currentTimeMillis()
+        (1..HomeData.MIN_YEAR_SONGS - 1).forEach { log("s$it", now - it * 1000L) }
+        start(HomeSection.YOUR_TOP_SONGS)
+
+        assertEquals(View.GONE, section(HomeSection.YOUR_TOP_SONGS).visibility)
     }
 
     @Test
@@ -227,21 +259,63 @@ class HomeScreenTest {
         assertTrue(string(R.string.home_flashback_play) in words)
     }
 
+    /** A year of [songs] different songs, with album [album] (titled after song "<prefix>1") played [albumPlays] times. */
+    private fun year(year: Int, prefix: String, album: String, albumPlays: Int = 3, songs: Int = 20) {
+        val from = HomeData.year(year).first + 1000L
+        repeat(albumPlays) { log("${prefix}1", from + it, album = album) }
+        (2..songs).forEach { log("$prefix$it", from + 100L + it) }
+    }
+
     @Test
     fun bestOfOffersEachYearWithItsTopAlbum() {
         val thisYear = Calendar.getInstance().get(Calendar.YEAR)
-        repeat(2) { log("a", HomeData.year(thisYear).first + 1000L + it, album = "big") }
-        log("b", HomeData.year(thisYear - 1).first + 1000L, album = "older")
+        year(thisYear, "a", "big")
+        year(thisYear - 1, "b", "older")
         start(HomeSection.BEST_OF)
 
         val shown = section(HomeSection.BEST_OF)
         assertEquals(View.VISIBLE, shown.visibility)
         val words = texts(shown)
         assertTrue(words.toString(), thisYear.toString() in words && (thisYear - 1).toString() in words)
-        assertTrue(words.toString(), string(R.string.home_best_of_album, thisYear.toString()) in words && "Album a" in words)
+        assertTrue(words.toString(), "Your most played album of $thisYear" in words && "Album a1" in words)
+        assertTrue(words.toString(), "Artist, 3 plays" in words)
+        assertTrue(words.toString(), "Play your top 20 of $thisYear" in words)
 
         find(shown) { it is TextView && it.text == (thisYear - 1).toString() }!!.performClick()
-        assertTrue(texts(shown).toString(), "Album b" in texts(shown))
+        assertTrue(texts(shown).toString(), "Album b1" in texts(shown))
+    }
+
+    @Test
+    fun bestOfLeavesOutYearsWithTooFewPlays() {
+        val thisYear = Calendar.getInstance().get(Calendar.YEAR)
+        year(thisYear, "a", "big")
+        year(thisYear - 1, "b", "few", songs = HomeData.MIN_YEAR_SONGS - 1)
+        year(thisYear - 2, "c", "once", albumPlays = 1)
+        start(HomeSection.BEST_OF)
+
+        val words = texts(section(HomeSection.BEST_OF))
+        assertTrue(words.toString(), thisYear.toString() in words)
+        assertFalse(words.toString(), (thisYear - 1).toString() in words || (thisYear - 2).toString() in words)
+    }
+
+    @Test
+    fun bestOfHidesUntilAYearHasEnough() {
+        val now = System.currentTimeMillis()
+        (1..5).forEach { log("s$it", now - it * 1000L) }
+        start(HomeSection.BEST_OF)
+
+        assertEquals(View.GONE, section(HomeSection.BEST_OF).visibility)
+    }
+
+    @Test
+    fun theLikedSongsTileCountsEveryLikedSong() {
+        val songs = (1..412).joinToString(",") { """{"id":"t$it","title":"T$it","starred":"2026-01-01T00:00:00Z"}""" }
+        org.mockito.Mockito.`when`(AppTestEnv.subsonic.albumSongListClient.starred2)
+            .thenAnswerOk("""{"status":"ok","starred2":{"song":[$songs]}}""")
+        start(HomeSection.PLAYLISTS)
+
+        val words = texts(section(HomeSection.PLAYLISTS))
+        assertTrue(words.toString(), "412 songs" in words)
     }
 
     @Test
