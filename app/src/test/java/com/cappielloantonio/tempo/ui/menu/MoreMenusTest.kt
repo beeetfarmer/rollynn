@@ -10,7 +10,6 @@ import com.cappielloantonio.tempo.subsonic.models.AlbumID3
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.testutil.AppTestEnv
 import com.cappielloantonio.tempo.testutil.thenAnswerOk
-import com.cappielloantonio.tempo.ui.fragment.AlbumPageFragment
 import com.cappielloantonio.tempo.ui.fragment.LibraryFragment
 import com.cappielloantonio.tempo.ui.fragment.PlaylistCatalogueFragment
 import com.cappielloantonio.tempo.ui.fragment.SongPageTestSupport
@@ -30,7 +29,6 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
 
 /** The dock's More, the library filter, the album page's ⋯, and the playlist menus, in the new menu styles. */
@@ -127,7 +125,7 @@ class MoreMenusTest {
     fun theAlbumPagesMenuOpensTheAlbumSheetWithRate() {
         val album = AlbumID3("al1").apply { name = "Night Swim"; artist = "Juno"; artistId = "ar1" }
         go(R.id.albumPageFragment, bundleOf(Constants.ALBUM_OBJECT to album))
-        (page.current() as AlbumPageFragment).onOptionsItemSelected(RoboMenuItem(R.id.action_album_options))
+        page.current().requireView().findViewById<android.view.View>(R.id.page_more).performClick()
         page.settle()
 
         assertEquals(R.id.albumBottomSheetDialog, destination())

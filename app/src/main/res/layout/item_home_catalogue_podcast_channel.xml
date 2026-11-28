@@ -4,8 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/podcast_channel_catalogue_cover_image_view"
+        app:shapeAppearanceOverlay="@style/SearchShape.R12"
+        android:scaleType="centerCrop"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:layout_constraintDimensionRatio="W, 1:1"
@@ -15,7 +17,7 @@
 
     <TextView
         android:id="@+id/podcast_channel_title_label"
-        style="@style/LabelMedium"
+        style="@style/SearchRowTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="marquee"

@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -42,6 +41,7 @@ public class PodcastChannelPageFragment extends Fragment implements ClickCallbac
     private PodcastEpisodeAdapter podcastEpisodeAdapter;
 
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
+    private String episodeFilter = Constants.PODCAST_FILTER_BY_ALL;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -83,16 +83,9 @@ public class PodcastChannelPageFragment extends Fragment implements ClickCallbac
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        bind.toolbar.setTitle(podcastChannelPageViewModel.getPodcastChannel().getTitle());
-        bind.toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-        bind.toolbar.setTitle(podcastChannelPageViewModel.getPodcastChannel().getTitle());
+        ImmersivePage.INSTANCE.padBelowStatusBar(bind.getRoot());
+        String title = podcastChannelPageViewModel.getPodcastChannel().getTitle();
+        SeeAll.title(this, bind.podcastChannelHeader, title != null ? title : "");
     }
 
     private void initPodcastChannelInfo() {
@@ -101,7 +94,7 @@ public class PodcastChannelPageFragment extends Fragment implements ClickCallbac
         if (bind != null) {
             bind.podcastChannelDescriptionTextView.setVisibility(!normalizePodcastChannelDescription.trim().isEmpty() ? View.VISIBLE : View.GONE);
             bind.podcastChannelDescriptionTextView.setText(normalizePodcastChannelDescription);
-            bind.podcastEpisodesFilterImageView.setOnClickListener(view -> showPopupMenu(view, R.menu.filter_podcast_episode_popup_menu));
+            bind.podcastEpisodesFilterImageView.setOnClickListener(view -> showFilterMenu(view));
         }
     }
 
@@ -141,23 +134,16 @@ public class PodcastChannelPageFragment extends Fragment implements ClickCallbac
         MediaBrowser.releaseFuture(mediaBrowserListenableFuture);
     }
 
-    private void showPopupMenu(View view, int menuResource) {
-        PopupMenu popup = new PopupMenu(requireContext(), view);
-        popup.getMenuInflater().inflate(menuResource, popup.getMenu());
+    private void showFilterMenu(View view) {
+        new com.cappielloantonio.tempo.ui.menu.FloatingMenu(view)
+                .add(getString(R.string.menu_filter_all), 0, Constants.PODCAST_FILTER_BY_ALL.equals(episodeFilter), false, () -> filterEpisodes(Constants.PODCAST_FILTER_BY_ALL))
+                .add(getString(R.string.menu_filter_download), 0, Constants.PODCAST_FILTER_BY_DOWNLOAD.equals(episodeFilter), false, () -> filterEpisodes(Constants.PODCAST_FILTER_BY_DOWNLOAD))
+                .show();
+    }
 
-        popup.setOnMenuItemClickListener(menuItem -> {
-            if (menuItem.getItemId() == R.id.menu_podcast_filter_download) {
-                podcastEpisodeAdapter.sort(Constants.PODCAST_FILTER_BY_DOWNLOAD);
-                return true;
-            } else if (menuItem.getItemId() == R.id.menu_podcast_filter_all) {
-                podcastEpisodeAdapter.sort(Constants.PODCAST_FILTER_BY_ALL);
-                return true;
-            }
-
-            return false;
-        });
-
-        popup.show();
+    private void filterEpisodes(String filter) {
+        episodeFilter = filter;
+        podcastEpisodeAdapter.sort(filter);
     }
 
     @Override

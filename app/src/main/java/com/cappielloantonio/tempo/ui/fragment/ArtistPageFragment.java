@@ -178,15 +178,11 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.animToolbar);
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            // The collapsing title is disabled, so stop the toolbar falling back to
-            // the app name ("Rollynn") over the artwork.
-            activity.getSupportActionBar().setDisplayShowTitleEnabled(false);
-        }
-
-        bind.animToolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
+        PageTopBar.bind(this, bind.pageTopBar, v -> {
+            Bundle bundle = new Bundle();
+            bundle.putParcelable(Constants.ARTIST_OBJECT, artistPageViewModel.getArtist());
+            Navigation.findNavController(requireView()).navigate(R.id.artistBottomSheetDialog, bundle);
+        });
 
         // The app bar's background is set to the artist colour once the artwork
         // loads (see applyArtistColors); as the parallax art scrolls away it reveals
@@ -514,10 +510,7 @@ public class ArtistPageFragment extends Fragment implements ClickCallback {
         bind.artistPageRadioButton.setImageTintList(onArtTint);
         bind.artistPageRadioButton.setBackgroundTintList(circleTint);
 
-        if (bind.animToolbar != null) {
-            bind.animToolbar.setNavigationIconTint(onArt);
-            if (bind.animToolbar.getOverflowIcon() != null) bind.animToolbar.getOverflowIcon().setTint(onArt);
-        }
+        PageTopBar.tint(bind.pageTopBar, onArt);
 
         if (songHorizontalAdapter != null) songHorizontalAdapter.setTextColorOverride(onArt, secondary);
     }

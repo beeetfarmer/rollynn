@@ -217,7 +217,7 @@
         android:id="@+id/genreCatalogueFragment"
         android:name="com.cappielloantonio.tempo.ui.fragment.GenreCatalogueFragment"
         android:label="GenreCatalogueFragment"
-        tools:layout="@layout/fragment_genre_catalogue">
+        tools:layout="@layout/fragment_see_all">
         <action
             android:id="@+id/action_genreCatalogueFragment_to_songListPageFragment"
             app:destination="@id/songListPageFragment" />

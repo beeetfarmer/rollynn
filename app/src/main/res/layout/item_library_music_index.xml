@@ -5,14 +5,16 @@
     android:background="?attr/selectableItemBackground"
     android:clipChildren="false"
     android:orientation="horizontal"
-    android:paddingStart="16dp"
+    android:paddingStart="20dp"
     android:paddingTop="3dp"
     android:paddingBottom="3dp">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/music_index_cover_image_view"
         android:layout_width="52dp"
         android:layout_height="52dp"
+        android:scaleType="centerCrop"
+        app:shapeAppearanceOverlay="@style/SearchShape.R10"
         android:layout_gravity="center"
         android:layout_margin="2dp"
         android:background="?attr/colorSurfaceVariant"
@@ -33,7 +35,7 @@
 
     <TextView
         android:id="@+id/music_index_title_text_view"
-        style="@style/LabelMedium"
+        style="@style/SearchRowTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
@@ -52,7 +54,8 @@
         android:layout_height="22dp"
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
-        android:background="@drawable/ic_navigate_next"
+        android:background="@drawable/ic_chevron_right"
+        android:backgroundTint="?attr/colorOnSurfaceVariant"
         android:foreground="?android:attr/selectableItemBackgroundBorderless"
         app:layout_constraintBottom_toBottomOf="@id/music_index_title_text_view"
         app:layout_constraintEnd_toEndOf="parent"

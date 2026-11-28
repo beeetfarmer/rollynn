@@ -15,6 +15,8 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import org.junit.After
 import org.junit.Assert.assertEquals
+import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.Preferences
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -22,7 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowPopupMenu
+import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 
 /** Downloads: Collections as before, and the new Songs list with sizes, sorts and the A–Z rail. */
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
@@ -155,15 +157,27 @@ class DownloadFragmentTest {
         download(*tracks)
         open()
         view<View>(R.id.download_settings).performClick()
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        assertTrue(menu.findItem(R.id.menu_download_group_by_album).isVisible)
-        assertTrue(menu.findItem(R.id.menu_download_refresh).isVisible)
+        val menu = FloatingMenu.latest!!
+        assertTrue("Group by album" in menu.labels())
+        assertTrue("Delete all downloads" in menu.labels())
+        menu.dismiss()
         view<View>(R.id.download_show_songs).performClick()
         page.settle()
         view<View>(R.id.download_settings).performClick()
-        val songsMenu = ShadowPopupMenu.getLatestPopupMenu().menu
-        assertFalse(songsMenu.findItem(R.id.menu_download_group_by_album).isVisible)
-        assertTrue(songsMenu.findItem(R.id.menu_download_delete_all).isVisible)
+        val songsMenu = FloatingMenu.latest!!
+        assertFalse("Group by album" in songsMenu.labels())
+        assertTrue("Delete all downloads" in songsMenu.labels())
+        songsMenu.dismiss()
+    }
+
+    @Test
+    fun theSettingsMenuTicksTheCurrentGroupingAndSwitchesIt() {
+        download(*tracks)
+        open()
+        view<View>(R.id.download_settings).performClick()
+        FloatingMenu.latest!!.click("Group by artist")
+        page.settle()
+        assertEquals(Constants.DOWNLOAD_TYPE_ARTIST, Preferences.getDefaultDownloadViewType())
     }
 
     @Test

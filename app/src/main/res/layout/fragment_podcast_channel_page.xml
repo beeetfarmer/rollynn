@@ -6,13 +6,9 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorSurface"
-        app:layout_collapseMode="pin"
-        app:navigationIcon="@drawable/ic_arrow_back" />
+    <include
+        android:id="@+id/podcast_channel_header"
+        layout="@layout/view_library_header" />
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -32,7 +28,7 @@
 
                 <TextView
                     android:id="@+id/podcast_channel_description_label"
-                    style="@style/TitleLarge"
+                    style="@style/LibrarySectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="16dp"
@@ -44,7 +40,7 @@
 
                 <TextView
                     android:id="@+id/podcast_channel_description_text_view"
-                    style="@style/TitleMedium"
+                    style="@style/AppDialogText"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:paddingStart="16dp"
@@ -56,7 +52,7 @@
 
                 <View
                     android:id="@+id/upper_button_divider"
-                    style="@style/Divider"
+                    style="@style/TrackInfoDivider"
                     android:layout_marginHorizontal="16dp"
                     android:layout_marginTop="16dp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -65,7 +61,7 @@
 
                 <TextView
                     android:id="@+id/podcast_episodes_section_label"
-                    style="@style/TitleLarge"
+                    style="@style/LibrarySectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

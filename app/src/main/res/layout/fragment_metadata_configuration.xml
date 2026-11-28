@@ -5,18 +5,9 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="?attr/colorSurface"
-            app:title="@string/settings_configure_metadata" />
-
-    </com.google.android.material.appbar.AppBarLayout>
+    <include
+        android:id="@+id/metadata_header"
+        layout="@layout/view_library_header" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/metadata_items_recycler_view"

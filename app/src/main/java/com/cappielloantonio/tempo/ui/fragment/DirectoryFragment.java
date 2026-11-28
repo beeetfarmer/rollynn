@@ -61,22 +61,6 @@ public class DirectoryFragment extends Fragment implements ClickCallback {
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
     private DirectoryRepository directoryRepository;
 
-    private MenuItem menuItem;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.directory_page_menu, menu);
-
-        menuItem = menu.getItem(0);
-    }
-
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         activity = (MainActivity) getActivity();
@@ -110,9 +94,9 @@ public class DirectoryFragment extends Fragment implements ClickCallback {
         bind = null;
     }
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_download_directory) {
+    /** Downloads the folder's songs (not its subfolders), after asking. */
+    private void downloadAll() {
+        {
             DownloadDirectoryDialog dialog = new DownloadDirectoryDialog(new DialogClickCallback() {
                 @Override
                 public void onPositiveClick() {
@@ -133,25 +117,12 @@ public class DirectoryFragment extends Fragment implements ClickCallback {
             });
 
             dialog.show(activity.getSupportFragmentManager(), null);
-
-            return true;
         }
-
-        return false;
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        if (bind != null) {
-            bind.toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-            bind.directoryBackImageView.setOnClickListener(v -> activity.navController.navigateUp());
-        }
+        ImmersivePage.INSTANCE.padBelowStatusBar(bind.getRoot());
+        bind.directoryDownload.setOnClickListener(v -> downloadAll());
     }
 
     private void initDirectoryListView() {
@@ -161,24 +132,16 @@ public class DirectoryFragment extends Fragment implements ClickCallback {
         musicDirectoryAdapter = new MusicDirectoryAdapter(this);
         bind.directoryRecyclerView.setAdapter(musicDirectoryAdapter);
         directoryViewModel.loadMusicDirectory(getArguments().getString(Constants.MUSIC_DIRECTORY_ID)).observe(getViewLifecycleOwner(), directory -> {
-            bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-                if ((bind.directoryInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                    bind.toolbar.setTitle(directory.getName());
-                } else {
-                    bind.toolbar.setTitle(R.string.empty_string);
-                }
-            });
-
-            bind.directoryTitleLabel.setText(directory.getName());
+            SeeAll.title(this, bind.directoryHeader, directory.getName() != null ? directory.getName() : "");
 
             musicDirectoryAdapter.setItems(directory.getChildren());
 
-            menuItem.setVisible(
+            bind.directoryDownload.setVisibility(
                     directory.getChildren() != null && directory.getChildren()
                             .stream()
                             .filter(child -> !child.isDir())
                             .findFirst()
-                            .orElse(null) != null
+                            .orElse(null) != null ? View.VISIBLE : View.GONE
             );
         });
     }

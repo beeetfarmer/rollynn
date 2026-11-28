@@ -15,7 +15,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
-import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
@@ -51,8 +51,8 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
         musicVideoListPageViewModel = new ViewModelProvider(requireActivity()).get(MusicVideoListPageViewModel.class);
 
         init();
-        initAppBar();
         initMusicVideoListView();
+        initAppBar();
 
         return view;
     }
@@ -83,11 +83,14 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
         SeeAll.INSTANCE.bind(this, bind.seeAllHeader, artistName != null ? artistName : getString(R.string.music_video_list_page_title),
                 Collections.emptyList(), 0, index -> Unit.INSTANCE, query -> Unit.INSTANCE);
         bind.seeAllHeader.seeAllFind.getRoot().setVisibility(View.GONE);
+        SeeAll.INSTANCE.bindLayout(bind.seeAllHeader, "videos", false, list -> {
+            musicVideoAdapter.setList(list);
+            SeeAll.applyLayout(bind.seeAllList, list, 2);
+            return Unit.INSTANCE;
+        });
     }
 
     private void initMusicVideoListView() {
-        GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
-        bind.seeAllList.setLayoutManager(layoutManager);
 
         musicVideoAdapter = new MusicVideoHorizontalAdapter(this);
         bind.seeAllList.setAdapter(musicVideoAdapter);
@@ -97,7 +100,8 @@ public class MusicVideoListPageFragment extends Fragment implements ClickCallbac
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy <= 0 || isLoading) return;
 
-                int lastVisible = layoutManager.findLastVisibleItemPosition();
+                // A grid is a LinearLayoutManager too.
+                int lastVisible = ((LinearLayoutManager) recyclerView.getLayoutManager()).findLastVisibleItemPosition();
                 if (lastVisible >= musicVideoAdapter.getLoadedCount() - PREFETCH_DISTANCE) {
                     loadNextPage();
                 }

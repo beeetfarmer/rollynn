@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
-import androidx.appcompat.view.menu.MenuBuilder
 import androidx.navigation.fragment.NavHostFragment
 import com.cappielloantonio.tempo.App
 import com.cappielloantonio.tempo.R
@@ -28,7 +27,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
-import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
@@ -113,16 +111,24 @@ class LoginRestoreTest {
     }
 
     @Test
-    fun theMenuOffersARestore() {
-        val menu = MenuBuilder(activity)
-        activity.menuInflater.inflate(R.menu.login_page_menu, menu)
+    fun theScreenOffersAddServerAndRestoreAsButtons() {
+        val view = login().requireView()
+        assertEquals("Subsonic servers", view.findViewById<android.widget.TextView>(R.id.library_title).text.toString())
+        assertEquals("Add server", view.findViewById<android.widget.TextView>(R.id.login_add_server).text.toString())
+        assertEquals("Restore from backup", view.findViewById<android.widget.TextView>(R.id.login_restore).text.toString())
+    }
 
-        assertEquals("Restore from backup", menu.findItem(R.id.action_restore).title)
+    @Test
+    fun theAddServerButtonOpensTheSignupDialog() {
+        login().requireView().findViewById<android.view.View>(R.id.login_add_server).performClick()
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        assertEquals(1, signupDialogs())
     }
 
     @Test
     fun choosingRestoreOpensTheFilePicker() {
-        login().onOptionsItemSelected(RoboMenuItem(R.id.action_restore))
+        login().requireView().findViewById<android.view.View>(R.id.login_restore).performClick()
 
         assertEquals(Intent.ACTION_OPEN_DOCUMENT, shadowOf(activity).nextStartedActivityForResult.intent.action)
     }

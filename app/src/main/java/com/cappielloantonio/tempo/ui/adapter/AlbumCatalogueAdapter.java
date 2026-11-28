@@ -31,6 +31,7 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
     private boolean showArtist;
     private boolean showYear;
     private java.util.Set<String> downloaded = Collections.emptySet();
+    private boolean list;
 
     private List<AlbumID3> albums;
     private List<AlbumID3> albumsFull;
@@ -46,8 +47,26 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_library_catalogue_album, parent, false);
+        int layout = viewType == R.layout.item_playlist_row ? R.layout.item_playlist_row : R.layout.item_library_catalogue_album;
+        View view = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
+        if (layout == R.layout.item_playlist_row) MediaRows.prepare(view);
         return new ViewHolder(view);
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return list ? R.layout.item_playlist_row : R.layout.item_library_catalogue_album;
+    }
+
+    /** Rows with a small cover instead of the grid's tiles. */
+    public void setList(boolean list) {
+        if (this.list == list) return;
+        this.list = list;
+        notifyDataSetChanged();
+    }
+
+    public boolean isList() {
+        return list;
     }
 
     @Override
@@ -55,8 +74,10 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
         AlbumID3 album = albums.get(position);
 
         holder.albumNameLabel.setText(album.getName());
-        holder.artistNameLabel.setText(showYear && album.getYear() != 0 ? album.getArtist() + " · " + album.getYear() : album.getArtist());
-        holder.artistNameLabel.setVisibility(showArtist ? View.VISIBLE : View.GONE);
+        String byline = showArtist ? album.getArtist() : null;
+        String year = (showYear || list) && album.getYear() != 0 ? String.valueOf(album.getYear()) : null;
+        holder.artistNameLabel.setText(com.cappielloantonio.tempo.util.SearchSections.INSTANCE.joined(byline, year));
+        holder.artistNameLabel.setVisibility(holder.artistNameLabel.getText().length() > 0 ? View.VISIBLE : View.GONE);
         boolean isDownloaded = downloaded.contains(album.getId());
         if (holder.downloadedBadge != null) holder.downloadedBadge.setVisibility(isDownloaded ? View.VISIBLE : View.GONE);
         holder.itemView.setContentDescription(isDownloaded
@@ -124,10 +145,13 @@ public class AlbumCatalogueAdapter extends RecyclerView.Adapter<AlbumCatalogueAd
         ViewHolder(View itemView) {
             super(itemView);
 
-            albumCatalogueCoverImageView = itemView.findViewById(R.id.album_catalogue_cover_image_view);
-            albumNameLabel = itemView.findViewById(R.id.album_name_label);
-            artistNameLabel = itemView.findViewById(R.id.artist_name_label);
-            downloadedBadge = itemView.findViewById(R.id.album_downloaded);
+            boolean row = itemView.findViewById(R.id.row_cover) != null;
+            albumCatalogueCoverImageView = itemView.findViewById(row ? R.id.row_cover : R.id.album_catalogue_cover_image_view);
+            albumNameLabel = itemView.findViewById(row ? R.id.row_title : R.id.album_name_label);
+            artistNameLabel = itemView.findViewById(row ? R.id.row_subtitle : R.id.artist_name_label);
+            downloadedBadge = itemView.findViewById(row ? R.id.row_downloaded : R.id.album_downloaded);
+            View more = itemView.findViewById(R.id.row_more);
+            if (more != null) more.setOnClickListener(v -> onLongClick());
 
 
             itemView.setOnClickListener(v -> onClick());

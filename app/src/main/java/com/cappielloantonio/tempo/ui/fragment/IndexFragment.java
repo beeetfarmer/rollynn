@@ -87,29 +87,13 @@ public class IndexFragment extends Fragment implements ClickCallback {
 
         if (musicFolder != null) {
             indexViewModel.setMusicFolder(musicFolder);
-            bind.indexTitleLabel.setText(musicFolder.getName());
         }
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        if (bind != null)
-            bind.toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-
-        if (bind != null)
-            bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-                if ((bind.indexInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                    bind.toolbar.setTitle(indexViewModel.getMusicFolderName());
-                } else {
-                    bind.toolbar.setTitle(R.string.empty_string);
-                }
-            });
+        ImmersivePage.INSTANCE.padBelowStatusBar(bind.getRoot());
+        MusicFolder musicFolder = getArguments().getParcelable(Constants.MUSIC_FOLDER_OBJECT);
+        SeeAll.title(this, bind.indexHeader, musicFolder != null ? musicFolder.getName() : "");
     }
 
     private void initDirectoryListView() {

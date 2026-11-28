@@ -284,7 +284,8 @@ public class LibraryFragment extends Fragment implements ClickCallback {
     }
 
     private void initPlaylistView() {
-        bind.playlistRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        // A carousel of covers, as on Home.
+        bind.playlistRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         bind.playlistRecyclerView.setHasFixedSize(true);
 
         playlistHorizontalAdapter = new PlaylistHorizontalAdapter(this);

@@ -11,8 +11,14 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorSurface"
-        app:layout_collapseMode="pin"
-        app:navigationIcon="@drawable/ic_arrow_back" />
+        app:contentInsetStart="0dp"
+        app:contentInsetEnd="0dp"
+        app:layout_collapseMode="pin">
+
+        <include
+            android:id="@+id/page_top_bar"
+            layout="@layout/view_page_top_bar" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -100,7 +106,8 @@
 
                 <TextView
                     android:id="@+id/album_release_year_label"
-                    style="@style/LabelSmall"
+                    style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"
@@ -126,7 +133,8 @@
 
                     <TextView
                         android:id="@+id/album_genres_textview"
-                        style="@style/LabelSmall"
+                        style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="18dp"
@@ -141,7 +149,8 @@
 
                     <TextView
                         android:id="@+id/album_song_count_duration_textview"
-                        style="@style/LabelSmall"
+                        style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="18dp"
@@ -155,7 +164,8 @@
 
                     <TextView
                         android:id="@+id/album_notes_textview"
-                        style="@style/LabelSmall"
+                        style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="18dp"
@@ -169,7 +179,8 @@
 
                     <TextView
                         android:id="@+id/album_release_years_textview"
-                        style="@style/LabelSmall"
+                        style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="18dp"
@@ -262,7 +273,8 @@
 
                 <TextView
                     android:id="@+id/album_bio_label"
-                    style="@style/LabelSmall"
+                    style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="18dp"
@@ -316,7 +328,7 @@
 
                 <TextView
                     android:id="@+id/album_music_videos_title_text_view"
-                    style="@style/TitleLarge"
+                    style="@style/LibrarySectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="16dp"

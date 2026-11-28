@@ -20,7 +20,7 @@ class EqualizerFragment : Fragment() {
 
     private var capabilities: EqualizerCapabilities? = null
 
-    private lateinit var eqSwitch: Switch
+    private lateinit var eqSwitch: android.widget.CompoundButton
     private lateinit var defaultPresetRow: View
     private lateinit var defaultPresetValue: TextView
     private lateinit var presetSection: View
@@ -59,6 +59,9 @@ class EqualizerFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ImmersivePage.padBelowStatusBar(view)
+        SeeAll.title(this, com.cappielloantonio.tempo.databinding.ViewLibraryHeaderBinding.bind(view.findViewById(R.id.equalizer_header)),
+            getString(R.string.equalizer_fragment_title))
         eqSwitch = view.findViewById(R.id.equalizer_switch)
         defaultPresetRow = view.findViewById(R.id.eq_default_preset_row)
         defaultPresetValue = view.findViewById(R.id.eq_default_preset_value)
@@ -141,34 +144,43 @@ class EqualizerFragment : Fragment() {
         }
     }
 
+    /** A preset in the card: its name, a tick when in use, then edit (and delete, for custom ones). */
     private fun presetRow(name: String, isActive: Boolean, preset: EqualizerPreset?, onSelect: () -> Unit): View {
-        val row = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 12.dpToPx(context), 0, 12.dpToPx(context))
-            isClickable = true
+        val row = LinearLayout(requireContext(), null, 0, R.style.OptionsValueRow).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 52.dpToPx(context))
+            isSelected = isActive
+            contentDescription = name
             setOnClickListener { onSelect() }
         }
-        row.addView(TextView(requireContext(), null, 0, R.style.LabelMedium).apply {
-            text = if (isActive) "●  " else "○  "
-        })
-        row.addView(TextView(requireContext(), null, 0, R.style.LabelMedium).apply {
+        row.addView(TextView(requireContext(), null, 0, R.style.OptionsValueRowLabel).apply {
             text = name
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            if (isActive) setTextColor(com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+        })
+        if (isActive) row.addView(ImageView(requireContext()).apply {
+            id = R.id.eq_preset_active
+            setImageResource(R.drawable.ic_menu_check)
+            imageTintList = android.content.res.ColorStateList.valueOf(
+                com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary))
+            contentDescription = getString(R.string.equalizer_preset_in_use)
+            layoutParams = LinearLayout.LayoutParams(20.dpToPx(context), 20.dpToPx(context))
         })
         // Presets can be edited (editing a device preset forks it into a custom one); only custom ones deleted.
         if (preset != null) {
-            row.addView(iconButton(R.drawable.ic_settings) { openEditor(preset) })
-            if (preset.isCustom) row.addView(iconButton(R.drawable.ic_close) { deletePreset(preset) })
+            row.addView(iconButton(R.drawable.ic_menu_edit, R.string.equalizer_preset_edit) { openEditor(preset) })
+            if (preset.isCustom) row.addView(iconButton(R.drawable.ic_menu_trash, R.string.equalizer_preset_delete) { deletePreset(preset) })
         }
         return row
     }
 
-    private fun iconButton(iconRes: Int, onClick: () -> Unit): ImageButton =
+    private fun iconButton(iconRes: Int, label: Int, onClick: () -> Unit): ImageButton =
         ImageButton(requireContext()).apply {
             setImageResource(iconRes)
-            background = null
-            setPadding(16.dpToPx(context), 0, 16.dpToPx(context), 0)
+            imageTintList = android.content.res.ColorStateList.valueOf(
+                com.google.android.material.color.MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            setBackgroundResource(android.R.color.transparent)
+            contentDescription = getString(label)
+            layoutParams = LinearLayout.LayoutParams(40.dpToPx(context), 40.dpToPx(context))
             setOnClickListener { onClick() }
         }
 
@@ -275,7 +287,7 @@ class EqualizerFragment : Fragment() {
                 setPadding(0, 8, 0, 8)
             }
 
-            val freqLabel = TextView(requireContext(), null, 0, R.style.LabelSmall).apply {
+            val freqLabel = TextView(requireContext(), null, 0, R.style.EqBandLabel).apply {
                 text = if (freq >= 1000) {
                     if (freq % 1000 == 0) "${freq / 1000} kHz" else String.format("%.1f kHz", freq / 1000f)
                 } else "$freq Hz"
@@ -285,7 +297,7 @@ class EqualizerFragment : Fragment() {
             row.addView(freqLabel)
 
             val initialDb = editorLevels.getOrElse(i) { 0 } / 100
-            val dbLabel = TextView(requireContext(), null, 0, R.style.LabelSmall).apply {
+            val dbLabel = TextView(requireContext(), null, 0, R.style.EqBandLabel).apply {
                 text = formatDb(initialDb)
                 setPadding(12, 0, 0, 0)
                 gravity = Gravity.END

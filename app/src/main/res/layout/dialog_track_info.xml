@@ -14,12 +14,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp">
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/track_cover_info_image_view"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
                 android:layout_gravity="center"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="14dp"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/SearchShape.R10"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/trak_title_info_text_view"
                 app:layout_constraintStart_toStartOf="parent"
@@ -27,7 +29,7 @@
 
             <TextView
                 android:id="@+id/trak_title_info_text_view"
-                style="@style/LabelMedium"
+                style="@style/SearchRowTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/label_placeholder"
@@ -39,7 +41,7 @@
 
             <TextView
                 android:id="@+id/trak_artist_info_text_view"
-                style="@style/LabelSmall"
+                style="@style/SearchRowSubtitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/label_placeholder"
@@ -52,7 +54,8 @@
 
         <TextView
             android:id="@+id/trak_transcoding_info_text_view"
-            style="@style/TitleMedium"
+            style="@style/OptionsSubtitle"
+            android:maxLines="3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp" />
@@ -65,6 +68,7 @@
 
             <TextView
                 android:id="@+id/title_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -73,6 +77,7 @@
 
             <TextView
                 android:id="@+id/title_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -80,7 +85,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -91,6 +96,7 @@
 
             <TextView
                 android:id="@+id/album_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -99,6 +105,7 @@
 
             <TextView
                 android:id="@+id/album_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -106,7 +113,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -117,6 +124,7 @@
 
             <TextView
                 android:id="@+id/artist_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -125,6 +133,7 @@
 
             <TextView
                 android:id="@+id/artist_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -132,7 +141,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -144,6 +153,7 @@
 
             <TextView
                 android:id="@+id/station_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -152,6 +162,7 @@
 
             <TextView
                 android:id="@+id/station_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -159,7 +170,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -170,6 +181,7 @@
 
             <TextView
                 android:id="@+id/track_number_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -178,6 +190,7 @@
 
             <TextView
                 android:id="@+id/track_number_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -185,7 +198,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -196,6 +209,7 @@
 
             <TextView
                 android:id="@+id/year_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -204,6 +218,7 @@
 
             <TextView
                 android:id="@+id/year_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -211,7 +226,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -222,6 +237,7 @@
 
             <TextView
                 android:id="@+id/genre_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -230,6 +246,7 @@
 
             <TextView
                 android:id="@+id/genre_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -237,7 +254,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -248,6 +265,7 @@
 
             <TextView
                 android:id="@+id/size_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -256,6 +274,7 @@
 
             <TextView
                 android:id="@+id/size_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -263,7 +282,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -274,6 +293,7 @@
 
             <TextView
                 android:id="@+id/content_type_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -282,6 +302,7 @@
 
             <TextView
                 android:id="@+id/content_type_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -289,7 +310,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -300,6 +321,7 @@
 
             <TextView
                 android:id="@+id/suffix_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -308,6 +330,7 @@
 
             <TextView
                 android:id="@+id/suffix_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -315,7 +338,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -326,6 +349,7 @@
 
             <TextView
                 android:id="@+id/transcoded_content_type_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -334,6 +358,7 @@
 
             <TextView
                 android:id="@+id/transcoded_content_type_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -341,7 +366,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -352,6 +377,7 @@
 
             <TextView
                 android:id="@+id/transcoded_suffix_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -360,6 +386,7 @@
 
             <TextView
                 android:id="@+id/transcoded_suffix_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -367,7 +394,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -378,6 +405,7 @@
 
             <TextView
                 android:id="@+id/duration_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -386,6 +414,7 @@
 
             <TextView
                 android:id="@+id/duration_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -393,7 +422,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -404,6 +433,7 @@
 
             <TextView
                 android:id="@+id/bitrate_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -412,6 +442,7 @@
 
             <TextView
                 android:id="@+id/bitrate_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -419,7 +450,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -430,6 +461,7 @@
 
             <TextView
                 android:id="@+id/sampling_rate_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -438,6 +470,7 @@
 
             <TextView
                 android:id="@+id/sampling_rate_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -445,7 +478,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -456,6 +489,7 @@
 
             <TextView
                 android:id="@+id/bit_depth_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -464,6 +498,7 @@
 
             <TextView
                 android:id="@+id/bit_depth_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -471,7 +506,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -482,6 +517,7 @@
 
             <TextView
                 android:id="@+id/path_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -490,6 +526,7 @@
 
             <TextView
                 android:id="@+id/path_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -497,7 +534,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -508,6 +545,7 @@
 
             <TextView
                 android:id="@+id/disc_number_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -516,6 +554,7 @@
 
             <TextView
                 android:id="@+id/disc_number_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"
@@ -523,7 +562,7 @@
         </LinearLayout>
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="8dp" />
 
@@ -534,6 +573,7 @@
 
             <TextView
                 android:id="@+id/play_count_key_sector"
+                style="@style/TrackInfoKey"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="4"
@@ -542,6 +582,7 @@
 
             <TextView
                 android:id="@+id/play_count_value_sector"
+                style="@style/TrackInfoValue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="7"

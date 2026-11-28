@@ -322,6 +322,44 @@ class SeeAllPagesTest {
     }
 
     @Test
+    fun theVideoLibraryHasAFindFieldThatSearchesAfterAPause() {
+        open(R.id.musicVideoCatalogueFragment)
+        val find = view<EditText>(R.id.library_find)
+        assertTrue(find.isShown)
+        assertEquals("Find in Music Videos", find.hint.toString())
+        find.setText("  neon ")
+        val model = androidx.lifecycle.ViewModelProvider(page.activity)[com.cappielloantonio.tempo.viewmodel.MusicVideoCatalogueViewModel::class.java]
+        assertEquals("neon", model.query)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(MusicVideoCatalogueFragment.SEARCH_DELAY_MS + 50, java.util.concurrent.TimeUnit.MILLISECONDS)
+        page.settle()
+        assertEquals("no server, so nothing matches", "No videos match.", text(R.id.see_all_message))
+        model.query = ""
+    }
+
+    @Test
+    fun withoutAVideoServerThereIsNoArtistFilter() {
+        open(R.id.musicVideoCatalogueFragment)
+        assertFalse(view<View>(R.id.see_all_filter_row).isShown)
+    }
+
+    @Test
+    fun videosSwitchToRowsWithAWidePicture() {
+        open(R.id.musicVideoCatalogueFragment)
+        view<View>(R.id.see_all_view_list).performClick()
+        page.settle()
+        val list = view<RecyclerView>(R.id.see_all_list)
+        val adapter = list.adapter as com.cappielloantonio.tempo.ui.adapter.MusicVideoHorizontalAdapter
+        adapter.addItems(listOf(com.cappielloantonio.tempo.popinn.PopinnVideo(id = "v1", title = "Neon Tides", artistName = "Mira Vale")))
+        layOut(list)
+        val row = list.findViewHolderForAdapterPosition(0)!!.itemView
+        assertEquals("Neon Tides", row.findViewById<TextView>(R.id.row_title).text.toString())
+        assertEquals("Mira Vale", row.findViewById<TextView>(R.id.row_subtitle).text.toString())
+        val art = row.findViewById<View>(R.id.row_cover).parent as View
+        assertTrue("16:9", art.layoutParams.width > art.layoutParams.height)
+        assertTrue(com.cappielloantonio.tempo.util.Preferences.isSeeAllList("videos", false))
+    }
+
+    @Test
     fun videoTilesShowTheirArtTitleDetailsAndLength() {
         open(R.id.musicVideoCatalogueFragment)
         val list = view<RecyclerView>(R.id.see_all_list)
@@ -339,6 +377,69 @@ class SeeAllPagesTest {
         assertTrue("tiles sit side by side", list.findViewHolderForAdapterPosition(1)!!.itemView.left > first.left)
     }
 
+    // Long titles and the list or grid switch
+
+    @Test
+    fun aLongTitleWrapsSmallerInsteadOfBeingCut() {
+        val name = "An Extremely Long Playlist Title For Testing"
+        open(R.id.songListPageFragment, bundleOf(Constants.TRACKS_OBJECT to arrayListOf<Child>(), Constants.SONG_LIST_TITLE to name))
+        val title = view<TextView>(R.id.library_title)
+        assertEquals(name, title.text.toString())
+        assertEquals(3, title.maxLines)
+        assertEquals(26f, title.textSize / title.resources.displayMetrics.scaledDensity, 0.5f)
+        assertEquals(40f, SeeAll.titleSize("Albums"), 0f)
+        assertEquals(32f, SeeAll.titleSize("Recently played songs"), 0f)
+        assertEquals(26f, SeeAll.titleSize(name), 0f)
+    }
+
+    @Test
+    fun songListsHaveNoGridSwitch() {
+        openSongs()
+        assertFalse(view<View>(R.id.see_all_layout).isShown)
+    }
+
+    @Test
+    fun albumsSwitchToRowsAndRememberIt() {
+        open(R.id.albumListPageFragment, bundleOf(Constants.ALBUM_NEW_RELEASES to Constants.ALBUM_NEW_RELEASES))
+        assertTrue(view<View>(R.id.see_all_layout).isShown)
+        assertTrue("grid first", view<View>(R.id.see_all_view_grid).isSelected)
+        view<View>(R.id.see_all_view_list).performClick()
+        page.settle()
+        assertTrue(view<View>(R.id.see_all_view_list).isSelected)
+        assertFalse(albumList.layoutManager is GridLayoutManager)
+        layOut(albumList)
+        val row = albumList.findViewHolderForAdapterPosition(1)!!.itemView
+        assertEquals("Night Swim EP", row.findViewById<TextView>(R.id.row_title).text.toString())
+        assertEquals("Juno Park · 2024", row.findViewById<TextView>(R.id.row_subtitle).text.toString())
+        assertFalse("rows have no chevron", row.findViewById<View>(R.id.row_chevron).isShown)
+        assertTrue(com.cappielloantonio.tempo.util.Preferences.isSeeAllList("albums", false))
+        page.activity.navController.popBackStack()
+        page.settle()
+        open(R.id.albumListPageFragment, bundleOf(Constants.ALBUM_NEW_RELEASES to Constants.ALBUM_NEW_RELEASES))
+        assertFalse("still rows", albumList.layoutManager is GridLayoutManager)
+    }
+
+    @Test
+    fun anAlbumRowsMoreButtonOpensItsMenu() {
+        com.cappielloantonio.tempo.util.Preferences.setSeeAllList("albums", true)
+        open(R.id.albumListPageFragment, bundleOf(Constants.ALBUM_NEW_RELEASES to Constants.ALBUM_NEW_RELEASES))
+        layOut(albumList)
+        albumList.findViewHolderForAdapterPosition(0)!!.itemView.findViewById<View>(R.id.row_more).performClick()
+        page.settle()
+        assertEquals(R.id.albumBottomSheetDialog, page.activity.navController.currentDestination?.id)
+    }
+
+    @Test
+    fun artistsSwitchToAGridOfRoundPictures() {
+        open(R.id.artistListPageFragment, bundleOf(Constants.ARTIST_STARRED to Constants.ARTIST_STARRED))
+        assertTrue("rows first", view<View>(R.id.see_all_view_list).isSelected)
+        view<View>(R.id.see_all_view_grid).performClick()
+        page.settle()
+        val list = view<RecyclerView>(R.id.see_all_list)
+        assertEquals(3, (list.layoutManager as GridLayoutManager).spanCount)
+        assertTrue((list.adapter as ArtistIndexAdapter).grid)
+    }
+
     // Library
 
     private fun tiles(): List<View> {
@@ -347,6 +448,22 @@ class SeeAllPagesTest {
     }
 
     private fun tile(label: String) = tiles().single { it.findViewById<TextView>(R.id.library_entry_label).text == label }
+
+    @Test
+    fun libraryAlbumsArePlaylistsAreRoundedCoverCarouselsAsOnHome() {
+        page.activity.navController.navigate(R.id.libraryFragment)
+        page.settle()
+        val playlists = view<RecyclerView>(R.id.playlist_recycler_view)
+        assertEquals(RecyclerView.HORIZONTAL, (playlists.layoutManager as androidx.recyclerview.widget.LinearLayoutManager).orientation)
+        val albumsRow = view<RecyclerView>(R.id.album_recycler_view)
+        layOut(albumsRow)
+        val card = albumsRow.findViewHolderForAdapterPosition(0)!!.itemView
+        val cover = card.findViewById<com.google.android.material.imageview.ShapeableImageView>(R.id.album_cover_image_view)
+        val corner = cover.shapeAppearanceModel.topLeftCornerSize.getCornerSize(android.graphics.RectF(0f, 0f, 100f, 100f))
+        assertEquals(12 * cover.resources.displayMetrics.density, corner, 0.5f)
+        assertEquals("a square", cover.layoutParams.width, cover.layoutParams.height)
+        assertEquals("Afterglow", card.findViewById<TextView>(R.id.album_name_label).text.toString())
+    }
 
     @Test
     fun libraryOpensWithShortcutTilesTwoToARow() {

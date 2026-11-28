@@ -9,7 +9,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.databinding.FragmentSeeAllBinding
 import com.cappielloantonio.tempo.subsonic.models.ArtistID3
@@ -39,11 +38,14 @@ class ArtistListPageFragment : Fragment() {
             onClick = { findNavController().navigate(R.id.artistPageFragment, bundleOf(Constants.ARTIST_OBJECT to it)) },
             onLongClick = { findNavController().navigate(R.id.artistBottomSheetDialog, bundleOf(Constants.ARTIST_OBJECT to it)) },
         )
-        b.seeAllList.layoutManager = LinearLayoutManager(requireContext())
         b.seeAllList.adapter = artists
         SeeAll.bind(this, b.seeAllHeader, title, listOf(getString(R.string.menu_sort_default), getString(R.string.menu_sort_name)), 0,
             onSort = { byName = it == 1; show() },
             onQuery = { query = it; show() })
+        SeeAll.bindLayout(b.seeAllHeader, "artists", defaultList = true) { list ->
+            artists.grid = !list
+            SeeAll.applyLayout(b.seeAllList, list, 3)
+        }
         return b.root
     }
 

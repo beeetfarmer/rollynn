@@ -5,4 +5,6 @@
     <item name="top_toast_action" type="id" />
     <item name="home_edit_done" type="id" />
     <item name="home_edit_reset" type="id" />
+    <item name="eq_preset_active" type="id" />
+    <item name="music_video_artist_pill" type="id" />
 </resources>

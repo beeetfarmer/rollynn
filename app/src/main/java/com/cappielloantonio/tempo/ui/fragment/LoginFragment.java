@@ -2,9 +2,6 @@ package com.cappielloantonio.tempo.ui.fragment;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
@@ -13,7 +10,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.ViewCompat;
+import androidx.annotation.VisibleForTesting;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.media3.common.util.UnstableApi;
@@ -65,8 +62,6 @@ public class LoginFragment extends Fragment implements ClickCallback {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-
         restoreLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) BackupRestoreFlow.start(this, uri, this::onBackupRestored);
         });
@@ -84,12 +79,6 @@ public class LoginFragment extends Fragment implements ClickCallback {
         outState.putBoolean(STATE_AFTER_RESTORE, afterRestore);
         outState.putString(STATE_LOGIN_SERVER, restoreLoginServerId);
         outState.putStringArrayList(STATE_KNOWN_SERVERS, knownServerIds);
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.login_page_menu, menu);
     }
 
     @Nullable
@@ -114,15 +103,10 @@ public class LoginFragment extends Fragment implements ClickCallback {
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            if ((bind.serverInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                bind.toolbar.setTitle(R.string.login_title);
-            } else {
-                bind.toolbar.setTitle(R.string.empty_string);
-            }
-        });
+        ImmersivePage.INSTANCE.padBelowStatusBar(bind.getRoot());
+        bind.loginHeader.libraryTitle.setText(R.string.login_title);
+        bind.loginAddServer.setOnClickListener(v -> addServer());
+        bind.loginRestore.setOnClickListener(v -> restoreBackup());
     }
 
     private void initServerListView() {
@@ -184,21 +168,14 @@ public class LoginFragment extends Fragment implements ClickCallback {
         }
     }
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_restore) {
-            // Some file providers label JSON as plain text or octet-stream.
-            restoreLauncher.launch(new String[]{"application/json", "text/plain", "application/octet-stream"});
-            return true;
-        }
+    @VisibleForTesting
+    void restoreBackup() {
+        // Some file providers label JSON as plain text or octet-stream.
+        restoreLauncher.launch(new String[]{"application/json", "text/plain", "application/octet-stream"});
+    }
 
-        if (item.getItemId() == R.id.action_add) {
-            ServerSignupDialog dialog = new ServerSignupDialog();
-            dialog.show(activity.getSupportFragmentManager(), null);
-            return true;
-        }
-
-        return false;
+    private void addServer() {
+        new ServerSignupDialog().show(activity.getSupportFragmentManager(), null);
     }
 
     @Override

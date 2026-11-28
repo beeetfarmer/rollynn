@@ -20,12 +20,68 @@
         android:layout_marginBottom="16dp"
         android:visibility="gone" />
 
-    <include
-        android:id="@+id/see_all_find"
-        layout="@layout/view_library_find"
+    <!-- A link to a related page, such as Genres' "Mix genres". -->
+    <TextView
+        android:id="@+id/see_all_link"
+        style="@style/LibrarySeeAll"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="4dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone"
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableTint="?attr/colorPrimary" />
+
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginHorizontal="20dp" />
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <include
+            android:id="@+id/see_all_find"
+            layout="@layout/view_library_find"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1" />
+
+        <!-- Rows or grid, as on Artists; only on pages that have a grid. -->
+        <LinearLayout
+            android:id="@+id/see_all_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_layout_toggle"
+            android:contentDescription="@string/library_layout"
+            android:orientation="horizontal"
+            android:padding="3dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/see_all_view_list"
+                android:layout_width="38dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_layout_toggle_option"
+                android:contentDescription="@string/library_list_view"
+                android:src="@drawable/ic_view_list"
+                app:tint="@color/layout_toggle_icon" />
+
+            <ImageButton
+                android:id="@+id/see_all_view_grid"
+                android:layout_width="38dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="2dp"
+                android:background="@drawable/bg_layout_toggle_option"
+                android:contentDescription="@string/library_grid_view"
+                android:src="@drawable/ic_view_grid"
+                app:tint="@color/layout_toggle_icon" />
+        </LinearLayout>
+    </LinearLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -40,6 +96,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/library_sort_by"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <!-- A second row of pills that narrows the list, such as music videos by artist. -->
+    <HorizontalScrollView
+        android:id="@+id/see_all_filter_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/see_all_filters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             app:chipSpacingHorizontal="8dp"
             app:selectionRequired="true"
             app:singleLine="true"

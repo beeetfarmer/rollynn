@@ -4,6 +4,7 @@
     android:orientation="vertical">
 
     <TextView
+        style="@style/AppDialogText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
@@ -13,6 +14,7 @@
         android:text="@string/download_storage_dialog_summary" />
 
     <TextView
+        style="@style/AppDialogText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"

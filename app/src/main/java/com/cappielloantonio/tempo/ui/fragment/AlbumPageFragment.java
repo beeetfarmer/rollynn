@@ -75,14 +75,6 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-    }
-
-    /** @noinspection deprecation*/
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
-        inflater.inflate(R.menu.album_page_menu, menu);
     }
 
     @Override
@@ -144,17 +136,12 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     }
 
     /** @noinspection deprecation*/
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_album_options) {
-            AlbumID3 album = albumPageViewModel.getAlbum().getValue();
-            if (album == null) return true;
-            Bundle bundle = new Bundle();
-            bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-            Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, bundle);
-            return true;
-        }
-        return false;
+    private void openOptions() {
+        AlbumID3 album = albumPageViewModel.getAlbum().getValue();
+        if (album == null) return;
+        Bundle bundle = new Bundle();
+        bundle.putParcelable(Constants.ALBUM_OBJECT, album);
+        Navigation.findNavController(requireView()).navigate(R.id.albumBottomSheetDialog, bundle);
     }
 
     private void init(View view) {
@@ -175,15 +162,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.animToolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-            // The collapsing title is disabled and the name overlays the artwork,
-            // so stop the toolbar falling back to the app name over the image.
-            activity.getSupportActionBar().setDisplayShowTitleEnabled(false);
-        }
+        PageTopBar.bind(this, bind.pageTopBar, v -> openOptions());
 
         // The app bar's background is set to the album colour once the artwork
         // loads (see applyDynamicBackground); as the parallax art scrolls away it
@@ -260,11 +239,6 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
             }
         });
 
-        bind.animToolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
-
-        if (bind.animToolbar.getOverflowIcon() != null) {
-            bind.animToolbar.getOverflowIcon().setTint(requireContext().getResources().getColor(R.color.titleTextColor, null));
-        }
 
         // The album detail (genres, notes, dates, stats) is always shown now, so
         // the collapsible arrow is gone from the portrait header; hide it in the
@@ -415,12 +389,7 @@ public class AlbumPageFragment extends Fragment implements ClickCallback {
         if (bind.albumPageShuffleIcon != null) bind.albumPageShuffleIcon.setColorFilter(onArt);
         bind.buttonFavorite.setBackgroundTintList(onArtTint);
 
-        if (bind.animToolbar != null) {
-            bind.animToolbar.setNavigationIconTint(onArt);
-            if (bind.animToolbar.getOverflowIcon() != null) bind.animToolbar.getOverflowIcon().setTint(onArt);
-            MenuItem options = bind.animToolbar.getMenu().findItem(R.id.action_album_options);
-            if (options != null && options.getIcon() != null) options.getIcon().mutate().setTint(onArt);
-        }
+        PageTopBar.tint(bind.pageTopBar, onArt);
 
         // Track rows sit on the same colour; dim the subtitle slightly.
         trackTitleColor = onArt;

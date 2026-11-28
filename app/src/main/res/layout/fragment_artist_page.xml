@@ -37,7 +37,13 @@
                 android:id="@+id/anim_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin" />
+                app:contentInsetStart="0dp"
+                app:contentInsetEnd="0dp"
+                app:layout_collapseMode="pin">
+                <include
+                    android:id="@+id/page_top_bar"
+                    layout="@layout/view_page_top_bar" />
+            </com.google.android.material.appbar.MaterialToolbar>
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
     </com.google.android.material.appbar.AppBarLayout>
@@ -59,8 +65,9 @@
         android:shadowDy="2"
         android:shadowRadius="20"
         android:textColor="@color/white"
+        android:fontFamily="@font/inter_extra_bold"
+        android:letterSpacing="-0.02"
         android:textSize="40sp"
-        android:textStyle="bold"
         app:layout_anchor="@id/appbar"
         app:layout_anchorGravity="bottom|center_horizontal" />
 
@@ -189,7 +196,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -199,7 +206,7 @@
 
                     <TextView
                         android:id="@+id/bio_more_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -208,7 +215,7 @@
 
                 <TextView
                     android:id="@+id/bio_text_view"
-                    style="@style/TitleMedium"
+                    style="@style/AppDialogText"
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:paddingStart="16dp"
@@ -219,7 +226,8 @@
 
             <TextView
                 android:id="@+id/artist_play_stats_textview"
-                style="@style/LabelSmall"
+                style="@style/OptionsSubtitle"
+                    android:maxLines="100"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="18dp"
@@ -246,7 +254,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -256,7 +264,7 @@
 
                     <TextView
                         android:id="@+id/most_streamed_song_text_view_clickable"
-                        style="@style/TitleMedium"
+                        style="@style/LibrarySeeAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -288,7 +296,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -298,7 +306,7 @@
 
                     <TextView
                         android:id="@+id/music_videos_see_all_text_view"
-                        style="@style/TitleMedium"
+                        style="@style/AppDialogText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -331,7 +339,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -341,7 +349,7 @@
 
                     <TextView
                         android:id="@+id/main_albums_see_all_text_view"
-                        style="@style/TitleMedium"
+                        style="@style/AppDialogText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -374,7 +382,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -384,7 +392,7 @@
 
                     <TextView
                         android:id="@+id/eps_see_all_text_view"
-                        style="@style/TitleMedium"
+                        style="@style/AppDialogText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -417,7 +425,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -427,7 +435,7 @@
 
                     <TextView
                         android:id="@+id/singles_see_all_text_view"
-                        style="@style/TitleMedium"
+                        style="@style/AppDialogText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -460,7 +468,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-                        style="@style/TitleLarge"
+                        style="@style/LibrarySectionTitle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -470,7 +478,7 @@
 
                     <TextView
                         android:id="@+id/appears_on_see_all_text_view"
-                        style="@style/TitleMedium"
+                        style="@style/AppDialogText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingEnd="16dp"
@@ -498,7 +506,7 @@
                 tools:visibility="visible">
 
                 <TextView
-                    style="@style/TitleLarge"
+                    style="@style/LibrarySectionTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="16dp"

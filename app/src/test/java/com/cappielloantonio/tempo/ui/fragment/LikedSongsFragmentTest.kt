@@ -77,6 +77,16 @@ class LikedSongsFragmentTest {
     }
 
     @Test
+    fun theMoreButtonOpensTheFloatingMenuWithQueueAndDownload() {
+        open()
+        all()
+        page.view<android.view.View>(R.id.page_more).performClick()
+        val menu = com.cappielloantonio.tempo.ui.menu.FloatingMenu.latest!!
+        assertEquals(listOf("Play Next", "Add to Queue", "Download"), menu.labels())
+        menu.dismiss()
+    }
+
+    @Test
     fun songsAreNewestFirstUnderDateGroups() {
         open()
         assertEquals(listOf("#This Week", "Neon Tides", "Beyoncé Song", "#Earlier", "Autumn"), page.titles(all()))

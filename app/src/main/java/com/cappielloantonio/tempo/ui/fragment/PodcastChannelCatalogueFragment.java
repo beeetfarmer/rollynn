@@ -25,6 +25,9 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cappielloantonio.tempo.R;
+import com.cappielloantonio.tempo.subsonic.models.PodcastChannel;
+import java.util.List;
+import java.util.ArrayList;
 import com.cappielloantonio.tempo.databinding.FragmentPodcastChannelCatalogueBinding;
 import com.cappielloantonio.tempo.helper.recyclerview.GridItemDecoration;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
@@ -41,12 +44,8 @@ public class PodcastChannelCatalogueFragment extends Fragment implements ClickCa
     private PodcastChannelCatalogueViewModel podcastChannelCatalogueViewModel;
 
     private PodcastChannelCatalogueAdapter podcastChannelCatalogueAdapter;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
-    }
+    private List<PodcastChannel> channels = new ArrayList<>();
+    private String query = "";
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -56,8 +55,8 @@ public class PodcastChannelCatalogueFragment extends Fragment implements ClickCa
         View view = bind.getRoot();
         podcastChannelCatalogueViewModel = new ViewModelProvider(requireActivity()).get(PodcastChannelCatalogueViewModel.class);
 
-        initAppBar();
         initPodcastChannelCatalogueView();
+        initAppBar();
 
         return view;
     }
@@ -69,32 +68,17 @@ public class PodcastChannelCatalogueFragment extends Fragment implements ClickCa
     }
 
     private void initAppBar() {
-        activity.setSupportActionBar(bind.toolbar);
-
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            activity.getSupportActionBar().setDisplayShowHomeEnabled(true);
-        }
-
-        bind.toolbar.setNavigationOnClickListener(v -> {
-            hideKeyboard(v);
-            activity.navController.navigateUp();
-        });
-
-
-        bind.appBarLayout.addOnOffsetChangedListener((appBarLayout, verticalOffset) -> {
-            if ((bind.podcastChannelInfoSector.getHeight() + verticalOffset) < (2 * ViewCompat.getMinimumHeight(bind.toolbar))) {
-                bind.toolbar.setTitle(R.string.podcast_channel_catalogue_title);
-            } else {
-                bind.toolbar.setTitle(R.string.empty_string);
-            }
-        });
+        ImmersivePage.INSTANCE.padBelowStatusBar(bind.getRoot());
+        SeeAll.INSTANCE.bind(this, bind.podcastHeader, getString(R.string.podcast_channel_catalogue_title),
+                java.util.Collections.emptyList(), 0,
+                i -> kotlin.Unit.INSTANCE,
+                q -> { query = q; showChannels(); return kotlin.Unit.INSTANCE; });
     }
 
     @SuppressLint("ClickableViewAccessibility")
     private void initPodcastChannelCatalogueView() {
         bind.podcastChannelCatalogueRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        bind.podcastChannelCatalogueRecyclerView.addItemDecoration(new GridItemDecoration(2, 20, false));
+        bind.podcastChannelCatalogueRecyclerView.addItemDecoration(new com.cappielloantonio.tempo.ui.adapter.GridGap((int) (12 * getResources().getDisplayMetrics().density)));
         bind.podcastChannelCatalogueRecyclerView.setHasFixedSize(true);
 
         podcastChannelCatalogueAdapter = new PodcastChannelCatalogueAdapter(this);
@@ -102,7 +86,8 @@ public class PodcastChannelCatalogueFragment extends Fragment implements ClickCa
         bind.podcastChannelCatalogueRecyclerView.setAdapter(podcastChannelCatalogueAdapter);
         podcastChannelCatalogueViewModel.getPodcastChannels(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), albums -> {
             if (albums != null) {
-                podcastChannelCatalogueAdapter.setItems(albums);
+                channels = new ArrayList<>(albums);
+                showChannels();
             }
         });
 
@@ -112,29 +97,13 @@ public class PodcastChannelCatalogueFragment extends Fragment implements ClickCa
         });
     }
 
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.toolbar_menu, menu);
-
-        MenuItem searchItem = menu.findItem(R.id.action_search);
-
-        SearchView searchView = (SearchView) searchItem.getActionView();
-        searchView.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                searchView.clearFocus();
-                return false;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                podcastChannelCatalogueAdapter.getFilter().filter(newText);
-                return false;
-            }
-        });
-
-        searchView.setPadding(-32, 0, 0, 0);
+    /** The channels whose title matches the find text. */
+    private void showChannels() {
+        List<PodcastChannel> shown = new ArrayList<>();
+        for (PodcastChannel channel : channels) {
+            if (SeeAll.INSTANCE.matches(query, channel.getTitle())) shown.add(channel);
+        }
+        podcastChannelCatalogueAdapter.setItems(shown);
     }
 
     private void hideKeyboard(View view) {

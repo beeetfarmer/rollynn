@@ -8,7 +8,6 @@ import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.OptIn
@@ -267,34 +266,31 @@ class DownloadFragment : Fragment(), ClickCallback, SongRowAdapter.Listener {
     // Settings
 
     private fun showMenu(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
-        popup.menuInflater.inflate(R.menu.download_popup_menu, popup.menu)
+        val menu = com.cappielloantonio.tempo.ui.menu.FloatingMenu(anchor)
         // Grouping is what Collections is for; Songs has its own sorts.
-        listOf(R.id.menu_download_group_by_track, R.id.menu_download_group_by_album, R.id.menu_download_group_by_artist,
-            R.id.menu_download_group_by_genre, R.id.menu_download_group_by_year).forEach { popup.menu.findItem(it).isVisible = !model.showSongs }
-        popup.setOnMenuItemClickListener { item ->
-            val group = when (item.itemId) {
-                R.id.menu_download_group_by_track -> Constants.DOWNLOAD_TYPE_TRACK
-                R.id.menu_download_group_by_album -> Constants.DOWNLOAD_TYPE_ALBUM
-                R.id.menu_download_group_by_artist -> Constants.DOWNLOAD_TYPE_ARTIST
-                R.id.menu_download_group_by_genre -> Constants.DOWNLOAD_TYPE_GENRE
-                R.id.menu_download_group_by_year -> Constants.DOWNLOAD_TYPE_YEAR
-                else -> null
-            }
-            when {
-                group != null -> {
+        if (!model.showSongs) {
+            val current = Preferences.getDefaultDownloadViewType()
+            listOf(
+                R.string.download_group_by_track to Constants.DOWNLOAD_TYPE_TRACK,
+                R.string.download_group_by_album to Constants.DOWNLOAD_TYPE_ALBUM,
+                R.string.download_group_by_artist to Constants.DOWNLOAD_TYPE_ARTIST,
+                R.string.download_group_by_genre to Constants.DOWNLOAD_TYPE_GENRE,
+                R.string.download_group_by_year to Constants.DOWNLOAD_TYPE_YEAR,
+            ).forEach { (label, group) ->
+                menu.add(label, checked = group == current) {
                     model.initViewStack(DownloadStack(group, null))
                     Preferences.setDefaultDownloadViewType(group)
                 }
-                item.itemId == R.id.menu_download_refresh -> model.refreshExternalDownloads()
-                item.itemId == R.id.menu_download_set_directory ->
-                    @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_DIRECTORY)
-                item.itemId == R.id.menu_download_delete_all -> confirmDeleteAll()
-                else -> return@setOnMenuItemClickListener false
             }
-            true
+            menu.separator()
         }
-        popup.show()
+        menu.add(R.string.download_refresh_button_content_description) { model.refreshExternalDownloads() }
+            .add(R.string.download_directory_set, R.drawable.ic_menu_folder) {
+                @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_DIRECTORY)
+            }
+            .separator()
+            .add(R.string.menu_download_delete_all, R.drawable.ic_menu_trash, danger = true) { confirmDeleteAll() }
+            .show()
     }
 
     private fun confirmDeleteAll() {

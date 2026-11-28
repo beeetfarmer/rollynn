@@ -7,7 +7,7 @@
 
     <TextView
         android:id="@+id/internet_radio_station_pre_text_view"
-        style="@style/TitleMedium"
+        style="@style/AddOverline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
@@ -15,16 +15,15 @@
         android:paddingTop="16dp"
         android:paddingEnd="16dp"
         android:text="@string/home_subtitle_new_internet_radio_station"
-        android:textAllCaps="true"
         android:textColor="?attr/colorPrimary"
-        android:textStyle="bold"
+
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/internet_radio_station_title_text_view"
-        style="@style/TitleLarge"
+        style="@style/LibrarySectionTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="16dp"
@@ -85,7 +84,7 @@
 
         <TextView
             android:id="@+id/title_empty_description_label"
-            style="@style/LabelMedium"
+            style="@style/SearchRowTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingTop="12dp"
@@ -93,7 +92,7 @@
 
         <TextView
             android:id="@+id/subtitle_empty_description_label"
-            style="@style/LabelSmall"
+            style="@style/SearchRowSubtitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="56dp"
@@ -101,14 +100,14 @@
             android:text="@string/radio_station_info_empty_subtitle" />
 
         <View
-            style="@style/Divider"
+            style="@style/TrackInfoDivider"
             android:layout_width="64dp"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="12dp" />
 
         <TextView
             android:id="@+id/hide_section_button"
-            style="@style/LabelMedium"
+            style="@style/LibrarySeeAll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackground"

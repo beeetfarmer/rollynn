@@ -1080,6 +1080,12 @@
     <plurals name="music_video_count">
         <item quantity="other">%d 个视频</item>
     </plurals>
+    <plurals name="genre_count">
+        <item quantity="other">%d 种流派</item>
+    </plurals>
+    <plurals name="genre_mix_play">
+        <item quantity="other">显示 %d 种流派的歌曲</item>
+    </plurals>
     <plurals name="artist_album_count">
         <item quantity="other">%d 张专辑</item>
     </plurals>
@@ -1164,7 +1170,7 @@
     <string name="home_name_starred_artists">收藏的艺术家</string>
     <string name="home_desc_last_played">从上次停下的地方继续</string>
     <string name="home_desc_history">最近播放的 20 首歌曲时间线</string>
-    <string name="home_desc_made_for_you">为你准备的混音，翻一翻</string>
+    <string name="home_desc_made_for_you">根据你最近的收听，每天推出新混音</string>
     <string name="home_desc_new_releases">最新专辑，按日期排列</string>
     <string name="home_desc_discovery">为你挑选的一位艺术家</string>
     <string name="home_desc_flashback">一年前你在听什么</string>
@@ -1216,10 +1222,16 @@
     <string name="home_duration_hr_min">%1$d 小时 %2$d 分钟</string>
     <string name="home_duration_min">%1$d 分钟</string>
     <string name="home_at_time">%2$s 播放的%1$s</string>
-    <string name="home_mix_kind">混音</string>
     <string name="home_mix_shuffle_kind">随机</string>
-    <string name="home_mix_name">%1$s混音</string>
-    <string name="home_mix_desc">围绕%1$s及相似艺术家打造</string>
+    <string name="home_daily_mix_name">每日混音 %1$d</string>
+    <string name="home_daily_mix_kind">每日混音</string>
+    <string name="home_mix_leads">%1$s 等</string>
+    <string name="home_rediscover_name">重温 %1$s</string>
+    <string name="home_rediscover_kind">重温</string>
+    <string name="home_rediscover_desc">你曾经常听%1$s，这里有他们和相似的艺术家</string>
+    <string name="home_deep_cuts_name">冷门佳作</string>
+    <string name="home_deep_cuts_kind">冷门佳作</string>
+    <string name="home_deep_cuts_desc">你喜爱的艺术家中你从未听过的歌曲</string>
     <string name="home_mix_shuffle_name">资料库随机播放</string>
     <string name="home_mix_shuffle_desc">从整个资料库中随机挑选</string>
     <string name="home_mix_next">下一个混音</string>
@@ -1237,6 +1249,28 @@
     <string name="see_all_find_hint">在%1$s中查找</string>
     <string name="see_all_empty">这里还没有内容</string>
     <string name="see_all_empty_hint">收听后歌曲会显示在这里。</string>
+    <string name="music_video_artist_pill">艺人</string>
+    <string name="music_video_pick_artist">按艺人筛选</string>
+    <string name="music_video_clear_artist">显示所有艺人</string>
+    <string name="music_video_find_artist">查找艺人</string>
+    <string name="music_video_no_artists">没有带视频的艺人。</string>
+    <string name="music_video_no_artist_match">没有匹配的艺人。</string>
+    <string name="login_add_server">添加服务器</string>
+    <string name="equalizer_preset_in_use">使用中</string>
+    <string name="equalizer_preset_edit">编辑预设</string>
+    <string name="equalizer_preset_delete">删除预设</string>
+    <string name="genre_mix_pick">请选择两种或更多流派</string>
+    <string name="filter_hint">选择两种或更多流派一起收听。</string>
+    <string name="genre_find_hint">查找流派</string>
+    <string name="genre_mix">混合流派</string>
+    <string name="genre_sort_most_songs">歌曲最多</string>
+    <string name="genre_no_match">没有匹配的流派。</string>
+    <string name="download_group_by_track">按曲目分组</string>
+    <string name="download_group_by_album">按专辑分组</string>
+    <string name="download_group_by_artist">按艺人分组</string>
+    <string name="download_group_by_genre">按流派分组</string>
+    <string name="download_group_by_year">按年份分组</string>
+    <string name="music_video_no_match">没有匹配的视频。</string>
     <string name="home_flashback_one_year">一年前的这一周</string>
     <string name="home_flashback_two_years">两年前的这一周</string>
     <string name="home_flashback_subtitle">%1$s。那时你一直在循环这些歌。</string>
@@ -1247,15 +1281,16 @@
     <string name="home_starred">已收藏</string>
     <string name="home_last_week">上周</string>
     <string name="home_video_new">新</string>
-    <string name="home_best_of_album">你的 %1$s 年度专辑</string>
-    <string name="home_best_of_play">播放 %1$s 年前 50 首</string>
+    <string name="home_best_of_album">你 %1$s 年最常播放的专辑</string>
+    <string name="home_best_of_play">播放你 %2$s 年的前 %1$d 首</string>
     <string name="home_pair">%1$s，%2$s</string>
     <string name="home_radio_live">直播</string>
     <string name="home_radio_play">播放%1$s，直播</string>
     <string name="home_radio_playing">正在播放%1$s，直播</string>
-    <string name="home_your_top_title">你的 %1$d 年度热门歌曲</string>
+    <string name="home_your_top_title">你的 %1$d 年热门歌曲</string>
     <string name="home_your_top_subtitle">根据你今年播放最多的歌曲生成。</string>
-    <string name="home_your_top_cover">热门歌曲</string>
+    <string name="home_your_top_since">自 %1$s 起在此手机上统计。</string>
+    <string name="home_your_top_cover">最常播放</string>
     <string name="home_open">打开</string>
     <string name="home_play">播放</string>
     <string name="home_shared">%1$s 分享了</string>

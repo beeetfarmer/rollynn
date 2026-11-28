@@ -9,8 +9,10 @@
     android:paddingTop="3dp"
     android:paddingBottom="3dp">
 
-    <ImageView
+    <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/internet_radio_station_cover_image_view"
+        app:shapeAppearanceOverlay="@style/SearchShape.R10"
+        android:scaleType="centerCrop"
         android:layout_width="52dp"
         android:layout_height="52dp"
         android:layout_gravity="center"
@@ -30,7 +32,7 @@
 
     <TextView
         android:id="@+id/internet_radio_station_title_text_view"
-        style="@style/LabelMedium"
+        style="@style/SearchRowTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="marquee"
@@ -45,7 +47,7 @@
 
     <TextView
         android:id="@+id/internet_radio_station_subtitle_text_view"
-        style="@style/LabelSmall"
+        style="@style/SearchRowSubtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:ellipsize="marquee"

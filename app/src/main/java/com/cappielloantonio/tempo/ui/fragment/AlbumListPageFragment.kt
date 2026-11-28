@@ -8,7 +8,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.databinding.FragmentSeeAllBinding
 import com.cappielloantonio.tempo.interfaces.ClickCallback
@@ -35,11 +34,14 @@ class AlbumListPageFragment : Fragment(), ClickCallback {
         bind = b
         val title = readArguments()
         albums = AlbumCatalogueAdapter(this, model.title != Constants.ALBUM_FROM_ARTIST)
-        b.seeAllList.layoutManager = GridLayoutManager(requireContext(), 2)
         b.seeAllList.adapter = albums
         SeeAll.bind(this, b.seeAllHeader, title, SORTS.map { getString(it.first) }, sort,
             onSort = { sort = it; show() },
             onQuery = { albums.setQuery(it); showMessage() })
+        SeeAll.bindLayout(b.seeAllHeader, "albums", defaultList = false) { list ->
+            albums.setList(list)
+            SeeAll.applyLayout(b.seeAllList, list, 2)
+        }
         return b.root
     }
 

@@ -114,9 +114,9 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
                     android:clipToPadding="false"
-                    android:paddingStart="16dp"
+                    android:paddingStart="20dp"
                     android:paddingTop="8dp"
-                    android:paddingEnd="8dp"
+                    android:paddingEnd="6dp"
                     android:paddingBottom="8dp" />
             </LinearLayout>
 
@@ -274,6 +274,8 @@
                     android:layout_marginBottom="8dp"
                     android:nestedScrollingEnabled="false"
                     android:clipToPadding="false"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="6dp"
                     android:paddingTop="8dp"
                     android:paddingBottom="8dp" />
             </LinearLayout>
@@ -325,9 +327,9 @@
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="8dp"
                     android:clipToPadding="false"
-                    android:paddingStart="16dp"
+                    android:paddingStart="20dp"
                     android:paddingTop="8dp"
-                    android:paddingEnd="8dp"
+                    android:paddingEnd="6dp"
                     android:paddingBottom="8dp" />
             </LinearLayout>
         </LinearLayout>

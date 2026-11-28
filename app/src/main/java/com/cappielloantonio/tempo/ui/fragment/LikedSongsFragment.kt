@@ -132,18 +132,11 @@ class LikedSongsFragment : SongPageFragment() {
     }
 
     private fun menu(anchor: View) {
-        val popup = android.widget.PopupMenu(requireContext(), anchor)
-        popup.menu.add(0, 1, 0, R.string.playlist_play_next)
-        popup.menu.add(0, 2, 0, R.string.playlist_add_to_queue)
-        if (!NetworkUtil.isServerUnreachable()) popup.menu.add(0, 3, 0, R.string.liked_download)
-        popup.setOnMenuItemClickListener {
-            when (it.itemId) {
-                1, 2 -> if (visible.isNotEmpty()) MediaManager.enqueue(mediaBrowser, visible, it.itemId == 1)
-                3 -> downloadAll()
-            }
-            true
-        }
-        popup.show()
+        val menu = com.cappielloantonio.tempo.ui.menu.FloatingMenu(anchor)
+            .add(R.string.playlist_play_next, R.drawable.ic_menu_play_next) { if (visible.isNotEmpty()) MediaManager.enqueue(mediaBrowser, visible, true) }
+            .add(R.string.playlist_add_to_queue, R.drawable.ic_menu_play_last) { if (visible.isNotEmpty()) MediaManager.enqueue(mediaBrowser, visible, false) }
+        if (!NetworkUtil.isServerUnreachable()) menu.separator().add(R.string.liked_download, R.drawable.ic_menu_download) { downloadAll() }
+        menu.show()
     }
 
     private fun downloadAll() {

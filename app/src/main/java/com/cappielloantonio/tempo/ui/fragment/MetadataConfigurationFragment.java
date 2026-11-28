@@ -37,12 +37,9 @@ public class MetadataConfigurationFragment extends Fragment {
         activity = (MainActivity) getActivity();
         View view = inflater.inflate(R.layout.fragment_metadata_configuration, container, false);
 
-        androidx.appcompat.widget.Toolbar toolbar = view.findViewById(R.id.toolbar);
-        activity.setSupportActionBar(toolbar);
-        if (activity.getSupportActionBar() != null) {
-            activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-        toolbar.setNavigationOnClickListener(v -> activity.navController.navigateUp());
+        ImmersivePage.INSTANCE.padBelowStatusBar(view);
+        SeeAll.title(this, com.cappielloantonio.tempo.databinding.ViewLibraryHeaderBinding.bind(view.findViewById(R.id.metadata_header)),
+                getString(R.string.settings_configure_metadata));
 
         recyclerView = view.findViewById(R.id.metadata_items_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));

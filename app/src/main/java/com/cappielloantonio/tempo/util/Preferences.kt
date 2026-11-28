@@ -1323,4 +1323,14 @@ object Preferences {
         App.getInstance().preferences.edit().putBoolean(ARTIST_CATALOGUE_LIST_MODE, listMode).apply()
     }
 
+    /** Whether a See all page of [kind] (albums, artists, videos) shows rows rather than a grid. */
+    @JvmStatic
+    fun isSeeAllList(kind: String, default: Boolean): Boolean =
+        App.getInstance().preferences.getBoolean("see_all_list_$kind", default)
+
+    @JvmStatic
+    fun setSeeAllList(kind: String, list: Boolean) {
+        App.getInstance().preferences.edit().putBoolean("see_all_list_$kind", list).apply()
+    }
+
 }
