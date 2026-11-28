@@ -73,6 +73,8 @@ public class PlayerLyricsFragment extends Fragment {
 
     /** Where the current line's top sits, below the top of the lyrics. */
     private static final int ANCHOR_DP = 110;
+    /** Room above the first line, so the top fade doesn't eat into it. */
+    private static final int TOP_GAP_DP = 24;
     private static final int FADE_TOP_DP = 70;
     private static final int FADE_BOTTOM_DP = 106;
     private static final int FADE_BOTTOM_IMMERSIVE_DP = 118;
@@ -221,9 +223,9 @@ public class PlayerLyricsFragment extends Fragment {
         list.setLayoutManager(layoutManager);
         list.setAdapter(adapter);
         list.setItemAnimator(null);
-        // No room above the first line: the lyrics start at the top and stay put until the
+        // A small gap above the first line: the lyrics start near the top and stay put until the
         // current line reaches the anchor, then scroll up to keep it there.
-        list.setPadding(list.getPaddingLeft(), 0, list.getPaddingRight(), 0);
+        list.setPadding(list.getPaddingLeft(), dp(TOP_GAP_DP), list.getPaddingRight(), 0);
         // Room below the last line, so it can still reach the anchor. The first layout runs
         // without it, which leaves the current line short of the anchor, so place it again.
         list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -277,7 +279,7 @@ public class PlayerLyricsFragment extends Fragment {
         handler.removeCallbacks(resumeFollow);
         userScrolling = false;
         adapter.setCurrent(index);
-        layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP));
+        layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP - TOP_GAP_DP));
     }
 
     // Playback following
@@ -335,10 +337,10 @@ public class PlayerLyricsFragment extends Fragment {
         boolean near = first != RecyclerView.NO_POSITION
                 && index >= first - MAX_SMOOTH_DISTANCE && index <= last + MAX_SMOOTH_DISTANCE;
         if (!smooth || reduceMotion || !near) {
-            layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP));
+            layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP - TOP_GAP_DP));
             return;
         }
-        AnchorScroller scroller = new AnchorScroller(requireContext(), dp(ANCHOR_DP));
+        AnchorScroller scroller = new AnchorScroller(requireContext(), dp(ANCHOR_DP - TOP_GAP_DP));
         scroller.setTargetPosition(index);
         layoutManager.startSmoothScroll(scroller);
     }

@@ -236,13 +236,14 @@ class LyricsViewTest {
     }
 
     @Test
-    fun theLyricsStartAtTheTopWithNoGapAbove() {
+    fun theLyricsStartNearTheTopClearOfTheFade() {
         showSong()
 
         frame(0)
 
-        assertEquals(0, list.paddingTop)
-        assertEquals(0, holder(0).itemView.top)
+        val gap = (24 * root.resources.displayMetrics.density).toInt()
+        assertEquals(gap, list.paddingTop)
+        assertEquals(gap, holder(0).itemView.top)
     }
 
     @Test
@@ -255,7 +256,7 @@ class LyricsViewTest {
 
         val anchor = (110 * root.resources.displayMetrics.density).toInt()
         assertTrue("line 1 is above the anchor", before < anchor)
-        assertEquals("nothing scrolled", 0, holder(0).itemView.top)
+        assertEquals("nothing scrolled", (24 * root.resources.displayMetrics.density).toInt(), holder(0).itemView.top)
         assertEquals(before, holder(1).itemView.top)
     }
 
