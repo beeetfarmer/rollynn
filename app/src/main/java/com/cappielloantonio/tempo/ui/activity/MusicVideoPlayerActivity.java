@@ -65,6 +65,7 @@ public class MusicVideoPlayerActivity extends AppCompatActivity {
 
     /** Seconds moved per double tap, accumulating while taps keep coming. */
     private static final int SEEK_STEP_SECONDS = 10;
+    private static final long INFO_FADE_MS = 200;
     private static final long SEEK_FEEDBACK_TIMEOUT_MS = 800;
 
     private ActivityMusicVideoPlayerBinding bind;
@@ -114,6 +115,7 @@ public class MusicVideoPlayerActivity extends AppCompatActivity {
         setTitle(video.getTitle());
         goFullscreen();
         initSeekGestures();
+        initInfoOverlay();
         // Lets the user turn side-loaded and embedded subtitle tracks on and off.
         bind.musicVideoPlayerView.setShowSubtitleButton(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -152,6 +154,31 @@ public class MusicVideoPlayerActivity extends AppCompatActivity {
             gestureDetector.onTouchEvent(event);
             return true;
         });
+    }
+
+    /**
+     * The title and artist in the lower left follow the controls: they fade in when a tap shows
+     * the controls and out when the controls time out or are tapped away.
+     */
+    private void initInfoOverlay() {
+        bind.musicVideoInfoTitle.setText(video.getTitle());
+        String artist = video.getArtistName();
+        bind.musicVideoInfoArtist.setText(artist);
+        bind.musicVideoInfoArtist.setVisibility(artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);
+        bind.musicVideoPlayerView.setControllerVisibilityListener(
+                (androidx.media3.ui.PlayerView.ControllerVisibilityListener) visibility -> showInfo(visibility == View.VISIBLE));
+    }
+
+    private void showInfo(boolean show) {
+        if (bind == null) return;
+        View info = bind.musicVideoInfo;
+        info.animate().cancel();
+        if (show) {
+            info.setVisibility(View.VISIBLE);
+            info.animate().alpha(1f).setDuration(INFO_FADE_MS).start();
+        } else {
+            info.animate().alpha(0f).setDuration(INFO_FADE_MS).withEndAction(() -> info.setVisibility(View.GONE)).start();
+        }
     }
 
     private void toggleControllerVisibility() {

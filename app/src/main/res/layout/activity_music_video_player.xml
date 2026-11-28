@@ -53,6 +53,48 @@
         tools:alpha="1"
         tools:text="10s" />
 
+    <!-- What is playing, lower left above the time bar, as video apps do. It comes and goes with
+         the controls: a tap shows both and they hide together. Not clickable, so taps pass through. -->
+    <LinearLayout
+        android:id="@+id/music_video_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|bottom"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="96dp"
+        android:layout_marginBottom="104dp"
+        android:alpha="0"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/music_video_info_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_extra_bold"
+            android:letterSpacing="-0.02"
+            android:maxLines="2"
+            android:shadowColor="#99000000"
+            android:shadowRadius="8"
+            android:textColor="@android:color/white"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/music_video_info_artist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:alpha="0.85"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_semi_bold"
+            android:maxLines="1"
+            android:shadowColor="#99000000"
+            android:shadowRadius="8"
+            android:textColor="@android:color/white"
+            android:textSize="15sp" />
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/music_video_progress_bar"
         android:layout_width="wrap_content"
