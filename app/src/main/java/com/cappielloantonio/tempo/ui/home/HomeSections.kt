@@ -29,6 +29,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.media3.session.MediaBrowser
 import androidx.navigation.fragment.findNavController
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.mix.MixKind
+import com.cappielloantonio.tempo.mix.MixStore
 import com.cappielloantonio.tempo.database.AppDatabase
 import com.cappielloantonio.tempo.glide.CustomGlideRequest
 import com.cappielloantonio.tempo.model.PlayCount
@@ -463,22 +465,34 @@ class HomeSections(
         next.setOnClickListener { deck.next() }
         playButton.setOnClickListener { entries.getOrNull(deck.front)?.start?.invoke() }
 
-        observe(vm.getTopPlayedArtists(owner)) { artists ->
-            val top = artists.orEmpty().filter { !it.name.isNullOrBlank() }.take(3)
-            entries = top.mapIndexed { i, a ->
-                val mixName = context.getString(R.string.home_mix_name, a.name)
-                Entry(HomeDeckView.Mix(mixName, context.getString(R.string.home_mix_kind), mixName.replace(' ', '\n'),
-                    context.getString(R.string.home_mix_desc, a.name), mixColors[i % mixColors.size])) {
-                    playWhenReady(vm.getArtistInstantMix(owner, a), mixName)
-                }
-            } + Entry(HomeDeckView.Mix(context.getString(R.string.home_mix_shuffle_name), context.getString(R.string.home_mix_shuffle_kind),
-                context.getString(R.string.home_mix_shuffle_name).replace(' ', '\n'), context.getString(R.string.home_mix_shuffle_desc), mixColors[3])) {
-                playWhenReady(vm.randomShuffleSample, context.getString(R.string.home_mix_shuffle_name))
-            }
-            deck.set(entries.map { it.mix })
-            showFront()
-            s.show(true)
+        val shuffle = Entry(HomeDeckView.Mix(context.getString(R.string.home_mix_shuffle_name), context.getString(R.string.home_mix_shuffle_kind),
+            context.getString(R.string.home_mix_shuffle_name).replace(' ', '\n'), context.getString(R.string.home_mix_shuffle_desc), mixColors[3])) {
+            playWhenReady(vm.randomShuffleSample, context.getString(R.string.home_mix_shuffle_name))
         }
+        s.reload = {
+            background(s, { MixStore.today() }) { mixes ->
+                entries = mixes.mapIndexed { i, mix ->
+                    val (name, kind) = when (mix.kind) {
+                        MixKind.DAILY -> context.getString(R.string.home_daily_mix_name, mix.number) to context.getString(R.string.home_daily_mix_kind)
+                        MixKind.REDISCOVER -> context.getString(R.string.home_rediscover_name, mix.artist) to context.getString(R.string.home_rediscover_kind)
+                        MixKind.DEEP_CUTS -> context.getString(R.string.home_deep_cuts_name) to context.getString(R.string.home_deep_cuts_kind)
+                    }
+                    val desc = when (mix.kind) {
+                        MixKind.REDISCOVER -> context.getString(R.string.home_rediscover_desc, mix.artist)
+                        MixKind.DEEP_CUTS -> context.getString(R.string.home_deep_cuts_desc)
+                        MixKind.DAILY -> context.getString(R.string.home_mix_leads, mix.leads.joinToString(", "))
+                    }
+                    Entry(HomeDeckView.Mix(name, kind, name.replace(' ', '\n'), desc, mixColors[i % 3])) { play(mix.songs.toMutableList().also(MusicUtil::ratingFilter)) }
+                } + shuffle
+                deck.set(entries.map { it.mix })
+                showFront()
+            }
+        }
+        entries = listOf(shuffle)
+        deck.set(entries.map { it.mix })
+        showFront()
+        s.show(true)
+        s.reload()
     }
 
     // §4.4 New releases
