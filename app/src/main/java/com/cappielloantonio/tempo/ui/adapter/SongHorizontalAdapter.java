@@ -462,6 +462,8 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
         }
 
         public void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             int pos = getBindingAdapterPosition();
             Child tappedSong = songs.get(pos);
 
@@ -491,6 +493,7 @@ public class SongHorizontalAdapter extends RecyclerView.Adapter<SongHorizontalAd
 
         /** [full]: the row's ⋯ opens the whole menu; a long-press the quick one. */
         private boolean onMoreClick(boolean full) {
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
             Bundle bundle = new Bundle();
             bundle.putBoolean(com.cappielloantonio.tempo.ui.menu.TrackMenus.FULL, full);
             bundle.putParcelable(Constants.TRACK_OBJECT, songs.get(getBindingAdapterPosition()));

@@ -212,6 +212,8 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
         }
 
         public void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.PLAYLIST_OBJECT, playlists.get(getBindingAdapterPosition()));
 
@@ -223,6 +225,8 @@ public class PlaylistHorizontalAdapter extends RecyclerView.Adapter<PlaylistHori
         }
 
         public boolean onLongClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.PLAYLIST_OBJECT, playlists.get(getBindingAdapterPosition()));
 

@@ -84,6 +84,8 @@ public class MusicDirectoryAdapter extends RecyclerView.Adapter<MusicDirectoryAd
         }
 
         public void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
 
             if (children.get(getBindingAdapterPosition()).isDir()) {
@@ -97,6 +99,8 @@ public class MusicDirectoryAdapter extends RecyclerView.Adapter<MusicDirectoryAd
         }
 
         private boolean onLongClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
             if (!children.get(getBindingAdapterPosition()).isDir()) {
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.TRACK_OBJECT, children.get(getBindingAdapterPosition()));
@@ -110,6 +114,8 @@ public class MusicDirectoryAdapter extends RecyclerView.Adapter<MusicDirectoryAd
         }
 
         public void onPlayClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             if (children.get(getBindingAdapterPosition()).isDir()) {
                 Bundle bundle = new Bundle();
                 bundle.putString(Constants.MUSIC_DIRECTORY_ID, children.get(getBindingAdapterPosition()).getId());

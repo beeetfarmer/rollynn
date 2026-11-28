@@ -124,6 +124,7 @@ public class MusicVideoHorizontalAdapter extends RecyclerView.Adapter<MusicVideo
             art = view.findViewById(row ? R.id.row_cover : R.id.search_card_art);
 
             itemView.setOnClickListener(v -> {
+                if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.MUSIC_VIDEO_OBJECT, videos.get(getBindingAdapterPosition()));
                 click.onMusicVideoClick(bundle);

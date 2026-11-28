@@ -62,12 +62,14 @@ public class ArtistCarouselAdapter extends RecyclerView.Adapter<ArtistCarouselAd
             this.item = item;
 
             itemView.setOnClickListener(v -> {
+                if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.ARTIST_OBJECT, artists.get(getBindingAdapterPosition()));
                 click.onArtistClick(bundle);
             });
 
             itemView.setOnLongClickListener(v -> {
+                if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return true;
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.ARTIST_OBJECT, artists.get(getBindingAdapterPosition()));
                 click.onArtistLongClick(bundle);

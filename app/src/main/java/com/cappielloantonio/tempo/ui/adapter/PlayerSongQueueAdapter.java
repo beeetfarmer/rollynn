@@ -137,6 +137,7 @@ public class PlayerSongQueueAdapter extends RecyclerView.Adapter<PlayerSongQueue
                 try {
                     MediaBrowser mediaBrowser = mediaBrowserListenableFuture.get();
                     int pos = holder.getBindingAdapterPosition();
+                    if (pos == RecyclerView.NO_POSITION) return;
                     Child s = songs.get(pos);
                     if (currentPlayingId != null && currentPlayingId.equals(s.getId())) {
                         if (isPlaying) {
@@ -309,6 +310,8 @@ public class PlayerSongQueueAdapter extends RecyclerView.Adapter<PlayerSongQueue
         }
 
         public void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
             bundle.putParcelableArrayList(Constants.TRACKS_OBJECT, new ArrayList<>(songs));
             bundle.putInt(Constants.ITEM_POSITION, getBindingAdapterPosition());

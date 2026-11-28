@@ -70,6 +70,7 @@ public class MusicVideoCarouselAdapter extends RecyclerView.Adapter<MusicVideoCa
             this.item = item;
 
             itemView.setOnClickListener(v -> {
+                if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.MUSIC_VIDEO_OBJECT, videos.get(getBindingAdapterPosition()));
                 click.onMusicVideoClick(bundle);

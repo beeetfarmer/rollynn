@@ -126,6 +126,8 @@ public class AlbumHorizontalAdapter extends RecyclerView.Adapter<AlbumHorizontal
         }
 
         private void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ALBUM_OBJECT, albums.get(getBindingAdapterPosition()));
 
@@ -133,6 +135,8 @@ public class AlbumHorizontalAdapter extends RecyclerView.Adapter<AlbumHorizontal
         }
 
         private boolean onLongClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.ALBUM_OBJECT, albums.get(getBindingAdapterPosition()));
 

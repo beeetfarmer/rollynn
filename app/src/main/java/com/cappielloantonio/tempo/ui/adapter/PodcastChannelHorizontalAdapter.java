@@ -79,6 +79,8 @@ public class PodcastChannelHorizontalAdapter extends RecyclerView.Adapter<Podcas
         }
 
         private void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.PODCAST_CHANNEL_OBJECT, podcastChannels.get(getBindingAdapterPosition()));
 
@@ -86,6 +88,8 @@ public class PodcastChannelHorizontalAdapter extends RecyclerView.Adapter<Podcas
         }
 
         private boolean onLongClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
             Bundle bundle = new Bundle();
             bundle.putParcelable(Constants.PODCAST_CHANNEL_OBJECT, podcastChannels.get(getBindingAdapterPosition()));
 

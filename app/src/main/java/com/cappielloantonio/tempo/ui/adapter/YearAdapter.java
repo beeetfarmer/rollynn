@@ -64,6 +64,8 @@ public class YearAdapter extends RecyclerView.Adapter<YearAdapter.ViewHolder> {
         }
 
         public void onClick() {
+
+            if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
             Bundle bundle = new Bundle();
             bundle.putString(Constants.MEDIA_BY_YEAR, Constants.MEDIA_BY_YEAR);
             bundle.putInt("year_object", years.get(getBindingAdapterPosition()));
