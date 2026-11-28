@@ -132,6 +132,13 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
     private String lrcGetLyrics;
     private LyricsList lrcGetLyricsList;
     private LyricsList betterLyricsList;
+    /**
+     * Lyrics saved on the phone. Kept apart from the server's: the saved copy is often LRCLIB's
+     * (auto-download keeps whatever answered first), so it only stands in for the server when
+     * no source has live lyrics, such as offline.
+     */
+    private String cachedLyrics;
+    private LyricsList cachedLyricsList;
     private boolean pendingServer;
     private boolean pendingLrcGet;
     private boolean pendingBetter;
@@ -333,6 +340,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
 
                 if (shouldAutoDownloadLyrics() && hasStructuredLyrics(serverLyricsList)) {
                     saveLyricsToCache(media, null, lyricsList);
+                } else {
+                    saveLrcGetIfServerHasNone(media);
                 }
             });
         } else {
@@ -345,6 +354,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
 
                 if (shouldAutoDownloadLyrics() && !TextUtils.isEmpty(lyrics)) {
                     saveLyricsToCache(media, lyrics, null);
+                } else {
+                    saveLrcGetIfServerHasNone(media);
                 }
             });
         }
@@ -358,7 +369,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
             }
             publishLyricsByPreferredSource();
 
-            if (result != null && shouldAutoDownloadLyrics() && !hasAnyServerLyrics()) {
+            // Only keep LRCLIB's copy once the server has answered without lyrics of its own.
+            if (result != null && shouldAutoDownloadLyrics() && !pendingServer && !hasLiveServerLyrics()) {
                 saveLyricsToCache(media, lrcGetLyrics, lrcGetLyricsList);
             }
         });
@@ -495,18 +507,15 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
 
         lyricsCachedLiveData.postValue(true);
 
+        cachedLyricsList = null;
+        cachedLyrics = lyricsCache.getLyrics();
         if (!TextUtils.isEmpty(lyricsCache.getStructuredLyrics())) {
             try {
-                LyricsList cachedList = gson.fromJson(lyricsCache.getStructuredLyrics(), LyricsList.class);
-                serverLyricsList = cachedList;
-                serverLyrics = null;
-            } catch (Exception exception) {
-                serverLyricsList = null;
-                serverLyrics = lyricsCache.getLyrics();
+                cachedLyricsList = gson.fromJson(lyricsCache.getStructuredLyrics(), LyricsList.class);
+                cachedLyrics = null;
+            } catch (Exception ignored) {
+                // Unreadable structured copy: fall back to the plain text.
             }
-        } else {
-            serverLyricsList = null;
-            serverLyrics = lyricsCache.getLyrics();
         }
 
         publishLyricsByPreferredSource();
@@ -519,6 +528,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         lrcGetLyrics = null;
         lrcGetLyricsList = null;
         betterLyricsList = null;
+        cachedLyrics = null;
+        cachedLyricsList = null;
         pendingServer = false;
         pendingLrcGet = false;
         pendingBetter = false;
@@ -573,8 +584,9 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
             case LYRICS_SOURCE_SERVER:
             default:
                 if (hasServer) {
-                    lyricsListLiveData.postValue(serverLyricsList);
-                    lyricsLiveData.postValue(serverLyrics);
+                    boolean live = hasLiveServerLyrics();
+                    lyricsListLiveData.postValue(live ? serverLyricsList : cachedLyricsList);
+                    lyricsLiveData.postValue(live ? serverLyrics : cachedLyrics);
                     return;
                 }
                 break;
@@ -601,7 +613,21 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         return count >= 2;
     }
 
+    /** Server lyrics, or the saved copy standing in for them when no source has live lyrics. */
     private boolean hasAnyServerLyrics() {
+        if (hasLiveServerLyrics()) return true;
+        boolean otherLive = hasAnyLrcGetLyrics() || hasAnyBetterLyrics();
+        return !otherLive && (hasStructuredLyrics(cachedLyricsList) || hasText(cachedLyrics));
+    }
+
+    /** Auto-download keeps LRCLIB's lyrics when the server answered without any (LRCLIB may answer first). */
+    private void saveLrcGetIfServerHasNone(Child media) {
+        if (shouldAutoDownloadLyrics() && !hasLiveServerLyrics() && hasAnyLrcGetLyrics()) {
+            saveLyricsToCache(media, lrcGetLyrics, lrcGetLyricsList);
+        }
+    }
+
+    private boolean hasLiveServerLyrics() {
         return hasStructuredLyrics(serverLyricsList) || hasText(serverLyrics);
     }
 
