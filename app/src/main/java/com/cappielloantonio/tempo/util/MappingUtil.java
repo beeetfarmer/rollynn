@@ -25,14 +25,25 @@ import com.google.common.collect.ImmutableList;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @OptIn(markerClass = UnstableApi.class)
 public class MappingUtil {
+    /**
+     * Maps a whole list, working out what's shared once: which songs are downloaded (one
+     * lookup) and the stream address. Done per song, a long list took seconds to start.
+     */
     public static List<MediaItem> mapMediaItems(List<Child> items) {
-        ArrayList<MediaItem> mediaItems = new ArrayList<>();
+        ArrayList<MediaItem> mediaItems = new ArrayList<>(items.size());
+        if (items.isEmpty()) return mediaItems;
 
-        for (int i = 0; i < items.size(); i++) {
-            mediaItems.add(mapMediaItem(items.get(i)));
+        ArrayList<String> ids = new ArrayList<>(items.size());
+        for (Child item : items) if (item != null && item.getId() != null) ids.add(item.getId());
+        Map<String, String> downloads = new DownloadRepository().getDownloadUris(ids);
+        String streamPrefix = MusicUtil.getStreamUriPrefix(0);
+
+        for (Child item : items) {
+            mediaItems.add(mapMediaItem(item, downloads, streamPrefix));
         }
 
         return mediaItems;
@@ -41,8 +52,12 @@ public class MappingUtil {
     private static final String TAG = "MappingUtil";
 
     public static MediaItem mapMediaItem(Child media) {
+        return mapMediaItems(java.util.Collections.singletonList(media)).get(0);
+    }
+
+    private static MediaItem mapMediaItem(Child media, Map<String, String> downloads, String streamPrefix) {
         try {
-            Uri uri = getUri(media);
+            Uri uri = getUri(media, downloads, streamPrefix);
             String coverArtId = media.getCoverArtId();
             Uri artworkUri = null;
 
@@ -289,25 +304,18 @@ public class MappingUtil {
         return item;
     }
 
-    private static Uri getUri(Child media) {
-        // Check if it's in our local SQL Database
-        DownloadRepository repo = new DownloadRepository();
-        Download localDownload = repo.getDownload(media.getId());
-
-        if (localDownload != null && localDownload.getDownloadUri() != null && !localDownload.getDownloadUri().isEmpty()) {
-            Log.d(TAG, "Playing local file for: " + media.getTitle());
-            return Uri.parse(localDownload.getDownloadUri());
-        }
+    /** The song's saved file if it has one, else a stream from the server. */
+    private static Uri getUri(Child media, Map<String, String> downloads, String streamPrefix) {
+        String local = downloads.get(media.getId());
+        if (local != null) return Uri.parse(local);
 
         // Legacy check for external directory, i think this was broken/buggy
         if (Preferences.getDownloadDirectoryUri() != null) {
-            Uri local = ExternalAudioReader.getUri(media);
-            if (local != null) return local;
+            Uri external = ExternalAudioReader.getUri(media);
+            if (external != null) return external;
         }
 
-        // Fallback to streaming
-        Log.d(TAG, "No local file found. Streaming: " + media.getTitle());
-        return MusicUtil.getStreamUri(media.getId());
+        return Uri.parse(streamPrefix + media.getId());
     }
 
     private static Uri getUri(PodcastEpisode podcastEpisode) {

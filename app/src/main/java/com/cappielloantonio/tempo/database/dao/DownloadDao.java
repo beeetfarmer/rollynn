@@ -24,6 +24,9 @@ public interface DownloadDao {
     @Query("SELECT * FROM download WHERE download_state = 1 ORDER BY rowid DESC")
     LiveData<List<Download>> getAllNewestFirst();
 
+    @Query("SELECT * FROM download WHERE id IN (:ids)")
+    List<Download> getByIds(List<String> ids);
+
     @Query("SELECT * FROM download WHERE id = :id")
     Download getOne(String id);
 

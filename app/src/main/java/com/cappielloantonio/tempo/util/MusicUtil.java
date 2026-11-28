@@ -32,6 +32,14 @@ public class MusicUtil {
     private static final Pattern FORMAT_PATTERN = Pattern.compile("&format=\\w+");
 
     public static Uri getStreamUri(String id, int timeOffset) {
+        return Uri.parse(getStreamUriPrefix(timeOffset) + id);
+    }
+
+    /**
+     * A stream address up to and including "&id=": the server, login, bitrate and format, which
+     * are the same for every song, so a whole queue can work them out once.
+     */
+    public static String getStreamUriPrefix(int timeOffset) {
         Map<String, String> params = App.getSubsonicClientInstance(false).getParams();
 
         StringBuilder uri = new StringBuilder();
@@ -52,22 +60,17 @@ public class MusicUtil {
         if (params.containsKey("c") && params.get("c") != null)
             uri.append("&c=").append(params.get("c"));
 
-        String selectedBitrate = getBitratePreference();
-        String selectedFormat = getTranscodingFormatPreference();
-        Log.i(TAG, "DEBUG: Requesting Format: " + selectedFormat + " at Bitrate: " + selectedBitrate);
-        
-        if (!Preferences.isServerPrioritized())
+        if (!Preferences.isServerPrioritized()) {
             uri.append("&maxBitRate=").append(getBitratePreference());
-        if (!Preferences.isServerPrioritized())
             uri.append("&format=").append(getTranscodingFormatPreference());
+        }
         if (Preferences.askForEstimateContentLength())
             uri.append("&estimateContentLength=true");
         if (timeOffset > 0)
             uri.append("&timeOffset=").append(timeOffset);
 
-        uri.append("&id=").append(id);
-
-        return Uri.parse(uri.toString());
+        uri.append("&id=");
+        return uri.toString();
     }
 
     public static Uri getStreamUri(String id) {

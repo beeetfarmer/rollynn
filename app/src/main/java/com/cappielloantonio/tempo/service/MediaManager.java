@@ -54,6 +54,12 @@ public class MediaManager {
     private static int lastPlayNextInsertedIndex = -1;
 
     private static final ExecutorService backgroundExecutor = Executors.newSingleThreadExecutor();
+
+    /** Waits for queued background work, such as a queue being mapped. */
+    @androidx.annotation.VisibleForTesting
+    public static void awaitBackground() throws Exception {
+        backgroundExecutor.submit(() -> { }).get();
+    }
     private static final MutableLiveData<String> scrobbledSongId = new MutableLiveData<>();
     private static final AtomicLong scrobbleVersion = new AtomicLong(0);
     private static final Map<String, Integer> playCountIncrements = new ConcurrentHashMap<>();
@@ -245,8 +251,9 @@ public class MediaManager {
                 try {
                     if (mediaBrowserListenableFuture.isDone()) {
                         final MediaBrowser browser = mediaBrowserListenableFuture.get();
+                        // Mapping a long list reads the downloads table, so it stays off the main thread.
+                        backgroundExecutor.execute(() -> {
                         final List<MediaItem> items = MappingUtil.mapMediaItems(media);
-                        
                         new Handler(Looper.getMainLooper()).post(() -> {
                             justStarted.set(true);
                             browser.setMediaItems(items, startIndex, 0);
@@ -269,10 +276,7 @@ public class MediaManager {
                             
                             browser.addListener(timelineListener);
                         });
-
-                        backgroundExecutor.execute(() -> {
-                            Log.d(TAG, "Background: enqueuing to database");
-                            enqueueDatabase(media, true, 0);
+                        enqueueDatabase(media, true, 0);
                         });
                     }
                 } catch (ExecutionException | InterruptedException e) {

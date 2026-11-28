@@ -316,6 +316,7 @@ class MediaManagerTest {
         MediaManager.justStarted.set(false)
 
         MediaManager.startQueue(future, songs("a", "b", "c"), 1)
+        MediaManager.awaitBackground()
         settle()
 
         verify(browser).setMediaItems(anyList(), eq(1), eq(0L))
@@ -336,6 +337,7 @@ class MediaManagerTest {
         `when`(browser.mediaItemCount).thenReturn(1)
 
         MediaManager.startQueue(future, songs("a", "b", "c"), 2)
+        MediaManager.awaitBackground()
         settle()
 
         val listener = ArgumentCaptor.forClass(Player.Listener::class.java)

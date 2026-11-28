@@ -36,6 +36,41 @@ public class DownloadRepository {
         return getDownloads.getDownloads();
     }
 
+    /** SQLite's oldest limit on query variables, comfortably under. */
+    private static final int IDS_PER_QUERY = 500;
+
+    /**
+     * The saved file of each of {@code ids} that has one, by id: one lookup for a whole list,
+     * where asking per song started a thread each time.
+     */
+    public java.util.Map<String, String> getDownloadUris(List<String> ids) {
+        java.util.Map<String, String> uris = new java.util.HashMap<>();
+        if (ids.isEmpty()) return uris;
+        Runnable query = () -> {
+            for (int from = 0; from < ids.size(); from += IDS_PER_QUERY) {
+                List<String> chunk = ids.subList(from, Math.min(ids.size(), from + IDS_PER_QUERY));
+                for (Download download : downloadDao.getByIds(chunk)) {
+                    if (download.getDownloadUri() != null && !download.getDownloadUri().isEmpty()) {
+                        uris.put(download.getId(), download.getDownloadUri());
+                    }
+                }
+            }
+        };
+        // Room refuses the main thread; elsewhere there's no need for another one.
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+            Thread thread = new Thread(query);
+            thread.start();
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        } else {
+            query.run();
+        }
+        return uris;
+    }
+
     public Download getDownload(String id) {
         Download download = null;
 

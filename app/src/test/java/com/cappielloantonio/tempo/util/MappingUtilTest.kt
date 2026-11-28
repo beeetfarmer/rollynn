@@ -239,4 +239,67 @@ class MappingUtilTest {
 
         assertNull(item.mediaMetadata.artworkUri)
     }
+
+    // A whole queue at once
+
+    @Test
+    fun aQueueUsesSavedFilesForDownloadedSongsAndStreamsTheRest() {
+        db.downloadDao().insert(Download("s2", downloadUri = "file:///music/s2.flac"))
+        db.downloadDao().insert(Download("s3", downloadUri = ""))
+
+        val items = MappingUtil.mapMediaItems(listOf(Child("s1"), Child("s2"), Child("s3")))
+
+        assertEquals(listOf("s1", "s2", "s3"), items.map { it.mediaId })
+        assertTrue(uri(items[0]).startsWith("http://server/stream") && uri(items[0]).endsWith("&id=s1"))
+        assertEquals("file:///music/s2.flac", uri(items[1]))
+        assertTrue("an empty saved path still streams", uri(items[2]).endsWith("&id=s3"))
+    }
+
+    @Test
+    fun everyStreamInAQueueSharesOneAddress() {
+        val items = MappingUtil.mapMediaItems((1..5).map { Child("s$it") })
+        val prefixes = items.map { uri(it).substringBefore("&id=") }.toSet()
+        assertEquals(1, prefixes.size)
+        assertEquals(MusicUtil.getStreamUriPrefix(0), prefixes.single() + "&id=")
+    }
+
+    @Test
+    fun aQueueLongerThanOneLookupFindsEveryDownload() {
+        val songs = (1..1200).map { Child("s$it") }
+        listOf("s1", "s600", "s1200").forEach { db.downloadDao().insert(Download(it, downloadUri = "file:///music/$it.flac")) }
+
+        val items = MappingUtil.mapMediaItems(songs)
+
+        assertEquals(1200, items.size)
+        assertEquals("file:///music/s1.flac", uri(items[0]))
+        assertEquals("file:///music/s600.flac", uri(items[599]))
+        assertEquals("file:///music/s1200.flac", uri(items[1199]))
+        assertTrue(uri(items[1]).endsWith("&id=s2"))
+    }
+
+    @Test
+    fun mappingOneSongGivesTheSameAsInAQueue() {
+        db.downloadDao().insert(Download("s9", downloadUri = "file:///music/s9.flac"))
+        assertEquals(uri(MappingUtil.mapMediaItems(listOf(Child("s9")))[0]), uri(MappingUtil.mapMediaItem(Child("s9"))))
+        assertEquals(MusicUtil.getStreamUri("s1").toString(), uri(MappingUtil.mapMediaItem(Child("s1"))))
+    }
+
+    @Test
+    fun anEmptyQueueMapsToNothing() {
+        assertTrue(MappingUtil.mapMediaItems(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun theDownloadLookupSkipsUnsavedSongs() {
+        db.downloadDao().insert(Download("a", downloadUri = "file:///a.mp3"))
+        db.downloadDao().insert(Download("b", downloadUri = null))
+        val uris = com.cappielloantonio.tempo.repository.DownloadRepository().getDownloadUris(listOf("a", "b", "c"))
+        assertEquals(mapOf("a" to "file:///a.mp3"), uris)
+    }
+
+    @Test
+    fun aTimeOffsetGoesBeforeTheId() {
+        val uri = MusicUtil.getStreamUri("s1", 42).toString()
+        assertTrue(uri.endsWith("&timeOffset=42&id=s1"))
+    }
 }
