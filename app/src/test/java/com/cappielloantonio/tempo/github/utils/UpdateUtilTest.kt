@@ -37,7 +37,7 @@ class UpdateUtilTest {
     fun differentLengthsCompareAsIfPaddedWithZeros() {
         assertFalse(UpdateUtil.isNewer("v0.7", "v0.7.0"))
         assertFalse(UpdateUtil.isNewer("v0.7.0", "v0.7"))
-        assertTrue(UpdateUtil.isNewer("v0.7.1", "v0.7"))
+        assertTrue(UpdateUtil.isNewer("v0.6.1", "v0.6"))
         assertTrue(UpdateUtil.isNewer("v0.8", "v0.7.5"))
     }
 
