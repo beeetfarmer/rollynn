@@ -63,7 +63,7 @@ class MadeForYouTest {
 
     @After
     fun tearDown() {
-        MixStore.testSource = null
+        MixStore.testSource = AppTestEnv.NoMixes
         MixStore.clear()
         Preferences.setHomeSectorList(null)
         HomeLayout.reload()

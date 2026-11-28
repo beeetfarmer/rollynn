@@ -59,6 +59,24 @@ object AppTestEnv {
         NetworkUtil.setServerReachable(true)
         // Starting MainActivity would otherwise ask the real GitHub for a newer release.
         App.getInstance().preferences.edit().putBoolean("github_update_check", false).commit()
+        // Home would otherwise build Made for you in the background against the mock server,
+        // whose deep stubs aren't thread-safe; tests of the mixes set their own source.
+        com.cappielloantonio.tempo.mix.MixStore.testSource = NoMixes
+        com.cappielloantonio.tempo.mix.MixStore.clear()
+    }
+
+    /** A library with nothing to build mixes from. */
+    object NoMixes : com.cappielloantonio.tempo.mix.MixSource {
+        override fun recentPlays(now: Long) = emptyList<com.cappielloantonio.tempo.mix.Play>()
+        override fun lifetimeArtists() = emptyList<com.cappielloantonio.tempo.mix.LifetimeArtist>()
+        override fun likedSongs() = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
+        override fun topSongs(artistName: String, count: Int) = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
+        override fun artistSongs(artistId: String, albums: Int) = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
+        override fun useAudioMuse() = false
+        override fun audioMuseSimilarArtists(artistId: String, count: Int): List<Pair<String, String>>? = null
+        override fun serverSimilarSongs(artistId: String, count: Int) = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
+        override fun genreSongs(genre: String, count: Int) = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
+        override fun randomSongs(count: Int) = emptyList<com.cappielloantonio.tempo.subsonic.models.Child>()
     }
 
     fun uninstall() {
