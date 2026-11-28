@@ -14,14 +14,17 @@ import java.util.TimeZone
 // This adapter handles Date objects, returning null if the JSON string is empty or unparsable.
 class EmptyDateTypeAdapter : JsonDeserializer<Date> {
 
-    // Define the date formats expected from the Subsonic server.
-    private val dateFormats: List<SimpleDateFormat> = listOf(
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") },
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") },
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US),
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-    )
+    // The date formats expected from the Subsonic server. SimpleDateFormat isn't thread-safe and
+    // one adapter reads every response, several at once, so each thread gets its own set.
+    private val formats = ThreadLocal.withInitial {
+        listOf(
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") },
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") },
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US),
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        )
+    }
 
     // SSS would read every fractional digit as milliseconds, and Go servers send up to nine.
     private val fraction = Regex("\\.(\\d+)")
@@ -34,7 +37,7 @@ class EmptyDateTypeAdapter : JsonDeserializer<Date> {
             return null
         }
 
-        for (format in dateFormats) {
+        for (format in formats.get()!!) {
             try {
                 return format.parse(jsonString)
             } catch (e: ParseException) {

@@ -17,6 +17,21 @@ class EmptyDateTypeAdapterTest {
 
     private fun date(iso: String) = Date.from(Instant.parse(iso))
 
+    /** One adapter reads every server response, several at once on OkHttp's threads. */
+    @Test
+    fun manyThreadsCanReadDatesAtOnce() {
+        val dates = (0 until 8).map { t -> (0 until 400).map { i -> "20${10 + t}-0${1 + i % 9}-1${i % 10}T0${i % 10}:1${t}:2${i % 10}.${100 + i}Z" } }
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(8)
+        val start = java.util.concurrent.CountDownLatch(1)
+        val results = dates.map { list -> pool.submit<List<Date?>> { start.await(); list.map(::parse) } }
+        start.countDown()
+        try {
+            dates.zip(results).forEach { (list, result) -> assertEquals(list.map(::date), result.get()) }
+        } finally {
+            pool.shutdown()
+        }
+    }
+
     @Test
     fun parsesMilliseconds() {
         assertEquals(date("2024-01-02T03:04:05.678Z"), parse("2024-01-02T03:04:05.678Z"))
