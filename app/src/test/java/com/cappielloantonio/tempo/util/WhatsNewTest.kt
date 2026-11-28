@@ -82,11 +82,11 @@ class WhatsNewTest {
         val text = WhatsNew.read(App.getContext(), com.cappielloantonio.tempo.BuildConfig.VERSION_NAME)
 
         assertTrue("add app/src/main/assets/changelog/<versionName>.txt", !text.isNullOrBlank())
-        // Section headings (Added, Changed, Fixed), each followed by its bullets.
+        // Sections (such as "Search" or "Fixes"), each a plain heading followed by its bullets.
         val sections = text!!.split(Regex("\n\\s*\n"))
         for (section in sections) {
             val lines = section.lines()
-            assertTrue("heading: ${lines[0]}", lines[0] in setOf("Added", "Changed", "Fixed"))
+            assertTrue("heading: ${lines[0]}", lines[0].isNotBlank() && !lines[0].startsWith("•"))
             assertTrue(lines.size > 1)
             assertTrue(lines.drop(1).all { it.startsWith("• ") })
         }

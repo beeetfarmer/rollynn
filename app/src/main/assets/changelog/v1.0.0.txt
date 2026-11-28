@@ -1,32 +1,39 @@
-Added
-• Redesigned Search tab: recent searches and browse categories before you type, and results that update as you type.
-• Search results open on Top Results, with the best match in a card you can play straight away, then songs, artists, albums and music videos.
+A new look
+• The whole app has one new design: big titles, rounded covers, pill filters and floating menus, from Home, Library and Search to playlists, albums, artists, Downloads, Genres, music folders, podcasts, radio, the equalizer, dialogs and the server list.
+• Library covers are rounded squares and music videos rounded rectangles.
+• The Library, Downloads and Settings headers scroll away as you scroll down, as on Home.
+
+Search
+• Recent searches and browse categories before you type, and results that update as you type.
+• Results open on Top Results, with the best match in a card you can play straight away, then songs, artists, albums and music videos.
 • Filter pills to see only songs, artists, albums or music videos; long lists keep loading as you scroll.
-• Artists, albums and music videos you open from search show up in your recent searches, and each can be removed or cleared.
-• Voice search, when your phone has speech recognition.
-• Explicit songs are marked in search results, when your server reports it.
-• Redesigned Home, Library, Playlists, Albums, Artists and Downloads in one look, with big titles, rounded covers and pill filters.
+• Artists, albums and music videos you open show up in your recent searches, and each can be removed or cleared.
+• Voice search, when your phone has a voice input app.
+
+Home
+• Made for you has new mixes every day: three Daily Mixes around the artists you've been playing lately, Rediscover for an old favourite, and Deep Cuts of songs you've never played. Similar artists come from AudioMuse-AI or your server, following your similar artists setting.
+• Recent plays and artist play counts come from Navidrome, and the app keeps a log of the songs you play.
+• Your top songs and Best of wait until enough plays are logged, say when this phone started counting, and show the real number of songs.
+• Discovery shows a different artist each time.
+• The Liked Songs tile counts all your liked songs, not just 20.
+
+Library and playlists
 • Liked Songs and playlist pages with Play and Shuffle, find, and sorting; edit a playlist on a page of its own.
 • The Add to Playlist screen, with every playlist and folder, and pinned playlist folders.
 • Every See all page has find, sort pills and a choice of list or grid; long titles wrap instead of being cut off.
-• Music videos: search, an artist filter you can search, and the title and artist on screen when you tap a full-screen video.
-• Recent plays and artist play counts from Navidrome, and a local log of the songs you've played.
-• Made for you has new mixes every day: three Daily Mixes around the artists you've been playing lately, Rediscover for an old favourite, and Deep Cuts of songs you've never played. Similar artists come from AudioMuse-AI or your server, following your similar artists setting.
+• Explicit songs are marked, when your server reports it.
 
-Changed
+Music videos
+• Search, an artist filter you can search, and the title and artist on screen when you tap a full-screen video.
+
+Playback and lyrics
 • Songs start playing straight away when tapped, even in long lists.
-• Lyrics without word timings now light up a whole line at a time instead of guessing each word, so they stay in sync.
-• The Library, Downloads and Settings headers now scroll away as you scroll down, as on Home.
-• Menus, dialogs, the equalizer, Genres, music folders, podcasts, radio and the server list now match the new design.
+• Lyrics start at the top of the page instead of halfway down, and scroll up once the song reaches them.
+• Lyrics without word timings light up a whole line at a time instead of guessing each word, so they stay in sync.
 • Lyric translations are set apart from romanization.
-• Library covers are rounded squares and music videos rounded rectangles, as on Home.
 
-Fixed
+Fixes
 • A slow server is no longer called unreachable.
 • Album pages open on their own album, and Home goes back to the same spot.
 • Cover headers no longer flash a blank block, and the now playing art stays until the next song's is ready.
-• Discovery shows a different artist each time.
-• Icons stay visible in dark mode.
-• The Liked Songs tile on Home counts all your liked songs, not just 20.
-• Lyrics start at the top of the page instead of halfway down, and scroll up once the song reaches them.
-• Your top songs and Best of wait until enough plays are logged, say when this phone started counting, and show the real number of songs.
+• Icons stay visible in dark mode in settings
