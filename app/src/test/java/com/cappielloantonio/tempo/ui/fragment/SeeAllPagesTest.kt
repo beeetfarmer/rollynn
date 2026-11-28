@@ -284,14 +284,13 @@ class SeeAllPagesTest {
     // Music videos
 
     @Test
-    fun musicVideosHaveTheSharedHeaderWithServerSortPillsAndNoFind() {
+    fun musicVideosHaveTheSharedHeaderWithServerSortPills() {
         com.cappielloantonio.tempo.util.Preferences.setMusicVideoCatalogueSort(com.cappielloantonio.tempo.util.Preferences.MUSIC_VIDEO_SORT_ALPHABETICAL)
         open(R.id.musicVideoCatalogueFragment, from = R.id.libraryFragment)
         assertEquals("Library", text(R.id.library_back))
         assertEquals("Music Videos", text(R.id.library_title))
         assertEquals(listOf("Date added", "Alphabetically"), pills().map { it.text.toString() })
         assertTrue("the stored sort is ticked", pills()[1].isChecked)
-        assertFalse("the server sorts a library too big to hold, so there is no find", view<View>(R.id.library_find).isShown)
         assertFalse(view<View>(R.id.page_play).isShown)
         assertEquals(2, (view<RecyclerView>(R.id.see_all_list).layoutManager as GridLayoutManager).spanCount)
     }

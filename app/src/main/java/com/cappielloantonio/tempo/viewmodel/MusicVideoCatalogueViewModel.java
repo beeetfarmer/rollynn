@@ -28,9 +28,18 @@ public class MusicVideoCatalogueViewModel extends AndroidViewModel {
         popinnRepository = new PopinnRepository();
     }
 
+    /** The artist the list is narrowed to, or null for every artist. */
+    public String artistId;
+
+    /** The title being searched for; empty shows everything. */
+    public String query = "";
+
     public LiveData<PopinnVideoResult> loadPage(int skip) {
-        return popinnRepository.getVideoCataloguePage(skip, PAGE_SIZE, sortColumn(), sortOrder());
+        return popinnRepository.getVideoCataloguePage(skip, PAGE_SIZE, sortColumn(), sortOrder(), artistId, query);
     }
+
+    /** The picked artist's name, for the filter pill. */
+    public String artistName;
 
     public boolean hasMore(int loadedCount) {
         return total < 0 || loadedCount < total;

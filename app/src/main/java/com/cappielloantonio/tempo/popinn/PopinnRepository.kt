@@ -185,11 +185,14 @@ class PopinnRepository {
      * Paged rather than fetched whole: the server caps a request at 200 items,
      * and a library of any size would not fit in memory anyway.
      */
+    @JvmOverloads
     fun getVideoCataloguePage(
         skip: Int,
         limit: Int,
         sortBy: String,
-        sortOrder: String
+        sortOrder: String,
+        artistId: String? = null,
+        search: String? = null
     ): LiveData<PopinnVideoResult> {
         val result = MutableLiveData<PopinnVideoResult>()
 
@@ -199,7 +202,33 @@ class PopinnRepository {
             return result
         }
 
-        fetchVideos(api, null, skip, limit, result, sortBy, sortOrder)
+        fetchVideos(api, artistId, skip, limit, result, sortBy, sortOrder, search?.trim()?.ifEmpty { null })
+        return result
+    }
+
+    /** Every artist with videos, A to Z, for the Music Videos page's artist filter; empty when there is no server. */
+    /**
+     * Artists for the video artist picker: those matching [query], most videos first, at most
+     * [shown]. The server can't sort artists, so an empty [query] asks for one page of
+     * [fetched] and keeps the top of it; a search asks for just [shown].
+     */
+    fun searchVideoArtists(query: String, fetched: Int, shown: Int): LiveData<List<PopinnArtist>> {
+        val result = MutableLiveData<List<PopinnArtist>>()
+        val api = PopinnClient.getApi()
+        if (api == null) {
+            result.value = emptyList()
+            return result
+        }
+        api.searchArtists(query, fetched.coerceIn(1, PopinnClient.MAX_PAGE_SIZE)).enqueue(object : Callback<List<PopinnArtist>> {
+            override fun onResponse(call: Call<List<PopinnArtist>>, response: Response<List<PopinnArtist>>) {
+                result.postValue(pickerArtists(if (response.isSuccessful) response.body() else null, shown))
+            }
+
+            override fun onFailure(call: Call<List<PopinnArtist>>, t: Throwable) {
+                Log.w(TAG, "Artist search failed", t)
+                result.postValue(emptyList())
+            }
+        })
         return result
     }
 
@@ -424,11 +453,12 @@ class PopinnRepository {
         limit: Int,
         result: MutableLiveData<PopinnVideoResult>,
         sortBy: String = PopinnClient.SORT_LATEST,
-        sortOrder: String = PopinnClient.SORT_ORDER_DESC
+        sortOrder: String = PopinnClient.SORT_ORDER_DESC,
+        search: String? = null
     ) {
         api.getVideos(
             artistId,
-            null,
+            search,
             sortBy,
             sortOrder,
             skip,
@@ -470,6 +500,13 @@ class PopinnRepository {
 }
 
 /** A page of an artist's videos, plus the id needed to ask for more. */
+/** Artists with a name, A to Z ignoring case. */
+/** Named artists with videos, most videos first (then A–Z), at most [limit]. */
+fun pickerArtists(artists: List<PopinnArtist>?, limit: Int): List<PopinnArtist> =
+    artists.orEmpty().filter { !it.id.isNullOrBlank() && !it.name.isNullOrBlank() && it.videoCount > 0 }
+        .sortedWith(compareByDescending<PopinnArtist> { it.videoCount }.thenBy { it.name!!.lowercase() })
+        .take(limit)
+
 data class PopinnVideoResult(
     val artistId: String?,
     val videos: List<PopinnVideo>,

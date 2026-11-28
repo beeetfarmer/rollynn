@@ -59,9 +59,15 @@ object PopinnClient {
                 !Preferences.getPopinnPassword().isNullOrBlank()
     }
 
+    /** Stands in for the server in tests. */
+    @androidx.annotation.VisibleForTesting
+    @JvmStatic
+    var testApi: PopinnApi? = null
+
     @JvmStatic
     @Synchronized
     fun getApi(): PopinnApi? {
+        testApi?.let { return it }
         val baseUrl = getBaseUrl() ?: return null
 
         if (retrofit == null || builtForUrl != baseUrl) {
