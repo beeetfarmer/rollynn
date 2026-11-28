@@ -440,6 +440,30 @@ class HomeScreenTest {
     }
 
     @Test
+    fun recentlyAddedShowsAlbumAndArtistWithHowLongAgoOnTheCover() {
+        val utc = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val today = utc.format(java.util.Date())
+        val old = utc.format(java.util.Date(System.currentTimeMillis() - 60L * 24 * 3_600_000))
+        org.mockito.Mockito.`when`(AppTestEnv.subsonic.albumSongListClient.getAlbumList2(
+            org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt(),
+            org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any()))
+            .thenAnswerOk("""{"status":"ok","albumList2":{"album":[
+                {"id":"n","name":"Neon Tides","artist":"Halcyon Drive","created":"$today"},
+                {"id":"o","name":"Old Gold","artist":"Mira Vale","created":"$old"}]}}""")
+        start(HomeSection.RECENTLY_ADDED)
+
+        val shown = section(HomeSection.RECENTLY_ADDED)
+        val words = texts(shown)
+        assertTrue(words.toString(), "Neon Tides" in words && "Halcyon Drive" in words)
+        assertTrue(words.toString(), "Old Gold" in words && "Mira Vale" in words)
+        assertEquals("one badge, on the album added today", listOf("Today"), words.filter { it == "Today" || it.endsWith("ago") || it == "Last week" })
+        val badge = find(shown) { it is TextView && it.text == "Today" }!!
+        val cover = badge.parent as ViewGroup
+        assertTrue("the badge sits on the cover", cover.childCount == 2)
+        assertNotNull(find(shown) { it.contentDescription == "Neon Tides, Halcyon Drive, Today" })
+    }
+
+    @Test
     fun draggingARowMovesTheSectionAndHoldsTheSheetStill() {
         start(HomeSection.LAST_PLAYED, HomeSection.HISTORY, HomeSection.RADIO)
         val sheet = openEdit()

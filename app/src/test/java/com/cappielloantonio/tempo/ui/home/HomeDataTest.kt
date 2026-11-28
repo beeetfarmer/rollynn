@@ -97,6 +97,15 @@ class HomeDataTest {
     }
 
     @Test
+    fun theAddedBadgeCoversTwoWeeksThenStops() {
+        assertEquals("Today", HomeData.addedBadge(context, at(27), now))
+        assertEquals("3 days ago", HomeData.addedBadge(context, at(24), now))
+        assertEquals("Last week", HomeData.addedBadge(context, at(14), now))
+        assertEquals(null, HomeData.addedBadge(context, at(13), now))
+        assertEquals(null, HomeData.addedBadge(context, at(2), now))
+    }
+
+    @Test
     fun initialsTakeTheFirstTwoWords() {
         assertEquals("MW", HomeData.initials("Midnight Wolves"))
         assertEquals("AH", HomeData.initials("a-ha hits"))

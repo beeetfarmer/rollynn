@@ -101,6 +101,10 @@ object HomeData {
         }
     }
 
+    /** A Recently added cover's badge: how long ago, for the last two weeks; older albums get none. */
+    fun addedBadge(context: Context, time: Long, now: Long = System.currentTimeMillis()): String? =
+        if (daysAgo(time, now) < 14) added(context, time, now) else null
+
     // History
 
     /** One play of a song, from this device's log or the server's recently played. */

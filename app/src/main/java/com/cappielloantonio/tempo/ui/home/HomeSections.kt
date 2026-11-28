@@ -801,10 +801,11 @@ class HomeSections(
                 val list = albums.orEmpty().take(12)
                 s.show(list.isNotEmpty())
                 list.forEach { a ->
-                    val sub = a.created?.let { HomeData.added(context, it.time) } ?: a.artist
+                    // Album and artist below, and how long ago it was added on the cover.
+                    val badge = a.created?.let { HomeData.addedBadge(context, it.time) }
                     val cover = ui.cover(12).also { ui.load(it, a.coverArtId) }
-                    row.addView(rowCell(a.name, sub, cover).also { cell ->
-                        clickable(cell, listOfNotNull(a.name, sub).joinToString(", "), { navigate(R.id.albumBottomSheetDialog, bundleOf(Constants.ALBUM_OBJECT to a)) }) { openAlbum(a) }
+                    row.addView(rowCell(a.name, a.artist, cover, badge).also { cell ->
+                        clickable(cell, listOfNotNull(a.name, a.artist, badge).joinToString(", "), { navigate(R.id.albumBottomSheetDialog, bundleOf(Constants.ALBUM_OBJECT to a)) }) { openAlbum(a) }
                     })
                 }
             }
