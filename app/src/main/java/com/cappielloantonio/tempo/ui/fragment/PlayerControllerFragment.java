@@ -99,6 +99,7 @@ import com.cappielloantonio.tempo.ui.dialog.TrackInfoDialog;
 import com.cappielloantonio.tempo.ui.fragment.pager.PlayerControllerHorizontalPager;
 import com.cappielloantonio.tempo.util.AssetLinkUtil;
 import com.cappielloantonio.tempo.util.Constants;
+import com.cappielloantonio.tempo.util.MappingUtil;
 import com.cappielloantonio.tempo.util.MusicUtil;
 import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.util.PlayerBackgroundUtil;
@@ -489,8 +490,7 @@ public class PlayerControllerFragment extends Fragment {
 
     private void setMediaControllerListener(MediaBrowser mediaBrowser) {
         setMediaControllerUI(mediaBrowser);
-        setMetadata(mediaBrowser.getMediaMetadata());
-        setMediaInfo(mediaBrowser.getMediaMetadata());
+        showMetadata(mediaBrowser.getMediaMetadata());
 
         mediaBrowser.addListener(new Player.Listener() {
             @Override
@@ -501,8 +501,7 @@ public class PlayerControllerFragment extends Fragment {
             @Override
             public void onMediaMetadataChanged(@NonNull MediaMetadata mediaMetadata) {
                 setMediaControllerUI(mediaBrowser);
-                setMetadata(mediaMetadata);
-                setMediaInfo(mediaMetadata);
+                showMetadata(mediaMetadata);
             }
 
             @Override
@@ -515,6 +514,15 @@ public class PlayerControllerFragment extends Fragment {
                 Preferences.setRepeatMode(repeatMode);
             }
         });
+    }
+
+    /** The playing song's details as last shown, filled in from the server's copy where the queue's lacked them. */
+    private MediaMetadata shownMetadata;
+
+    private void showMetadata(MediaMetadata mediaMetadata) {
+        shownMetadata = MappingUtil.fillMissingDetails(mediaMetadata, playerBottomSheetViewModel.getLiveMedia().getValue());
+        setMetadata(shownMetadata);
+        setMediaInfo(shownMetadata);
     }
 
     private void setMetadata(MediaMetadata mediaMetadata) {
@@ -577,9 +585,10 @@ public class PlayerControllerFragment extends Fragment {
                     }
                     break;
                 case Constants.METADATA_YEAR:
-                    if (mediaMetadata.releaseYear != null) {
+                    // A year of 0 means the server doesn't know it: show none.
+                    if (mediaMetadata.releaseYear != null && mediaMetadata.releaseYear > 0) {
                         yearGenre.set(0, String.valueOf(mediaMetadata.releaseYear));
-                    } else if (mediaMetadata.extras != null && mediaMetadata.extras.containsKey("year")) {
+                    } else if (mediaMetadata.extras != null && mediaMetadata.extras.getInt("year", 0) > 0) {
                         yearGenre.set(0, String.valueOf(mediaMetadata.extras.getInt("year")));
                     } else {
                         yearGenre.set(0, null);
@@ -1066,6 +1075,9 @@ public class PlayerControllerFragment extends Fragment {
     private void initMediaListenable() {
         playerBottomSheetViewModel.getLiveMedia().observe(getViewLifecycleOwner(), media -> {
             updateVideoMatch(media);
+            // The server's copy arrives after the song starts: fill in what the queued copy lacked.
+            MediaMetadata filled = MappingUtil.fillMissingDetails(shownMetadata, media);
+            if (filled != shownMetadata) showMetadata(shownMetadata);
             if (media != null) {
                 ratingViewModel.setSong(media);
                 buttonFavorite.setChecked(media.getStarred() != null);
@@ -1320,7 +1332,7 @@ public class PlayerControllerFragment extends Fragment {
         if (mediaBrowserListenableFuture != null && mediaBrowserListenableFuture.isDone()) {
             try {
                 MediaBrowser browser = mediaBrowserListenableFuture.get();
-                new TrackInfoDialog(browser.getMediaMetadata())
+                new TrackInfoDialog(MappingUtil.fillMissingDetails(browser.getMediaMetadata(), playerBottomSheetViewModel.getLiveMedia().getValue()))
                         .show(activity.getSupportFragmentManager(), null);
             } catch (Exception ignored) {
             }

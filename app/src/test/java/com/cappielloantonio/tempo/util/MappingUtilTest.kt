@@ -79,7 +79,10 @@ class MappingUtilTest {
         val extras = extras(item)
 
         assertEquals(0, item.mediaMetadata.trackNumber)
-        for (key in listOf("track", "year", "duration", "bitrate", "samplingRate", "bitDepth", "userRating", "discNumber")) {
+        assertNull("no year rather than 0", item.mediaMetadata.releaseYear)
+        // No year at all, so the player shows none rather than "0".
+        assertFalse(extras.containsKey("year"))
+        for (key in listOf("track", "duration", "bitrate", "samplingRate", "bitDepth", "userRating", "discNumber")) {
             assertEquals(key, 0, extras.getInt(key, -1))
         }
         for (key in listOf("size", "playCount", "created", "starred", "bookmarkPosition")) {
@@ -301,5 +304,77 @@ class MappingUtilTest {
     fun aTimeOffsetGoesBeforeTheId() {
         val uri = MusicUtil.getStreamUri("s1", 42).toString()
         assertTrue(uri.endsWith("&timeOffset=42&id=s1"))
+    }
+
+    // Filling in a play-log song's missing details from the server's copy
+
+    /** What History and the other play log sections queue: a title, artist, album and cover only. */
+    private fun fromThePlayLog() = MappingUtil.mapMediaItem(Child("s1").apply { title = "Neon Tides"; artist = "Mira Vale" }).mediaMetadata
+
+    private fun fromTheServer(id: String = "s1") = Child(id).apply {
+        title = "Neon Tides"; artist = "Mira Vale"; year = 2021; suffix = "flac"; bitrate = 1011
+        samplingRate = 44100; bitDepth = 16; genre = "Pop"; track = 3; discNumber = 1; size = 31_000_000L; playCount = 12L
+        contentType = "audio/flac"; path = "Mira Vale/Neon Tides.flac"
+    }
+
+    @Test
+    fun aPlayLogSongGetsTheYearFormatAndBitrateFromTheServer() {
+        val filled = MappingUtil.fillMissingDetails(fromThePlayLog(), fromTheServer())
+        val extras = filled.extras!!
+
+        assertEquals(2021, filled.releaseYear)
+        assertEquals(2021, extras.getInt("year"))
+        assertEquals("flac", extras.getString("suffix"))
+        assertEquals(1011, extras.getInt("bitrate"))
+        assertEquals(44100, extras.getInt("samplingRate"))
+        assertEquals(16, extras.getInt("bitDepth"))
+        assertEquals("Pop", extras.getString("genre"))
+        assertEquals("Pop", filled.genre.toString())
+        assertEquals(3, extras.getInt("track"))
+        assertEquals(31_000_000L, extras.getLong("size"))
+        assertEquals(12L, extras.getLong("playCount"))
+        assertEquals("audio/flac", extras.getString("contentType"))
+        assertEquals("Mira Vale/Neon Tides.flac", extras.getString("path"))
+        assertEquals("Neon Tides", filled.title.toString())
+    }
+
+    @Test
+    fun whatTheQueuedSongAlreadyHasIsKept() {
+        val queued = MappingUtil.mapMediaItem(Child("s1").apply { year = 1999; suffix = "mp3"; bitrate = 320 }).mediaMetadata
+        val filled = MappingUtil.fillMissingDetails(queued, fromTheServer())
+
+        assertEquals(1999, filled.extras!!.getInt("year"))
+        assertEquals("mp3", filled.extras!!.getString("suffix"))
+        assertEquals(320, filled.extras!!.getInt("bitrate"))
+        assertEquals("the gaps are still filled", 44100, filled.extras!!.getInt("samplingRate"))
+    }
+
+    @Test
+    fun anotherSongsDetailsAreNeverUsed() {
+        val queued = fromThePlayLog()
+        assertTrue(MappingUtil.fillMissingDetails(queued, fromTheServer("s2")) === queued)
+    }
+
+    @Test
+    fun nothingToAddGivesTheSameMetadataBack() {
+        val full = MappingUtil.mapMediaItem(fromTheServer()).mediaMetadata
+        assertTrue(MappingUtil.fillMissingDetails(full, fromTheServer()) === full)
+    }
+
+    @Test
+    fun noServerCopyOrNoMetadataIsLeftAlone() {
+        val queued = fromThePlayLog()
+        assertTrue(MappingUtil.fillMissingDetails(queued, null) === queued)
+        assertNull(MappingUtil.fillMissingDetails(null, fromTheServer()))
+        val bare = MediaMetadata.Builder().setTitle("No extras").build()
+        assertTrue(MappingUtil.fillMissingDetails(bare, fromTheServer()) === bare)
+    }
+
+    @Test
+    fun theQueuedCopyIsNotChanged() {
+        val queued = fromThePlayLog()
+        MappingUtil.fillMissingDetails(queued, fromTheServer())
+        assertFalse(queued.extras!!.containsKey("year"))
+        assertNull(queued.extras!!.getString("suffix"))
     }
 }

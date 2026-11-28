@@ -75,7 +75,8 @@ public class MappingUtil {
             bundle.putString("artist", media.getArtist());
 
             bundle.putInt("track", media.getTrack() != null ? media.getTrack() : 0);
-            bundle.putInt("year", media.getYear() != null ? media.getYear() : 0);
+            // Left out when unknown, so the player shows no year rather than "0".
+            if (media.getYear() != null && media.getYear() > 0) bundle.putInt("year", media.getYear());
             bundle.putString("genre", media.getGenre());
             bundle.putString("coverArtId", coverArtId);
             bundle.putLong("size", media.getSize() != null ? media.getSize() : 0);
@@ -117,7 +118,7 @@ public class MappingUtil {
                                     .setTitle(media.getTitle())
                                     .setTrackNumber(media.getTrack() != null ? media.getTrack() : 0)
                                     .setDiscNumber(media.getDiscNumber() != null ? media.getDiscNumber() : 0)
-                                    .setReleaseYear(media.getYear() != null ? media.getYear() : 0)
+                                    .setReleaseYear(media.getYear() != null && media.getYear() > 0 ? media.getYear() : null)
                                     .setAlbumTitle(media.getAlbum())
                                     .setArtist(media.getArtist())
                                     .setArtworkUri(artworkUri)
@@ -201,7 +202,7 @@ public class MappingUtil {
                                 .setTitle(media.getTitle())
                                 .setTrackNumber(media.getTrack() != null ? media.getTrack() : 0)
                                 .setDiscNumber(media.getDiscNumber() != null ? media.getDiscNumber() : 0)
-                                .setReleaseYear(media.getYear() != null ? media.getYear() : 0)
+                                .setReleaseYear(media.getYear() != null && media.getYear() > 0 ? media.getYear() : null)
                                 .setAlbumTitle(media.getAlbum())
                                 .setArtist(media.getArtist())
                                 .setExtras(bundle)
@@ -282,7 +283,7 @@ public class MappingUtil {
                 .setMediaMetadata(
                         new MediaMetadata.Builder()
                                 .setTitle(podcastEpisode.getTitle())
-                                .setReleaseYear(podcastEpisode.getYear() != null ? podcastEpisode.getYear() : 0)
+                                .setReleaseYear(podcastEpisode.getYear() != null && podcastEpisode.getYear() > 0 ? podcastEpisode.getYear() : null)
                                 .setAlbumTitle(podcastEpisode.getAlbum())
                                 .setArtist(podcastEpisode.getArtist())
                                 .setArtworkUri(artworkUri)
@@ -338,5 +339,43 @@ public class MappingUtil {
             return;
         }
         ExternalAudioReader.getRefreshEvents().observe(owner, event -> onRefresh.run());
+    }
+
+    /**
+     * The playing song's details with any the queued copy lacks filled in from {@code full}, the
+     * server's copy. Songs queued from the play log (History, Flashback, Your top songs, Best of)
+     * carry only title, artist, album and cover, so the player would show no year, format or
+     * bitrate. Returns {@code metadata} itself when {@code full} is another song or adds nothing.
+     */
+    public static MediaMetadata fillMissingDetails(MediaMetadata metadata, Child full) {
+        if (metadata == null || full == null || metadata.extras == null
+                || !java.util.Objects.equals(metadata.extras.getString("id"), full.getId())) return metadata;
+        Bundle extras = new Bundle(metadata.extras);
+        boolean changed = false;
+        Integer year = full.getYear();
+        if (extras.getInt("year", 0) <= 0 && year != null && year > 0) { extras.putInt("year", year); changed = true; }
+        if (android.text.TextUtils.isEmpty(extras.getString("suffix")) && !android.text.TextUtils.isEmpty(full.getSuffix())) { extras.putString("suffix", full.getSuffix()); changed = true; }
+        if (android.text.TextUtils.isEmpty(extras.getString("genre")) && !android.text.TextUtils.isEmpty(full.getGenre())) { extras.putString("genre", full.getGenre()); changed = true; }
+        if (android.text.TextUtils.isEmpty(extras.getString("contentType")) && !android.text.TextUtils.isEmpty(full.getContentType())) { extras.putString("contentType", full.getContentType()); changed = true; }
+        if (android.text.TextUtils.isEmpty(extras.getString("path")) && !android.text.TextUtils.isEmpty(full.getPath())) { extras.putString("path", full.getPath()); changed = true; }
+        changed |= fillInt(extras, "bitrate", full.getBitrate());
+        changed |= fillInt(extras, "samplingRate", full.getSamplingRate());
+        changed |= fillInt(extras, "bitDepth", full.getBitDepth());
+        changed |= fillInt(extras, "track", full.getTrack());
+        changed |= fillInt(extras, "discNumber", full.getDiscNumber());
+        if (extras.getLong("size", 0) == 0 && full.getSize() != null && full.getSize() > 0) { extras.putLong("size", full.getSize()); changed = true; }
+        if (extras.getLong("playCount", 0) == 0 && full.getPlayCount() != null && full.getPlayCount() > 0) { extras.putLong("playCount", full.getPlayCount()); changed = true; }
+        if (!changed) return metadata;
+
+        MediaMetadata.Builder builder = metadata.buildUpon().setExtras(extras);
+        if ((metadata.releaseYear == null || metadata.releaseYear <= 0) && year != null && year > 0) builder.setReleaseYear(year);
+        if (metadata.genre == null && !android.text.TextUtils.isEmpty(full.getGenre())) builder.setGenre(full.getGenre());
+        return builder.build();
+    }
+
+    private static boolean fillInt(Bundle extras, String key, Integer value) {
+        if (extras.getInt(key, 0) != 0 || value == null || value == 0) return false;
+        extras.putInt(key, value);
+        return true;
     }
 }
