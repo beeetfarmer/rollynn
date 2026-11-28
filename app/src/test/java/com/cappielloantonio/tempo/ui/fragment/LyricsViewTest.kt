@@ -232,8 +232,31 @@ class LyricsViewTest {
         frame(13_500)
 
         val anchor = (110 * root.resources.displayMetrics.density).toInt()
-        assertEquals(anchor, list.paddingTop)
         assertEquals(anchor, holder(3).itemView.top)
+    }
+
+    @Test
+    fun theLyricsStartAtTheTopWithNoGapAbove() {
+        showSong()
+
+        frame(0)
+
+        assertEquals(0, list.paddingTop)
+        assertEquals(0, holder(0).itemView.top)
+    }
+
+    @Test
+    fun earlyLinesStayPutUntilTheyReachTheAnchor() {
+        showSong()
+        frame(500)
+        val before = holder(1).itemView.top
+
+        frame(4500)
+
+        val anchor = (110 * root.resources.displayMetrics.density).toInt()
+        assertTrue("line 1 is above the anchor", before < anchor)
+        assertEquals("nothing scrolled", 0, holder(0).itemView.top)
+        assertEquals(before, holder(1).itemView.top)
     }
 
     @Test
@@ -268,7 +291,7 @@ class LyricsViewTest {
         assertEquals("not followed yet", dragged, rows())
 
         idle(PlayerLyricsFragment.RESUME_FOLLOW_MS + 1_500)
-        assertEquals(list.paddingTop, holder(3).itemView.top)
+        assertEquals((110 * root.resources.displayMetrics.density).toInt(), holder(3).itemView.top)
     }
 
     /** Each row on screen, with where its top is. */
@@ -382,12 +405,12 @@ class LyricsViewTest {
     @Test
     fun everyFrameKeepsTheCurrentLineAtTheAnchor() {
         showSong()
-        frame(4500)
+        frame(13_500)
 
         for (g in listOf(0.1f, 0.35f, 0.6f, 0.85f, 1f, 0.5f, 0f)) {
             fragment.applyGrowth(g)
             idle()
-            assertEquals("at $g", anchor, holder(1).itemView.top)
+            assertEquals("at $g", anchor, holder(3).itemView.top)
         }
     }
 
@@ -406,18 +429,18 @@ class LyricsViewTest {
     @Test
     fun goingInAndOutEndsAtTheExactSizes() {
         showSong()
-        frame(4500)
+        frame(13_500)
 
         viewModel.setLyricsImmersive(true)
         idle(1_000)
         assertEquals(sp(36f), line(1).text.textSize, 0.5f)
-        assertEquals(anchor, holder(1).itemView.top)
+        assertEquals(anchor, holder(3).itemView.top)
 
         viewModel.setLyricsImmersive(false)
         idle(1_000)
         assertEquals(0f, adapter.growth, 0f)
         assertEquals(sp(31f), line(1).text.textSize, 0.5f)
-        assertEquals(anchor, holder(1).itemView.top)
+        assertEquals(anchor, holder(3).itemView.top)
     }
 
     @Test

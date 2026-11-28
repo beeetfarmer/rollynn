@@ -221,7 +221,9 @@ public class PlayerLyricsFragment extends Fragment {
         list.setLayoutManager(layoutManager);
         list.setAdapter(adapter);
         list.setItemAnimator(null);
-        list.setPadding(list.getPaddingLeft(), dp(ANCHOR_DP), list.getPaddingRight(), 0);
+        // No room above the first line: the lyrics start at the top and stay put until the
+        // current line reaches the anchor, then scroll up to keep it there.
+        list.setPadding(list.getPaddingLeft(), 0, list.getPaddingRight(), 0);
         // Room below the last line, so it can still reach the anchor. The first layout runs
         // without it, which leaves the current line short of the anchor, so place it again.
         list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -275,7 +277,7 @@ public class PlayerLyricsFragment extends Fragment {
         handler.removeCallbacks(resumeFollow);
         userScrolling = false;
         adapter.setCurrent(index);
-        layoutManager.scrollToPositionWithOffset(index, 0);
+        layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP));
     }
 
     // Playback following
@@ -333,21 +335,24 @@ public class PlayerLyricsFragment extends Fragment {
         boolean near = first != RecyclerView.NO_POSITION
                 && index >= first - MAX_SMOOTH_DISTANCE && index <= last + MAX_SMOOTH_DISTANCE;
         if (!smooth || reduceMotion || !near) {
-            layoutManager.scrollToPositionWithOffset(index, 0);
+            layoutManager.scrollToPositionWithOffset(index, dp(ANCHOR_DP));
             return;
         }
-        AnchorScroller scroller = new AnchorScroller(requireContext());
+        AnchorScroller scroller = new AnchorScroller(requireContext(), dp(ANCHOR_DP));
         scroller.setTargetPosition(index);
         layoutManager.startSmoothScroll(scroller);
     }
 
-    /** Scrolls a line's top to the anchor (the list's top padding) with a strong ease-out. */
+    /** Scrolls a line's top to the anchor with a strong ease-out (no further than the list's top). */
     private static class AnchorScroller extends LinearSmoothScroller {
         private static final android.view.animation.Interpolator EASE =
                 new android.view.animation.PathInterpolator(0.22f, 1f, 0.36f, 1f);
 
-        AnchorScroller(Context context) {
+        private final int anchor;
+
+        AnchorScroller(Context context, int anchor) {
             super(context);
+            this.anchor = anchor;
         }
 
         @Override
@@ -362,7 +367,7 @@ public class PlayerLyricsFragment extends Fragment {
 
         @Override
         protected void onTargetFound(@NonNull View targetView, @NonNull RecyclerView.State state, @NonNull Action action) {
-            int dy = calculateDyToMakeVisible(targetView, SNAP_TO_START);
+            int dy = calculateDyToMakeVisible(targetView, SNAP_TO_START) + anchor;
             if (dy != 0) action.update(0, -dy, (int) SCROLL_MS, EASE);
         }
     }
