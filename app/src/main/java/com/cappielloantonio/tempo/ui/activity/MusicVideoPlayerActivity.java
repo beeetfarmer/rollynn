@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.ui.activity;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -116,6 +117,7 @@ public class MusicVideoPlayerActivity extends AppCompatActivity {
         goFullscreen();
         initSeekGestures();
         initInfoOverlay();
+        bind.musicVideoRotate.setOnClickListener(v -> toggleOrientation());
         // Lets the user turn side-loaded and embedded subtitle tracks on and off.
         bind.musicVideoPlayerView.setShowSubtitleButton(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -166,12 +168,22 @@ public class MusicVideoPlayerActivity extends AppCompatActivity {
         bind.musicVideoInfoArtist.setText(artist);
         bind.musicVideoInfoArtist.setVisibility(artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);
         bind.musicVideoPlayerView.setControllerVisibilityListener(
-                (androidx.media3.ui.PlayerView.ControllerVisibilityListener) visibility -> showInfo(visibility == View.VISIBLE));
+                (androidx.media3.ui.PlayerView.ControllerVisibilityListener) visibility -> {
+                    if (bind == null) return;
+                    boolean shown = visibility == View.VISIBLE;
+                    fade(bind.musicVideoInfo, shown);
+                    fade(bind.musicVideoRotate, shown);
+                });
     }
 
-    private void showInfo(boolean show) {
-        if (bind == null) return;
-        View info = bind.musicVideoInfo;
+    /** Videos open in landscape (set in the manifest); this button turns them to portrait and back. */
+    private void toggleOrientation() {
+        boolean portrait = getRequestedOrientation() == ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+        setRequestedOrientation(portrait ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        bind.musicVideoRotate.setContentDescription(getString(portrait ? R.string.music_video_rotate_portrait : R.string.music_video_rotate_landscape));
+    }
+
+    private void fade(View info, boolean show) {
         info.animate().cancel();
         if (show) {
             info.setVisibility(View.VISIBLE);

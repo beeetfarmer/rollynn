@@ -34,7 +34,7 @@ class MusicVideoInfoOverlayTest {
 
     @After
     fun tearDown() {
-        controller.pause().stop().destroy()
+        if (::controller.isInitialized) controller.pause().stop().destroy()
         AppTestEnv.uninstall()
     }
 
@@ -83,5 +83,45 @@ class MusicVideoInfoOverlayTest {
     fun itDoesNotTakeTaps() {
         val a = start(PopinnVideo(id = "v1", title = "Neon Tides"))
         assertFalse(a.info().isClickable)
+    }
+
+    // Landscape first, with a button for portrait
+
+    private fun MusicVideoPlayerActivity.rotate() = findViewById<android.widget.ImageButton>(R.id.music_video_rotate)
+
+    @Test
+    fun videosOpenInLandscape() {
+        val app = RuntimeEnvironment.getApplication()
+        val info = app.packageManager.getActivityInfo(android.content.ComponentName(app, MusicVideoPlayerActivity::class.java), 0)
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, info.screenOrientation)
+    }
+
+    @Test
+    fun theRotateButtonSwitchesToPortraitAndBack() {
+        val a = start(PopinnVideo(id = "v1", title = "Neon Tides"))
+        assertEquals("Rotate to portrait", a.rotate().contentDescription)
+
+        a.rotate().performClick()
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, a.requestedOrientation)
+        assertEquals("Rotate to landscape", a.rotate().contentDescription)
+
+        a.rotate().performClick()
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, a.requestedOrientation)
+        assertEquals("Rotate to portrait", a.rotate().contentDescription)
+    }
+
+    @Test
+    fun theRotateButtonComesAndGoesWithTheControls() {
+        val a = start(PopinnVideo(id = "v1", title = "Neon Tides"))
+        a.player().hideController()
+        idle()
+        assertEquals(View.GONE, a.rotate().visibility)
+        a.player().showController()
+        idle()
+        assertTrue(a.rotate().isShown)
+        assertEquals(1f, a.rotate().alpha, 0.01f)
+        a.player().hideController()
+        idle()
+        assertEquals(View.GONE, a.rotate().visibility)
     }
 }

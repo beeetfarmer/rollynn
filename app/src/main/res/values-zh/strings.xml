@@ -1271,6 +1271,8 @@
     <string name="download_group_by_genre">按流派分组</string>
     <string name="download_group_by_year">按年份分组</string>
     <string name="music_video_no_match">没有匹配的视频。</string>
+    <string name="music_video_rotate_portrait">旋转为竖屏</string>
+    <string name="music_video_rotate_landscape">旋转为横屏</string>
     <string name="home_flashback_one_year">一年前的这一周</string>
     <string name="home_flashback_two_years">两年前的这一周</string>
     <string name="home_flashback_subtitle">%1$s。那时你一直在循环这些歌。</string>

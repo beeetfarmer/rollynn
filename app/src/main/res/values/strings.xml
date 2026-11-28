@@ -1295,6 +1295,8 @@
     <string name="download_group_by_genre">Group by genre</string>
     <string name="download_group_by_year">Group by year</string>
     <string name="music_video_no_match">No videos match.</string>
+    <string name="music_video_rotate_portrait">Rotate to portrait</string>
+    <string name="music_video_rotate_landscape">Rotate to landscape</string>
     <string name="home_flashback_one_year">This week, one year ago</string>
     <string name="home_flashback_two_years">This week, two years ago</string>
     <string name="home_flashback_subtitle">%1$s. You had these on repeat.</string>

@@ -67,7 +67,7 @@
             android:name=".ui.activity.MusicVideoPlayerActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:exported="false"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="sensorLandscape"
             android:theme="@style/Theme.MusicVideoPlayer" />
 
         <service
