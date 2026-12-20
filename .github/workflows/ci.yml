@@ -1,0 +1,79 @@
+name: Checks
+
+# Every push to dev or ng-changes, and every pull request into them. release.yml also runs these
+# checks before it builds a release.
+
+on:
+  push:
+    branches: [dev, ng-changes]
+  pull_request:
+    branches: [dev, ng-changes]
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, test, build, dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+      - name: Lint, test and build
+        # Lint fails only on issues not in app/lint-baseline.xml.
+        run: ./gradlew --no-daemon :app:lintDegoogledDebug :app:testDegoogledDebugUnitTest :app:assembleDebug
+      - name: Dependency audit (fail on fixable HIGH or CRITICAL)
+        # Gradle has no lockfile here, so write one for Trivy to read: only what ships in the release APKs.
+        run: |
+          echo 'allprojects { configurations.matching { it.name.endsWith("ReleaseRuntimeClasspath") }.configureEach { resolutionStrategy.activateDependencyLocking() } }' > "$RUNNER_TEMP/lock.gradle"
+          ./gradlew --no-daemon -q --init-script "$RUNNER_TEMP/lock.gradle" :app:dependencies --write-locks > /dev/null
+          curl -sfL -o "$RUNNER_TEMP/trivy.tgz" https://github.com/aquasecurity/trivy/releases/download/v0.74.0/trivy_0.74.0_Linux-64bit.tar.gz
+          echo "2ae6fe3ee734b7fdf11335663e18c75ea12dccc76062f09f164a3b0f8be4371a  $RUNNER_TEMP/trivy.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/trivy.tgz" -C "$RUNNER_TEMP" trivy
+          "$RUNNER_TEMP/trivy" fs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 app/gradle.lockfile
+
+  sast:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/semgrep/semgrep:1.178.0
+      options: --user 0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan
+        run: semgrep scan --metrics off --error --config p/default --config p/kotlin --config p/java
+
+  secrets:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/zricethezav/gitleaks:v8.30.1
+      options: --user 0
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan history
+        run: |
+          git config --global --add safe.directory "$PWD"
+          gitleaks git . --redact --exit-code 1

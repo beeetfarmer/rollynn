@@ -1,0 +1,80 @@
+name: Release
+
+# Push a vX.Y.Z tag on the default branch: run the checks, build the four signed release APKs and
+# publish them as a GitHub release. Needs the secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS
+# and KEY_PASSWORD.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Build and publish
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check the tag is on the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH" || { echo "$TAG is not on $DEFAULT_BRANCH"; exit 1; }
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@d9d69bd53b82c40a04b07db222e699e178d0a04e # v6.5.0
+      - name: Write the signing config
+        # app/build.gradle reads RELEASE_* from local.properties, with the keystore path relative to
+        # the project, so the keystore goes in the workspace (*.jks is gitignored).
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+          test -s release.jks || { echo "Set the KEYSTORE_BASE64 secret"; exit 1; }
+          {
+            printf 'RELEASE_STORE_FILE=release.jks\n'
+            printf 'RELEASE_STORE_PASSWORD=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'RELEASE_KEY_ALIAS=%s\n' "$KEY_ALIAS"
+            printf 'RELEASE_KEY_PASSWORD=%s\n' "$KEY_PASSWORD"
+          } > local.properties
+      - name: Build signed APKs
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Write release notes
+        run: |
+          prev=$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)
+          {
+            echo "## What's Changed"
+            git log --no-merges --format='- %s (%h)' ${prev:+"$prev.."}"$TAG" \
+              | grep -vE '^- ((ci|chore|build|docs|test|style)(\(.*\))?!?: |Set the app version)' || true
+            echo
+            if [ -n "$prev" ]; then echo "**Full Changelog**: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$prev...$TAG"; fi
+          } > "$RUNNER_TEMP/notes.md"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" \
+            app/build/outputs/apk/tempus/release/rollynn-arm64-v8a-release.apk \
+            app/build/outputs/apk/tempus/release/rollynn-armeabi-v7a-release.apk \
+            app/build/outputs/apk/degoogled/release/rollynn-degoogled-arm64-v8a-release.apk \
+            app/build/outputs/apk/degoogled/release/rollynn-degoogled-armeabi-v7a-release.apk
