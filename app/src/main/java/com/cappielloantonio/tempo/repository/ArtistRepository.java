@@ -265,6 +265,7 @@ public class ArtistRepository {
                 });
     }
 
+    /** The artist, or null when the server has none with this id or cannot be reached. */
     public MutableLiveData<ArtistID3> getArtist(String id) {
         MutableLiveData<ArtistID3> artist = new MutableLiveData<>();
 
@@ -276,12 +277,14 @@ public class ArtistRepository {
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().getSubsonicResponse().getArtist() != null) {
                             artist.setValue(response.body().getSubsonicResponse().getArtist());
+                        } else {
+                            artist.setValue(null);
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-
+                        artist.setValue(null);
                     }
                 });
 
