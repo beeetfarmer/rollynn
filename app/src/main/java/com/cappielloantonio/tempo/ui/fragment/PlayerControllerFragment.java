@@ -83,6 +83,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 import com.cappielloantonio.tempo.service.MediaManager;
+import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.dialog.PlaylistChooserDialog;
 
@@ -120,7 +121,7 @@ import java.util.List;
 import java.util.Objects;
 
 @UnstableApi
-public class PlayerControllerFragment extends Fragment {
+public class PlayerControllerFragment extends Fragment implements com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.Listener {
     private static final String TAG = "PlayerCoverFragment";
 
     private InnerFragmentPlayerControllerBinding bind;
@@ -1264,8 +1265,21 @@ public class PlayerControllerFragment extends Fragment {
 
     public void goToArtist() {
         if (!playerBottomSheetViewModel.isMusicPlaying()) return;
-        openPage(playerBottomSheetViewModel.getPlayingArtist(), Constants.ARTIST_OBJECT,
-                R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
+        List<ArtistID3> artists = playerBottomSheetViewModel.getPlayingArtists();
+        if (artists.size() > 1) {
+            com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.showArtists(this, artists);
+        } else {
+            openArtist(playerBottomSheetViewModel.getPlayingArtist());
+        }
+    }
+
+    @Override
+    public void onOptionPicked(@NonNull String requestKey, int index, @Nullable String id) {
+        if (id != null) openArtist(playerBottomSheetViewModel.getArtist(id));
+    }
+
+    private void openArtist(androidx.lifecycle.LiveData<ArtistID3> lookup) {
+        openPage(lookup, Constants.ARTIST_OBJECT, R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
     }
 
     /** Opens the page once its item is loaded. Only the latest tap counts while one is loading. */

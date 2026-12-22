@@ -104,5 +104,9 @@ open class Child(
     @IgnoredOnParcel
     var explicitStatus: String? = null
 
+    /** The credited artists that have a page of their own. */
+    val linkedArtists: List<ArtistID3>
+        get() = artists.orEmpty().filter { !it.id.isNullOrEmpty() && !it.name.isNullOrEmpty() }.distinctBy { it.id }
+
     val isExplicit: Boolean get() = explicitStatus == "explicit"
 }

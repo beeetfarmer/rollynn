@@ -444,6 +444,16 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : artistRepository.getArtist(id);
     }
 
+    /** The artists credited on the playing song; empty until its details are loaded. */
+    public List<ArtistID3> getPlayingArtists() {
+        Child song = getPlayingSong();
+        return song != null ? song.getLinkedArtists() : java.util.Collections.emptyList();
+    }
+
+    public LiveData<ArtistID3> getArtist(String id) {
+        return artistRepository.getArtist(id);
+    }
+
     /**
      * The server's copy of the song playing, or null while the one loaded is still another
      * song's. Its ids are preferred: retagging an album can change them after it was queued.

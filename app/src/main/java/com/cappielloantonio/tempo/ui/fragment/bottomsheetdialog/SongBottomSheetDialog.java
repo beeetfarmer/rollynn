@@ -31,6 +31,7 @@ import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.dialog.RatingDialog;
 import com.cappielloantonio.tempo.ui.dialog.TrackInfoDialog;
+import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet;
 import com.cappielloantonio.tempo.ui.menu.TopToast;
 import com.cappielloantonio.tempo.ui.menu.TrackMenus;
 import com.cappielloantonio.tempo.util.AssetLinkUtil;
@@ -53,7 +54,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 
 @UnstableApi
-public class SongBottomSheetDialog extends BottomSheetDialogFragment implements View.OnClickListener {
+public class SongBottomSheetDialog extends BottomSheetDialogFragment implements View.OnClickListener, OptionPickerSheet.Listener {
     private HomeViewModel homeViewModel;
     private SongBottomSheetViewModel songBottomSheetViewModel;
     private Child song;
@@ -277,15 +278,9 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         goToAlbum.setVisibility(songBottomSheetViewModel.getSong().getAlbumId() != null ? View.VISIBLE : View.GONE);
 
         TextView goToArtist = view.findViewById(R.id.go_to_artist_text_view);
-        goToArtist.setOnClickListener(v -> songBottomSheetViewModel.getArtist().observe(getViewLifecycleOwner(), artist -> {
-            if (artist != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
-                NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
-            } else
-                Toast.makeText(requireContext(), getString(R.string.song_bottom_sheet_error_retrieving_artist), Toast.LENGTH_SHORT).show();
-
-            dismissBottomSheet();
+        goToArtist.setOnClickListener(v -> songBottomSheetViewModel.getArtists().observe(getViewLifecycleOwner(), artists -> {
+            if (artists.size() > 1) OptionPickerSheet.showArtists(this, artists);
+            else openArtist(songBottomSheetViewModel.getSong().getArtistId());
         }));
 
         goToArtist.setVisibility(songBottomSheetViewModel.getSong().getArtistId() != null ? View.VISIBLE : View.GONE);
@@ -368,6 +363,24 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         });
 
         return assetLink;
+    }
+
+    @Override
+    public void onOptionPicked(@NonNull String requestKey, int index, @Nullable String id) {
+        if (id != null) openArtist(id);
+    }
+
+    private void openArtist(String id) {
+        songBottomSheetViewModel.getArtist(id).observe(getViewLifecycleOwner(), artist -> {
+            if (artist != null) {
+                Bundle bundle = new Bundle();
+                bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
+                NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
+            } else
+                Toast.makeText(requireContext(), getString(R.string.song_bottom_sheet_error_retrieving_artist), Toast.LENGTH_SHORT).show();
+
+            dismissBottomSheet();
+        });
     }
 
     private void clearAssetLinkChip(@Nullable Chip chip) {

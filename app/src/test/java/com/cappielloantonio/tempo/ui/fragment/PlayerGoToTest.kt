@@ -5,6 +5,9 @@ import android.content.ComponentName
 import android.os.Looper
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.os.bundleOf
+import androidx.core.view.children
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import com.cappielloantonio.tempo.R
@@ -18,11 +21,14 @@ import com.cappielloantonio.tempo.testutil.thenAnswerHttpError
 import com.cappielloantonio.tempo.testutil.thenAnswerNetworkFailure
 import com.cappielloantonio.tempo.testutil.thenAnswerOk
 import com.cappielloantonio.tempo.ui.activity.MainActivity
+import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog
+import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.NetworkUtil
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -183,5 +189,87 @@ class PlayerGoToTest {
         player.goToAlbum(); player.goToArtist(); settle()
         assertEquals(0, pages(R.id.albumPageFragment) + pages(R.id.artistPageFragment))
         assertNull(toast())
+    }
+
+    // Songs with several artists
+
+    private fun credits(vararg artists: Pair<String?, String>) = artists.map { (id, name) -> ArtistID3(id = id, name = name) }
+
+    private fun picker(host: Fragment = player) = host.childFragmentManager.findFragmentByTag(OptionPickerSheet.PICK_ARTIST) as OptionPickerSheet?
+
+    private fun rows(picker: OptionPickerSheet) = picker.requireView().findViewById<ViewGroup>(R.id.picker_options).children.toList()
+    private fun labels(picker: OptionPickerSheet) = rows(picker).map { it.findViewById<TextView>(R.id.picker_row_label).text.toString() }
+
+    @Test
+    fun aSongWithSeveralArtistsAsksWhichOne() {
+        playing("s1", "al1", "ar1")
+        fetched(Child("s1").apply { artistId = "ar1"; artists = credits("ar1" to "Artist 1", "ar2" to "Artist 2") })
+        player.goToArtist(); settle()
+        assertEquals("nothing opens before the pick", 0, pages(R.id.artistPageFragment))
+        val picker = picker()!!
+        assertEquals("Go to artist", picker.requireView().findViewById<TextView>(R.id.picker_title).text.toString())
+        assertEquals(listOf("Artist 1", "Artist 2"), labels(picker))
+
+        // The next song starting while the picker is open doesn't change what was offered.
+        playing("s2", "al3", "ar3")
+        rows(picker)[1].performClick(); settle()
+        assertEquals("ar2", openedArtist())
+        assertEquals(1, pages(R.id.artistPageFragment))
+        assertNull("the picker closes", picker())
+    }
+
+    @Test
+    fun oneArtistOpensStraightAway() {
+        playing("s1", "al1", "ar1")
+        fetched(Child("s1").apply {
+            artistId = "ar1"
+            // The same artist twice and one without a page leave a single choice.
+            artists = credits("ar1" to "Artist 1", "ar1" to "Artist 1", null to "Nobody")
+        })
+        player.goToArtist(); settle()
+        assertNull(picker())
+        assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun anotherSongsArtistsAreNotOffered() {
+        fetched(Child("s1").apply { artists = credits("ar1" to "Artist 1", "ar2" to "Artist 2") })
+        playing("s2", "al3", "ar3")
+        player.goToArtist(); settle()
+        assertNull(picker())
+        assertEquals("ar3", openedArtist())
+    }
+
+    private fun openSongSheet(song: Child): SongBottomSheetDialog {
+        activity.navController.navigate(R.id.songBottomSheetDialog, bundleOf(Constants.TRACK_OBJECT to song))
+        settle()
+        val host = activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment)!!
+        return host.childFragmentManager.fragments.filterIsInstance<SongBottomSheetDialog>().single()
+    }
+
+    private fun tapGoToArtist(sheet: SongBottomSheetDialog) {
+        sheet.requireView().findViewById<TextView>(R.id.go_to_artist_text_view).performClick()
+        settle()
+    }
+
+    @Test
+    fun aSongsSheetAsksTheServerForTheArtistsOfAStoredSong() {
+        `when`(AppTestEnv.subsonic.browsingClient.getSong("s1")).thenAnswerOk(
+            """{"song":{"id":"s1","artistId":"ar1","artists":[{"id":"ar1","name":"Artist 1"},{"id":"ar3","name":"Artist 3"}]}}""")
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        tapGoToArtist(sheet)
+        val picker = picker(sheet)!!
+        assertEquals(listOf("Artist 1", "Artist 3"), labels(picker))
+        rows(picker)[1].performClick(); settle()
+        assertEquals("ar3", openedArtist())
+        assertFalse("the song's sheet closes", sheet.isAdded)
+    }
+
+    @Test
+    fun aSongsSheetFallsBackToTheSongsArtistWhenTheServerCannotSay() {
+        `when`(AppTestEnv.subsonic.browsingClient.getSong("s1")).thenAnswerNetworkFailure()
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        tapGoToArtist(sheet)
+        assertEquals("ar1", openedArtist())
     }
 }

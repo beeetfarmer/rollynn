@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.repository;
 
+import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -469,6 +470,21 @@ public class SongRepository {
     }
 
     @androidx.media3.common.util.UnstableApi
+    /** The artists credited on a song, which only the server knows; empty when it cannot say. */
+    public MutableLiveData<List<ArtistID3>> getSongArtists(String id) {
+        MutableLiveData<List<ArtistID3>> artists = new MutableLiveData<>();
+        App.getSubsonicClientInstance(false).getBrowsingClient().getSong(id).enqueue(new Callback<ApiResponse>() {
+            @Override public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
+                Child song = response.isSuccessful() && response.body() != null ? response.body().getSubsonicResponse().getSong() : null;
+                artists.setValue(song != null ? song.getLinkedArtists() : Collections.emptyList());
+            }
+            @Override public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
+                artists.setValue(Collections.emptyList());
+            }
+        });
+        return artists;
+    }
+
     public MutableLiveData<Child> getSong(String id) {
         MutableLiveData<Child> song = new MutableLiveData<>();
 

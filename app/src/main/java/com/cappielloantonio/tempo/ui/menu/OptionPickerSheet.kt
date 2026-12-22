@@ -10,12 +10,14 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.subsonic.models.ArtistID3
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-/** A small sheet of choices with the current one ticked; the pick goes to the fragment that showed it. */
+/** A small sheet of choices with the current one, if any, ticked; the pick goes to the fragment that showed it. */
 class OptionPickerSheet : BottomSheetDialogFragment() {
     interface Listener {
-        fun onOptionPicked(requestKey: String, index: Int)
+        /** [id] is the picked entry of the ids given to [show], if any. */
+        fun onOptionPicked(requestKey: String, index: Int, id: String?)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
@@ -33,7 +35,7 @@ class OptionPickerSheet : BottomSheetDialogFragment() {
             row.findViewById<View>(R.id.picker_row_check).isVisible = i == checked
             row.contentDescription = if (i == checked) getString(R.string.menu_option_selected, label) else label
             row.setOnClickListener {
-                (parentFragment as? Listener)?.onOptionPicked(key, i)
+                (parentFragment as? Listener)?.onOptionPicked(key, i, args.getStringArrayList(IDS)?.getOrNull(i))
                 dismiss()
             }
             options.addView(row)
@@ -45,11 +47,19 @@ class OptionPickerSheet : BottomSheetDialogFragment() {
         private const val TITLE = "title"
         private const val LABELS = "labels"
         private const val CHECKED = "checked"
+        private const val IDS = "ids"
+        const val PICK_ARTIST = "artist"
 
+        /** Asks which of a song's artists to go to; the listener gets [PICK_ARTIST] and the artist's id. */
         @JvmStatic
-        fun show(host: Fragment, key: String, title: String, labels: ArrayList<String>, checked: Int) {
+        fun showArtists(host: Fragment, artists: List<ArtistID3>) = show(
+            host, PICK_ARTIST, host.getString(R.string.song_bottom_sheet_go_to_artist),
+            ArrayList(artists.map { it.name.orEmpty() }), -1, ArrayList(artists.map { it.id.orEmpty() }),
+        )
+
+        fun show(host: Fragment, key: String, title: String, labels: ArrayList<String>, checked: Int, ids: ArrayList<String>? = null) {
             OptionPickerSheet().apply {
-                arguments = bundleOf(KEY to key, TITLE to title, LABELS to labels, CHECKED to checked)
+                arguments = bundleOf(KEY to key, TITLE to title, LABELS to labels, CHECKED to checked, IDS to ids)
             }.show(host.childFragmentManager, key)
         }
     }
