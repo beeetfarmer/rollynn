@@ -1282,25 +1282,24 @@ public class PlayerControllerFragment extends Fragment {
     }
 
     public void goToAlbum() {
-        playerBottomSheetViewModel.getLiveAlbum().observe(getViewLifecycleOwner(), album -> {
-            if (album != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-                NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
-                activity.collapseBottomSheetDelayed();
-            }
-        });
+        openPage(playerBottomSheetViewModel.getLiveAlbum().getValue(), Constants.ALBUM_OBJECT,
+                R.id.albumPageFragment, R.string.song_bottom_sheet_error_retrieving_album);
     }
 
     public void goToArtist() {
-        playerBottomSheetViewModel.getLiveArtist().observe(getViewLifecycleOwner(), artist -> {
-            if (artist != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
-                NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
-                activity.collapseBottomSheetDelayed();
-            }
-        });
+        openPage(playerBottomSheetViewModel.getLiveArtist().getValue(), Constants.ARTIST_OBJECT,
+                R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
+    }
+
+    private void openPage(@Nullable android.os.Parcelable item, String key, int destination, int error) {
+        if (item == null) {
+            com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(), getString(error));
+            return;
+        }
+        Bundle bundle = new Bundle();
+        bundle.putParcelable(key, item);
+        NavHostFragment.findNavController(this).navigate(destination, bundle);
+        activity.collapseBottomSheetDelayed();
     }
 
     public void startInstantMix() {
