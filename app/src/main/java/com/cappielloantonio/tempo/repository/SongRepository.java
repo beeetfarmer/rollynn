@@ -469,7 +469,6 @@ public class SongRepository {
         return songsByGenre;
     }
 
-    @androidx.media3.common.util.UnstableApi
     /** The artists credited on a song, which only the server knows; empty when it cannot say. */
     public MutableLiveData<List<ArtistID3>> getSongArtists(String id) {
         MutableLiveData<List<ArtistID3>> artists = new MutableLiveData<>();
@@ -485,6 +484,7 @@ public class SongRepository {
         return artists;
     }
 
+    @androidx.media3.common.util.UnstableApi
     public MutableLiveData<Child> getSong(String id) {
         MutableLiveData<Child> song = new MutableLiveData<>();
 
