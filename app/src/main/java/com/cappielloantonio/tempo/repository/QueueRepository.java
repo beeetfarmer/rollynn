@@ -141,17 +141,26 @@ public class QueueRepository {
     }
 
     public void insertAll(List<Child> toAdd, boolean reset, int afterIndex) {
+        insertAll(toAdd, reset, afterIndex, -1);
+    }
+
+    /**
+     * Saves the queue. The playing song is the row with the latest last_play, which Home's Last
+     * played card and the player after a restart both resume from. A new queue
+     * ({@code playingIndex} >= 0) marks the song it starts on; a reordered or trimmed one keeps
+     * each song's marks. Otherwise every row would be 0 and an arbitrary song would come back.
+     */
+    public void insertAll(List<Child> toAdd, boolean reset, int afterIndex, int playingIndex) {
         try {
             List<Queue> media = new ArrayList<>();
 
-            if (!reset) {
-                GetMediaThreadSafe getMediaThreadSafe = new GetMediaThreadSafe(queueDao);
-                Thread getMediaThread = new Thread(getMediaThreadSafe);
-                getMediaThread.start();
-                getMediaThread.join();
+            GetMediaThreadSafe getMediaThreadSafe = new GetMediaThreadSafe(queueDao);
+            Thread getMediaThread = new Thread(getMediaThreadSafe);
+            getMediaThread.start();
+            getMediaThread.join();
+            List<Queue> saved = getMediaThreadSafe.getMedia();
 
-                media = getMediaThreadSafe.getMedia();
-            }
+            if (!reset) media = saved;
 
             // A queue saved by an older version can be shorter than the player's.
             int start = Math.min(afterIndex, media.size());
@@ -162,6 +171,23 @@ public class QueueRepository {
 
             for (int i = 0; i < media.size(); i++) {
                 media.get(i).setTrackOrder(i);
+            }
+
+            if (reset && playingIndex >= 0 && playingIndex < media.size()) {
+                media.get(playingIndex).setLastPlay(System.currentTimeMillis());
+            } else if (reset && saved != null) {
+                java.util.Map<String, Queue> marks = new java.util.HashMap<>();
+                for (Queue q : saved) {
+                    Queue seen = marks.get(q.getId());
+                    if (seen == null || q.getLastPlay() > seen.getLastPlay()) marks.put(q.getId(), q);
+                }
+                for (Queue q : media) {
+                    Queue mark = marks.get(q.getId());
+                    if (mark != null) {
+                        q.setLastPlay(mark.getLastPlay());
+                        q.setPlayingChanged(mark.getPlayingChanged());
+                    }
+                }
             }
 
             Thread delete = new Thread(new DeleteAllThreadSafe(queueDao));
