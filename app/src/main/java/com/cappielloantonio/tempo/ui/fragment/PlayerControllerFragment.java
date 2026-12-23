@@ -83,6 +83,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 import com.cappielloantonio.tempo.service.MediaManager;
+import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.ui.dialog.PlaylistChooserDialog;
 
@@ -120,7 +121,7 @@ import java.util.List;
 import java.util.Objects;
 
 @UnstableApi
-public class PlayerControllerFragment extends Fragment {
+public class PlayerControllerFragment extends Fragment implements com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.Listener {
     private static final String TAG = "PlayerCoverFragment";
 
     private InnerFragmentPlayerControllerBinding bind;
@@ -192,6 +193,7 @@ public class PlayerControllerFragment extends Fragment {
     private ViewGroup.LayoutParams videoOriginalParams;
     private int savedOrientation;
     private OnBackPressedCallback fullscreenBackCallback;
+    private androidx.lifecycle.LiveData<?> pageLookup;
 
     private final Handler videoSeekHandler = new Handler(Looper.getMainLooper());
     private int videoAccumulatedSeek;
@@ -565,7 +567,7 @@ public class PlayerControllerFragment extends Fragment {
                     if (mediaMetadata.title != null) {
                         TextView titleView = createMetadataView(String.valueOf(mediaMetadata.title), R.style.PlayerMetadataTitle);
                         playerMetadataContainer.addView(titleView);
-                        bindAlbumLink(titleView);
+                        titleView.setOnClickListener(v -> goToAlbum());
                     }
                     break;
                 case Constants.METADATA_ARTIST:
@@ -573,7 +575,7 @@ public class PlayerControllerFragment extends Fragment {
                         TextView artistView = createMetadataView(String.valueOf(mediaMetadata.artist), R.style.PlayerMetadataArtist);
                         artistView.setTextColor(getPlayerTextColor());
                         playerMetadataContainer.addView(artistView);
-                        bindArtistLink(artistView);
+                        artistView.setOnClickListener(v -> goToArtist());
                     }
                     break;
                 case Constants.METADATA_ALBUM:
@@ -581,7 +583,7 @@ public class PlayerControllerFragment extends Fragment {
                         TextView albumView = createMetadataView(String.valueOf(mediaMetadata.albumTitle), R.style.PlayerMetadataAlbum);
                         albumView.setTextColor(getPlayerTextColor());
                         playerMetadataContainer.addView(albumView);
-                        bindAlbumLink(albumView);
+                        albumView.setOnClickListener(v -> goToAlbum());
                     }
                     break;
                 case Constants.METADATA_YEAR:
@@ -804,32 +806,6 @@ public class PlayerControllerFragment extends Fragment {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) tintPlayerViews(group.getChildAt(i), color);
         }
-    }
-
-    private void bindAlbumLink(View view) {
-        playerBottomSheetViewModel.getLiveAlbum().observe(getViewLifecycleOwner(), album -> {
-            if (album != null) {
-                view.setOnClickListener(v -> {
-                    Bundle bundle = new Bundle();
-                    bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-                    NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
-                    activity.collapseBottomSheetDelayed();
-                });
-            }
-        });
-    }
-
-    private void bindArtistLink(View view) {
-        playerBottomSheetViewModel.getLiveArtist().observe(getViewLifecycleOwner(), artist -> {
-            if (artist != null) {
-                view.setOnClickListener(v -> {
-                    Bundle bundle = new Bundle();
-                    bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
-                    NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
-                    activity.collapseBottomSheetDelayed();
-                });
-            }
-        });
     }
 
     private void setMediaInfo(MediaMetadata mediaMetadata) {
@@ -1282,24 +1258,54 @@ public class PlayerControllerFragment extends Fragment {
     }
 
     public void goToAlbum() {
-        playerBottomSheetViewModel.getLiveAlbum().observe(getViewLifecycleOwner(), album -> {
-            if (album != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-                NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
-                activity.collapseBottomSheetDelayed();
+        if (!playerBottomSheetViewModel.isMusicPlaying()) return;
+        openPage(playerBottomSheetViewModel.getPlayingAlbum(), Constants.ALBUM_OBJECT,
+                R.id.albumPageFragment, R.string.song_bottom_sheet_error_retrieving_album);
+    }
+
+    public void goToArtist() {
+        if (!playerBottomSheetViewModel.isMusicPlaying()) return;
+        String queuedArtistId = playerBottomSheetViewModel.getPlayingArtistId();
+        lookUp(playerBottomSheetViewModel.getPlayingCredits(), song -> {
+            if (song != null && song.getLinkedArtists().size() > 1) {
+                com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.showArtists(this, song.getLinkedArtists());
+            } else {
+                openArtist(song != null && song.getArtistId() != null ? song.getArtistId() : queuedArtistId);
             }
         });
     }
 
-    public void goToArtist() {
-        playerBottomSheetViewModel.getLiveArtist().observe(getViewLifecycleOwner(), artist -> {
-            if (artist != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ARTIST_OBJECT, artist);
-                NavHostFragment.findNavController(this).navigate(R.id.artistPageFragment, bundle);
-                activity.collapseBottomSheetDelayed();
+    @Override
+    public void onOptionPicked(@NonNull String requestKey, int index, @Nullable String id) {
+        if (id != null) openArtist(id);
+    }
+
+    private void openArtist(String id) {
+        openPage(playerBottomSheetViewModel.getArtist(id), Constants.ARTIST_OBJECT,
+                R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
+    }
+
+    /** Opens the page once its item is loaded. */
+    private <T extends android.os.Parcelable> void openPage(androidx.lifecycle.LiveData<T> lookup, String key, int destination, int error) {
+        lookUp(lookup, item -> {
+            if (item == null) {
+                com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(), getString(error));
+                return;
             }
+            Bundle bundle = new Bundle();
+            bundle.putParcelable(key, item);
+            NavHostFragment.findNavController(this).navigate(destination, bundle);
+            activity.collapseBottomSheetDelayed();
+        });
+    }
+
+    /** Hands over the first answer only. A new lookup drops the one before, so only the latest tap counts. */
+    private <T> void lookUp(androidx.lifecycle.LiveData<T> lookup, androidx.lifecycle.Observer<T> onAnswer) {
+        if (pageLookup != null) pageLookup.removeObservers(getViewLifecycleOwner());
+        pageLookup = lookup;
+        lookup.observe(getViewLifecycleOwner(), item -> {
+            lookup.removeObservers(getViewLifecycleOwner());
+            onAnswer.onChanged(item);
         });
     }
 

@@ -1,0 +1,335 @@
+package com.cappielloantonio.tempo.ui.fragment
+
+import android.annotation.SuppressLint
+import android.content.ComponentName
+import android.os.Looper
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.os.bundleOf
+import androidx.core.view.children
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
+import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.service.MediaService
+import com.cappielloantonio.tempo.subsonic.base.ApiResponse
+import com.cappielloantonio.tempo.subsonic.models.AlbumID3
+import com.cappielloantonio.tempo.subsonic.models.ArtistID3
+import com.cappielloantonio.tempo.subsonic.models.Child
+import com.cappielloantonio.tempo.testutil.AppTestEnv
+import com.cappielloantonio.tempo.testutil.thenAnswerHttpError
+import com.cappielloantonio.tempo.testutil.thenAnswerNetworkFailure
+import com.cappielloantonio.tempo.testutil.thenAnswerOk
+import com.cappielloantonio.tempo.ui.activity.MainActivity
+import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog
+import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet
+import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.`when`
+import org.mockito.Mockito.mock
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.mockito.stubbing.OngoingStubbing
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
+/** Go to album and Go to artist from the player: one tap opens one page, and only then. */
+@Config(sdk = [30])
+@RunWith(RobolectricTestRunner::class)
+class PlayerGoToTest {
+    private lateinit var controller: ActivityController<MainActivity>
+    private lateinit var player: PlayerControllerFragment
+    private val activity get() = controller.get()
+    private val model get() = ViewModelProvider(activity)[PlayerBottomSheetViewModel::class.java]
+
+    @Before
+    fun setUp() {
+        AppTestEnv.install()
+        library()
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).declareComponentUnbindable(ComponentName(app, MediaService::class.java))
+        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        settle()
+        AppTestEnv.setOnline()
+        NetworkUtil.setServerReachable(true)
+        player = PlayerControllerFragment()
+        activity.supportFragmentManager.beginTransaction().add(android.R.id.content, player).commitNow()
+        settle()
+    }
+
+    @After
+    fun tearDown() {
+        controller.pause().stop().destroy()
+        AppTestEnv.uninstall()
+    }
+
+    private fun settle() { shadowOf(Looper.getMainLooper()).idle(); AppTestEnv.settle() }
+
+    /** How many times the page is on the back stack, so how many Backs it takes to leave it. */
+    @SuppressLint("RestrictedApi")
+    private fun pages(destination: Int) = activity.navController.currentBackStack.value.count { it.destination.id == destination }
+
+    private fun toast() = activity.window.decorView.findViewWithTag<ViewGroup>("top_toast")
+        ?.let { (it.getChildAt(1) as TextView).text.toString() }
+
+    private fun playing(id: String, albumId: String?, artistId: String?, type: String = Constants.MEDIA_TYPE_MUSIC) {
+        model.setPlaying(type, id, albumId, artistId)
+    }
+
+    /** The song details the player fetched last, which can still be the previous song's. */
+    private fun fetched(song: Child?) {
+        @Suppress("UNCHECKED_CAST")
+        (model.liveMedia as MutableLiveData<Child?>).value = song
+        settle()
+    }
+
+    private fun album(id: String) = `when`(AppTestEnv.subsonic.browsingClient.getAlbum(id))
+    private fun artist(id: String) = `when`(AppTestEnv.subsonic.browsingClient.getArtist(id))
+
+    /** The id of the item the page on top was opened with. */
+    @Suppress("DEPRECATION")
+    private fun openedAlbum() = activity.navController.currentBackStackEntry!!.arguments!!.getParcelable<AlbumID3>(Constants.ALBUM_OBJECT)!!.id
+    @Suppress("DEPRECATION")
+    private fun openedArtist() = activity.navController.currentBackStackEntry!!.arguments!!.getParcelable<ArtistID3>(Constants.ARTIST_OBJECT)!!.id
+
+    private fun library() {
+        for (n in 1..3) {
+            album("al$n").thenAnswerOk("""{"album":{"id":"al$n","name":"Album $n"}}""")
+            artist("ar$n").thenAnswerOk("""{"artist":{"id":"ar$n","name":"Artist $n"}}""")
+        }
+        for (n in 1..2) song("s$n").thenAnswerNetworkFailure()
+        album("gone").thenAnswerOk("""{"status":"failed","error":{"code":70,"message":"not found"}}""")
+        artist("gone").thenAnswerOk("""{"status":"failed","error":{"code":70,"message":"not found"}}""")
+        artist("down").thenAnswerNetworkFailure()
+        album("down").thenAnswerHttpError()
+    }
+
+    @Test
+    fun laterTracksDoNotReopenThePage() {
+        playing("s1", "al1", "ar1")
+        player.goToAlbum(); settle()
+        assertEquals("al1", openedAlbum())
+        player.goToArtist(); settle()
+        assertEquals("ar1", openedArtist())
+
+        playing("s2", "al2", "ar2"); settle()
+        playing("s3", "al3", "ar3"); settle()
+        assertEquals(1, pages(R.id.albumPageFragment))
+        assertEquals(1, pages(R.id.artistPageFragment))
+    }
+
+    @Test
+    fun aFailedLookupSaysSoInsteadOfOpeningThePreviousPage() {
+        playing("s1", "al1", "ar1")
+        player.goToAlbum(); settle()
+        player.goToArtist(); settle()
+
+        for (id in listOf("gone", "down", null)) {
+            playing("s2", id, id)
+            player.goToAlbum(); settle()
+            assertEquals("Error retrieving album", toast())
+            player.goToArtist(); settle()
+            assertEquals("Error retrieving artist", toast())
+        }
+        assertEquals(1, pages(R.id.albumPageFragment))
+        assertEquals(1, pages(R.id.artistPageFragment))
+    }
+
+    @Test
+    fun idsChangedByRetaggingComeFromTheServersCopyOfTheSong() {
+        playing("s1", "gone", "gone")
+        fetched(Child("s1").apply { albumId = "al2"; artistId = "ar2" })
+        player.goToAlbum(); settle()
+        assertEquals("al2", openedAlbum())
+        player.goToArtist(); settle()
+        assertEquals("ar2", openedArtist())
+    }
+
+    @Test
+    fun thePreviousSongsDetailsAreNotUsedWhileTheNewOnesLoad() {
+        fetched(Child("s1").apply { albumId = "al1"; artistId = "ar1" })
+        playing("s2", "al2", "ar2")
+        player.goToAlbum(); settle()
+        assertEquals("al2", openedAlbum())
+        player.goToArtist(); settle()
+        assertEquals("ar2", openedArtist())
+    }
+
+    /** Holds the answer to a request back until the returned function is called with it. */
+    private fun hold(request: () -> OngoingStubbing<Call<ApiResponse>>): (String) -> Unit {
+        val waiting = mutableListOf<Callback<ApiResponse>>()
+        val call = mock<Call<ApiResponse>>()
+        `when`(call.enqueue(any())).thenAnswer { waiting += it.getArgument<Callback<ApiResponse>>(0); null }
+        request().thenReturn(call)
+        return { json ->
+            waiting.toList().forEach { it.onResponse(call, Response.success(AppTestEnv.apiResponse(json))) }
+            settle()
+        }
+    }
+
+    private fun song(id: String) = `when`(AppTestEnv.subsonic.browsingClient.getSong(id))
+
+    private val duet = """{"song":{"id":"s1","artistId":"ar1","artists":[{"id":"ar1","name":"Artist 1"},{"id":"ar2","name":"Artist 2"}]}}"""
+
+    @Test
+    fun onlyTheLatestTapCountsWhileOneIsLoading() {
+        val answer = hold { album("slow") }
+        song("s1").thenAnswerNetworkFailure()
+        playing("s1", "slow", "ar1")
+        player.goToAlbum(); settle()
+        player.goToArtist(); settle()
+        answer("""{"album":{"id":"slow"}}""")
+        assertEquals(0, pages(R.id.albumPageFragment))
+        assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun askingWhichArtistDropsAnAlbumStillLoading() {
+        val answer = hold { album("slow") }
+        song("s1").thenAnswerOk(duet)
+        playing("s1", "slow", "ar1")
+        player.goToAlbum(); settle()
+        player.goToArtist(); settle()
+        answer("""{"album":{"id":"slow"}}""")
+        assertNotNull(picker())
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aTapBeforeTheSongsDetailsLoadStillAsksWhichArtist() {
+        val answer = hold { song("s1") }
+        playing("s1", "al1", "ar1")
+        player.goToArtist(); player.goToArtist(); settle()
+        assertNull(picker())
+        // The next song starting meanwhile doesn't change which song the tap was for.
+        playing("s2", "al3", "ar3")
+        answer(duet)
+        assertEquals(listOf("Artist 1", "Artist 2"), labels(picker()!!))
+        assertEquals(0, pages(R.id.artistPageFragment))
+    }
+
+    @Test
+    fun radioHasNoAlbumOrArtistToOpen() {
+        playing("r1", null, null, Constants.MEDIA_TYPE_RADIO)
+        player.goToAlbum(); player.goToArtist(); settle()
+        assertEquals(0, pages(R.id.albumPageFragment) + pages(R.id.artistPageFragment))
+        assertNull(toast())
+    }
+
+    // Songs with several artists
+
+    private fun credits(vararg artists: Pair<String?, String>) = artists.map { (id, name) -> ArtistID3(id = id, name = name) }
+
+    private fun picker(host: Fragment = player) = host.childFragmentManager.findFragmentByTag(OptionPickerSheet.PICK_ARTIST) as OptionPickerSheet?
+
+    private fun rows(picker: OptionPickerSheet) = picker.requireView().findViewById<ViewGroup>(R.id.picker_options).children.toList()
+    private fun labels(picker: OptionPickerSheet) = rows(picker).map { it.findViewById<TextView>(R.id.picker_row_label).text.toString() }
+
+    @Test
+    fun aSongWithSeveralArtistsAsksWhichOne() {
+        playing("s1", "al1", "ar1")
+        fetched(Child("s1").apply { artistId = "ar1"; artists = credits("ar1" to "Artist 1", "ar2" to "Artist 2") })
+        player.goToArtist(); settle()
+        assertEquals("nothing opens before the pick", 0, pages(R.id.artistPageFragment))
+        val picker = picker()!!
+        assertEquals("Go to artist", picker.requireView().findViewById<TextView>(R.id.picker_title).text.toString())
+        assertEquals(listOf("Artist 1", "Artist 2"), labels(picker))
+
+        // The next song starting while the picker is open doesn't change what was offered.
+        playing("s2", "al3", "ar3")
+        rows(picker)[1].performClick(); settle()
+        assertEquals("ar2", openedArtist())
+        assertEquals(1, pages(R.id.artistPageFragment))
+        assertNull("the picker closes", picker())
+    }
+
+    @Test
+    fun oneArtistOpensStraightAway() {
+        playing("s1", "al1", "ar1")
+        fetched(Child("s1").apply {
+            artistId = "ar1"
+            // The same artist twice and one without a page leave a single choice.
+            artists = credits("ar1" to "Artist 1", "ar1" to "Artist 1", null to "Nobody")
+        })
+        player.goToArtist(); settle()
+        assertNull(picker())
+        assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun anotherSongsArtistsAreNotOffered() {
+        fetched(Child("s1").apply { artists = credits("ar1" to "Artist 1", "ar2" to "Artist 2") })
+        playing("s2", "al3", "ar3")
+        player.goToArtist(); settle()
+        assertNull(picker())
+        assertEquals("ar3", openedArtist())
+    }
+
+    private fun openSongSheet(song: Child): SongBottomSheetDialog {
+        activity.navController.navigate(R.id.songBottomSheetDialog, bundleOf(Constants.TRACK_OBJECT to song))
+        settle()
+        val host = activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment)!!
+        return host.childFragmentManager.fragments.filterIsInstance<SongBottomSheetDialog>().single()
+    }
+
+    private fun tapGoToArtist(sheet: SongBottomSheetDialog) {
+        // performClick, unlike a finger, also works on a disabled view.
+        sheet.requireView().findViewById<TextView>(R.id.go_to_artist_text_view).run { if (isEnabled) performClick() }
+        settle()
+    }
+
+    @Test
+    fun aSongsSheetAsksTheServerForTheArtistsOfAStoredSong() {
+        `when`(AppTestEnv.subsonic.browsingClient.getSong("s1")).thenAnswerOk(
+            """{"song":{"id":"s1","artistId":"ar1","artists":[{"id":"ar1","name":"Artist 1"},{"id":"ar3","name":"Artist 3"}]}}""")
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        tapGoToArtist(sheet)
+        val picker = picker(sheet)!!
+        assertEquals(listOf("Artist 1", "Artist 3"), labels(picker))
+        rows(picker)[1].performClick(); settle()
+        assertEquals("ar3", openedArtist())
+        assertFalse("the song's sheet closes", sheet.isAdded)
+    }
+
+    @Test
+    fun aSongsSheetFallsBackToTheSongsArtistWhenTheServerCannotSay() {
+        `when`(AppTestEnv.subsonic.browsingClient.getSong("s1")).thenAnswerNetworkFailure()
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        tapGoToArtist(sheet)
+        assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun tappingAgainWhileTheSongsSheetLoadsOpensOnePage() {
+        val answerSong = hold { song("s1") }
+        val answerArtist = hold { artist("ar1") }
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        repeat(3) { tapGoToArtist(sheet) }
+        answerSong("""{"song":{"id":"s1","artistId":"ar1"}}""")
+        repeat(3) { tapGoToArtist(sheet) }
+        answerArtist("""{"artist":{"id":"ar1","name":"Artist 1"}}""")
+        assertEquals(1, pages(R.id.artistPageFragment))
+    }
+
+    @Test
+    fun aSongsSheetUsesTheServersArtistIdAfterARetag() {
+        song("s1").thenAnswerOk("""{"song":{"id":"s1","artistId":"ar2"}}""")
+        tapGoToArtist(openSongSheet(Child("s1").apply { artistId = "gone" }))
+        assertEquals("ar2", openedArtist())
+    }
+}

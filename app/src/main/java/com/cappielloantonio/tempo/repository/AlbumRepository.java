@@ -159,6 +159,7 @@ public class AlbumRepository {
         return artistsAlbum;
     }
 
+    /** The album, or null when the server has none with this id or cannot be reached. */
     public MutableLiveData<AlbumID3> getAlbum(String id) {
         MutableLiveData<AlbumID3> album = new MutableLiveData<>();
 
@@ -170,12 +171,14 @@ public class AlbumRepository {
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().getSubsonicResponse().getAlbum() != null) {
                             album.setValue(response.body().getSubsonicResponse().getAlbum());
+                        } else {
+                            album.setValue(null);
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-
+                        album.setValue(null);
                     }
                 });
 

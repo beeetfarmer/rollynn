@@ -189,7 +189,7 @@ class NowPlayingOptionsSheet : BottomSheetDialogFragment(), OptionPickerSheet.Li
         )
     }
 
-    override fun onOptionPicked(requestKey: String, index: Int) {
+    override fun onOptionPicked(requestKey: String, index: Int, id: String?) {
         val host = host ?: return
         when (requestKey) {
             PICK_SLEEP -> when (index) {

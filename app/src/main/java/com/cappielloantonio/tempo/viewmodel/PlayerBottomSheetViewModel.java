@@ -75,8 +75,10 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> lyricsSourceSwitchAvailableLiveData = new MutableLiveData<>(false);
     private final MutableLiveData<String> descriptionLiveData = new MutableLiveData<>(null);
     private final MutableLiveData<Child> liveMedia = new MutableLiveData<>(null);
-    private final MutableLiveData<AlbumID3> liveAlbum = new MutableLiveData<>(null);
-    private final MutableLiveData<ArtistID3> liveArtist = new MutableLiveData<>(null);
+    private String playingType;
+    private String playingId;
+    private String playingAlbumId;
+    private String playingArtistId;
     private final MutableLiveData<List<Child>> instantMix = new MutableLiveData<>(null);
     private final MutableLiveData<Integer> playerDominantColor = new MutableLiveData<>(null);
     private final Gson gson = new Gson();
@@ -416,38 +418,49 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         }
     }
 
-    public LiveData<AlbumID3> getLiveAlbum() {
-        return liveAlbum;
+    /** What is playing, with the album and artist ids it was queued with. */
+    public void setPlaying(String mediaType, String mediaId, String albumId, String artistId) {
+        playingType = mediaType;
+        playingId = mediaId;
+        playingAlbumId = albumId;
+        playingArtistId = artistId;
     }
 
-    public void setLiveAlbum(LifecycleOwner owner, String mediaType, String AlbumId) {
-        if (mediaType != null) {
-            switch (mediaType) {
-                case Constants.MEDIA_TYPE_MUSIC:
-                    albumRepository.getAlbum(AlbumId).observe(owner, liveAlbum::postValue);
-                    break;
-                case Constants.MEDIA_TYPE_PODCAST:
-                    liveAlbum.postValue(null);
-                    break;
-            }
-        }
+    public boolean isMusicPlaying() {
+        return Constants.MEDIA_TYPE_MUSIC.equals(playingType);
     }
 
-    public LiveData<ArtistID3> getLiveArtist() {
-        return liveArtist;
+    /** Looks up the playing song's album; answers once, with null when it cannot be found. */
+    public LiveData<AlbumID3> getPlayingAlbum() {
+        Child song = getPlayingSong();
+        String id = song != null && !TextUtils.isEmpty(song.getAlbumId()) ? song.getAlbumId() : playingAlbumId;
+        return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : albumRepository.getAlbum(id);
     }
 
-    public void setLiveArtist(LifecycleOwner owner, String mediaType, String ArtistId) {
-        if (mediaType != null) {
-            switch (mediaType) {
-                case Constants.MEDIA_TYPE_MUSIC:
-                    artistRepository.getArtist(ArtistId).observe(owner, liveArtist::postValue);
-                    break;
-                case Constants.MEDIA_TYPE_PODCAST:
-                    liveArtist.postValue(null);
-                    break;
-            }
-        }
+    public String getPlayingArtistId() {
+        Child song = getPlayingSong();
+        return song != null && !TextUtils.isEmpty(song.getArtistId()) ? song.getArtistId() : playingArtistId;
+    }
+
+    /** The playing song with its credits, asked from the server unless they are loaded; null when it cannot say. */
+    public LiveData<Child> getPlayingCredits() {
+        Child song = getPlayingSong();
+        if (song != null && song.getArtists() != null) return new MutableLiveData<>(song);
+        return TextUtils.isEmpty(playingId) ? new MutableLiveData<>(null) : songRepository.getServerSong(playingId);
+    }
+
+    /** Looks up an artist; answers once, with null when it cannot be found. */
+    public LiveData<ArtistID3> getArtist(String id) {
+        return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : artistRepository.getArtist(id);
+    }
+
+    /**
+     * The server's copy of the song playing, or null while the one loaded is still another
+     * song's. Its ids are preferred: retagging an album can change them after it was queued.
+     */
+    private Child getPlayingSong() {
+        Child song = liveMedia.getValue();
+        return song != null && TextUtils.equals(song.getId(), playingId) ? song : null;
     }
 
     public void setLiveDescription(String description) {

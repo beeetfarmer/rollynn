@@ -135,8 +135,13 @@ public class SongBottomSheetViewModel extends AndroidViewModel {
         return albumRepository.getAlbum(song.getAlbumId());
     }
 
-    public LiveData<ArtistID3> getArtist() {
-        return artistRepository.getArtist(song.getArtistId());
+    public LiveData<ArtistID3> getArtist(String id) {
+        return artistRepository.getArtist(id);
+    }
+
+    /** The song with its credits. A stored song has none, so it is asked from the server; null when it cannot say. */
+    public LiveData<Child> getCredits() {
+        return song.getArtists() != null ? new MutableLiveData<>(song) : songRepository.getServerSong(song.getId());
     }
 
     public LiveData<List<Child>> getInstantMix(LifecycleOwner owner, Child media) {

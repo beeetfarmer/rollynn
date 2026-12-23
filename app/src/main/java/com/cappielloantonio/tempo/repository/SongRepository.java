@@ -468,6 +468,20 @@ public class SongRepository {
         return songsByGenre;
     }
 
+    /** The server's own copy of a song, with its credits and current ids; null when it has no answer. */
+    public MutableLiveData<Child> getServerSong(String id) {
+        MutableLiveData<Child> song = new MutableLiveData<>();
+        App.getSubsonicClientInstance(false).getBrowsingClient().getSong(id).enqueue(new Callback<ApiResponse>() {
+            @Override public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
+                song.setValue(response.isSuccessful() && response.body() != null ? response.body().getSubsonicResponse().getSong() : null);
+            }
+            @Override public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
+                song.setValue(null);
+            }
+        });
+        return song;
+    }
+
     @androidx.media3.common.util.UnstableApi
     public MutableLiveData<Child> getSong(String id) {
         MutableLiveData<Child> song = new MutableLiveData<>();
