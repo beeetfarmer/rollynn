@@ -276,7 +276,7 @@ public class MediaManager {
                             
                             browser.addListener(timelineListener);
                         });
-                        enqueueDatabase(media, true, 0);
+                        getQueueRepository().insertAll(media, true, 0, startIndex);
                         });
                     }
                 } catch (ExecutionException | InterruptedException e) {
