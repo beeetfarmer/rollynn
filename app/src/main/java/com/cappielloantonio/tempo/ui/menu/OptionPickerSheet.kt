@@ -52,10 +52,13 @@ class OptionPickerSheet : BottomSheetDialogFragment() {
 
         /** Asks which of a song's artists to go to; the listener gets [PICK_ARTIST] and the artist's id. */
         @JvmStatic
-        fun showArtists(host: Fragment, artists: List<ArtistID3>) = show(
-            host, PICK_ARTIST, host.getString(R.string.song_bottom_sheet_go_to_artist),
-            ArrayList(artists.map { it.name.orEmpty() }), -1, ArrayList(artists.map { it.id.orEmpty() }),
-        )
+        fun showArtists(host: Fragment, artists: List<ArtistID3>) {
+            if (host.childFragmentManager.findFragmentByTag(PICK_ARTIST) != null) return
+            show(
+                host, PICK_ARTIST, host.getString(R.string.song_bottom_sheet_go_to_artist),
+                ArrayList(artists.map { it.name.orEmpty() }), -1, ArrayList(artists.map { it.id.orEmpty() }),
+            )
+        }
 
         fun show(host: Fragment, key: String, title: String, labels: ArrayList<String>, checked: Int, ids: ArrayList<String>? = null) {
             OptionPickerSheet().apply {

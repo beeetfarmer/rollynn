@@ -1265,29 +1265,29 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
 
     public void goToArtist() {
         if (!playerBottomSheetViewModel.isMusicPlaying()) return;
-        List<ArtistID3> artists = playerBottomSheetViewModel.getPlayingArtists();
-        if (artists.size() > 1) {
-            com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.showArtists(this, artists);
-        } else {
-            openArtist(playerBottomSheetViewModel.getPlayingArtist());
-        }
+        String queuedArtistId = playerBottomSheetViewModel.getPlayingArtistId();
+        lookUp(playerBottomSheetViewModel.getPlayingCredits(), song -> {
+            if (song != null && song.getLinkedArtists().size() > 1) {
+                com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.showArtists(this, song.getLinkedArtists());
+            } else {
+                openArtist(song != null && song.getArtistId() != null ? song.getArtistId() : queuedArtistId);
+            }
+        });
     }
 
     @Override
     public void onOptionPicked(@NonNull String requestKey, int index, @Nullable String id) {
-        if (id != null) openArtist(playerBottomSheetViewModel.getArtist(id));
+        if (id != null) openArtist(id);
     }
 
-    private void openArtist(androidx.lifecycle.LiveData<ArtistID3> lookup) {
-        openPage(lookup, Constants.ARTIST_OBJECT, R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
+    private void openArtist(String id) {
+        openPage(playerBottomSheetViewModel.getArtist(id), Constants.ARTIST_OBJECT,
+                R.id.artistPageFragment, R.string.song_bottom_sheet_error_retrieving_artist);
     }
 
-    /** Opens the page once its item is loaded. Only the latest tap counts while one is loading. */
+    /** Opens the page once its item is loaded. */
     private <T extends android.os.Parcelable> void openPage(androidx.lifecycle.LiveData<T> lookup, String key, int destination, int error) {
-        if (pageLookup != null) pageLookup.removeObservers(getViewLifecycleOwner());
-        pageLookup = lookup;
-        lookup.observe(getViewLifecycleOwner(), item -> {
-            lookup.removeObservers(getViewLifecycleOwner());
+        lookUp(lookup, item -> {
             if (item == null) {
                 com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(), getString(error));
                 return;
@@ -1296,6 +1296,16 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
             bundle.putParcelable(key, item);
             NavHostFragment.findNavController(this).navigate(destination, bundle);
             activity.collapseBottomSheetDelayed();
+        });
+    }
+
+    /** Hands over the first answer only. A new lookup drops the one before, so only the latest tap counts. */
+    private <T> void lookUp(androidx.lifecycle.LiveData<T> lookup, androidx.lifecycle.Observer<T> onAnswer) {
+        if (pageLookup != null) pageLookup.removeObservers(getViewLifecycleOwner());
+        pageLookup = lookup;
+        lookup.observe(getViewLifecycleOwner(), item -> {
+            lookup.removeObservers(getViewLifecycleOwner());
+            onAnswer.onChanged(item);
         });
     }
 

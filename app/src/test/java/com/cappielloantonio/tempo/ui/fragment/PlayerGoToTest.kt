@@ -29,6 +29,7 @@ import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +43,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.mockito.stubbing.OngoingStubbing
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -110,6 +112,7 @@ class PlayerGoToTest {
             album("al$n").thenAnswerOk("""{"album":{"id":"al$n","name":"Album $n"}}""")
             artist("ar$n").thenAnswerOk("""{"artist":{"id":"ar$n","name":"Artist $n"}}""")
         }
+        for (n in 1..2) song("s$n").thenAnswerNetworkFailure()
         album("gone").thenAnswerOk("""{"status":"failed","error":{"code":70,"message":"not found"}}""")
         artist("gone").thenAnswerOk("""{"status":"failed","error":{"code":70,"message":"not found"}}""")
         artist("down").thenAnswerNetworkFailure()
@@ -167,20 +170,57 @@ class PlayerGoToTest {
         assertEquals("ar2", openedArtist())
     }
 
+    /** Holds the answer to a request back until the returned function is called with it. */
+    private fun hold(request: () -> OngoingStubbing<Call<ApiResponse>>): (String) -> Unit {
+        val waiting = mutableListOf<Callback<ApiResponse>>()
+        val call = mock<Call<ApiResponse>>()
+        `when`(call.enqueue(any())).thenAnswer { waiting += it.getArgument<Callback<ApiResponse>>(0); null }
+        request().thenReturn(call)
+        return { json ->
+            waiting.toList().forEach { it.onResponse(call, Response.success(AppTestEnv.apiResponse(json))) }
+            settle()
+        }
+    }
+
+    private fun song(id: String) = `when`(AppTestEnv.subsonic.browsingClient.getSong(id))
+
+    private val duet = """{"song":{"id":"s1","artistId":"ar1","artists":[{"id":"ar1","name":"Artist 1"},{"id":"ar2","name":"Artist 2"}]}}"""
+
     @Test
     fun onlyTheLatestTapCountsWhileOneIsLoading() {
-        val slow = AppTestEnv.apiResponse("""{"album":{"id":"slow"}}""")
-        var answer: Callback<ApiResponse>? = null
-        val call = mock<Call<ApiResponse>>()
-        `when`(call.enqueue(any())).thenAnswer { answer = it.getArgument(0); null }
-        album("slow").thenReturn(call)
-
+        val answer = hold { album("slow") }
+        song("s1").thenAnswerNetworkFailure()
         playing("s1", "slow", "ar1")
         player.goToAlbum(); settle()
         player.goToArtist(); settle()
-        answer!!.onResponse(call, Response.success(slow)); settle()
+        answer("""{"album":{"id":"slow"}}""")
         assertEquals(0, pages(R.id.albumPageFragment))
         assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun askingWhichArtistDropsAnAlbumStillLoading() {
+        val answer = hold { album("slow") }
+        song("s1").thenAnswerOk(duet)
+        playing("s1", "slow", "ar1")
+        player.goToAlbum(); settle()
+        player.goToArtist(); settle()
+        answer("""{"album":{"id":"slow"}}""")
+        assertNotNull(picker())
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aTapBeforeTheSongsDetailsLoadStillAsksWhichArtist() {
+        val answer = hold { song("s1") }
+        playing("s1", "al1", "ar1")
+        player.goToArtist(); player.goToArtist(); settle()
+        assertNull(picker())
+        // The next song starting meanwhile doesn't change which song the tap was for.
+        playing("s2", "al3", "ar3")
+        answer(duet)
+        assertEquals(listOf("Artist 1", "Artist 2"), labels(picker()!!))
+        assertEquals(0, pages(R.id.artistPageFragment))
     }
 
     @Test
@@ -248,7 +288,8 @@ class PlayerGoToTest {
     }
 
     private fun tapGoToArtist(sheet: SongBottomSheetDialog) {
-        sheet.requireView().findViewById<TextView>(R.id.go_to_artist_text_view).performClick()
+        // performClick, unlike a finger, also works on a disabled view.
+        sheet.requireView().findViewById<TextView>(R.id.go_to_artist_text_view).run { if (isEnabled) performClick() }
         settle()
     }
 
@@ -271,5 +312,24 @@ class PlayerGoToTest {
         val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
         tapGoToArtist(sheet)
         assertEquals("ar1", openedArtist())
+    }
+
+    @Test
+    fun tappingAgainWhileTheSongsSheetLoadsOpensOnePage() {
+        val answerSong = hold { song("s1") }
+        val answerArtist = hold { artist("ar1") }
+        val sheet = openSongSheet(Child("s1").apply { artistId = "ar1" })
+        repeat(3) { tapGoToArtist(sheet) }
+        answerSong("""{"song":{"id":"s1","artistId":"ar1"}}""")
+        repeat(3) { tapGoToArtist(sheet) }
+        answerArtist("""{"artist":{"id":"ar1","name":"Artist 1"}}""")
+        assertEquals(1, pages(R.id.artistPageFragment))
+    }
+
+    @Test
+    fun aSongsSheetUsesTheServersArtistIdAfterARetag() {
+        song("s1").thenAnswerOk("""{"song":{"id":"s1","artistId":"ar2"}}""")
+        tapGoToArtist(openSongSheet(Child("s1").apply { artistId = "gone" }))
+        assertEquals("ar2", openedArtist())
     }
 }

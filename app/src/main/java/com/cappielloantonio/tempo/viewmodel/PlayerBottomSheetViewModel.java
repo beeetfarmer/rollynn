@@ -437,21 +437,21 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
         return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : albumRepository.getAlbum(id);
     }
 
-    /** Looks up the playing song's artist; answers once, with null when it cannot be found. */
-    public LiveData<ArtistID3> getPlayingArtist() {
+    public String getPlayingArtistId() {
         Child song = getPlayingSong();
-        String id = song != null && !TextUtils.isEmpty(song.getArtistId()) ? song.getArtistId() : playingArtistId;
-        return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : artistRepository.getArtist(id);
+        return song != null && !TextUtils.isEmpty(song.getArtistId()) ? song.getArtistId() : playingArtistId;
     }
 
-    /** The artists credited on the playing song; empty until its details are loaded. */
-    public List<ArtistID3> getPlayingArtists() {
+    /** The playing song with its credits, asked from the server unless they are loaded; null when it cannot say. */
+    public LiveData<Child> getPlayingCredits() {
         Child song = getPlayingSong();
-        return song != null ? song.getLinkedArtists() : java.util.Collections.emptyList();
+        if (song != null && song.getArtists() != null) return new MutableLiveData<>(song);
+        return TextUtils.isEmpty(playingId) ? new MutableLiveData<>(null) : songRepository.getServerSong(playingId);
     }
 
+    /** Looks up an artist; answers once, with null when it cannot be found. */
     public LiveData<ArtistID3> getArtist(String id) {
-        return artistRepository.getArtist(id);
+        return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : artistRepository.getArtist(id);
     }
 
     /**
