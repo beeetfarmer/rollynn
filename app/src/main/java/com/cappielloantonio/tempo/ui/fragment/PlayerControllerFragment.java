@@ -878,14 +878,14 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
         String albumId = mediaMetadata.extras != null ? mediaMetadata.extras.getString("albumId") : null;
         String artistId = mediaMetadata.extras != null ? mediaMetadata.extras.getString("artistId") : null;
 
-        AssetLinkUtil.AssetLink songLink = bindAssetLinkChip(playerSongLinkChip, AssetLinkUtil.TYPE_SONG, songId);
-        AssetLinkUtil.AssetLink albumLink = bindAssetLinkChip(playerAlbumLinkChip, AssetLinkUtil.TYPE_ALBUM, albumId);
-        AssetLinkUtil.AssetLink artistLink = bindAssetLinkChip(playerArtistLinkChip, AssetLinkUtil.TYPE_ARTIST, artistId);
+        AssetLinkUtil.AssetLink songLink = bindAssetLinkChip(playerSongLinkChip, AssetLinkUtil.TYPE_SONG, songId, songId);
+        AssetLinkUtil.AssetLink albumLink = bindAssetLinkChip(playerAlbumLinkChip, AssetLinkUtil.TYPE_ALBUM, albumId, songId);
+        AssetLinkUtil.AssetLink artistLink = bindAssetLinkChip(playerArtistLinkChip, AssetLinkUtil.TYPE_ARTIST, artistId, songId);
         bindAssetLinkView(playerMediaCoverViewPager, songLink);
         syncAssetLinkGroupVisibility();
     }
 
-    private AssetLinkUtil.AssetLink bindAssetLinkChip(Chip chip, String type, String id) {
+    private AssetLinkUtil.AssetLink bindAssetLinkChip(Chip chip, String type, String id, String songId) {
         if (chip == null) return null;
         if (TextUtils.isEmpty(id)) {
             clearAssetLinkChip(chip);
@@ -893,7 +893,7 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
         }
 
         String label = getString(AssetLinkUtil.getLabelRes(type));
-        AssetLinkUtil.AssetLink assetLink = AssetLinkUtil.buildAssetLink(type, id);
+        AssetLinkUtil.AssetLink assetLink = AssetLinkUtil.buildAssetLink(type, id, songId);
         if (assetLink == null) {
             clearAssetLinkChip(chip);
             return null;

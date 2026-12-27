@@ -1,10 +1,12 @@
 package com.cappielloantonio.tempo.util;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -18,12 +20,12 @@ import com.cappielloantonio.tempo.repository.ArtistRepository;
 import com.cappielloantonio.tempo.repository.PlaylistRepository;
 import com.cappielloantonio.tempo.repository.SongRepository;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
-import com.cappielloantonio.tempo.subsonic.models.ArtistID3;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.Playlist;
 import com.cappielloantonio.tempo.subsonic.models.Genre;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog;
+import com.cappielloantonio.tempo.ui.menu.TrackMenus;
 import com.cappielloantonio.tempo.viewmodel.SongBottomSheetViewModel;
 
 public final class AssetLinkNavigator {
@@ -46,7 +48,7 @@ public final class AssetLinkNavigator {
                 openSong(assetLink.id);
                 break;
             case AssetLinkUtil.TYPE_ALBUM:
-                openAlbum(assetLink.id);
+                openAlbum(assetLink.id, assetLink.songId);
                 break;
             case AssetLinkUtil.TYPE_ARTIST:
                 openArtist(assetLink.id);
@@ -88,40 +90,29 @@ public final class AssetLinkNavigator {
         liveData.observe(activity, observer);
     }
 
-    private void openAlbum(@NonNull String id) {
-        MutableLiveData<AlbumID3> liveData = albumRepository.getAlbum(id);
-        Observer<AlbumID3> observer = new Observer<AlbumID3>() {
-            @Override
-            public void onChanged(AlbumID3 album) {
-                liveData.removeObserver(this);
-                if (album == null) {
-                    Toast.makeText(activity, R.string.asset_link_error_album, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Bundle args = new Bundle();
-                args.putParcelable(Constants.ALBUM_OBJECT, album);
-                navigateSafely(R.id.albumPageFragment, args);
+    private void openAlbum(@NonNull String id, @Nullable String songId) {
+        LiveData<AlbumID3> lookup = TextUtils.isEmpty(songId) ? albumRepository.getAlbum(id) : albumRepository.getAlbumOfSong(songId, id);
+        TrackMenus.lookUp(activity, lookup, album -> {
+            if (album == null) {
+                Toast.makeText(activity, R.string.asset_link_error_album, Toast.LENGTH_SHORT).show();
+                return;
             }
-        };
-        liveData.observe(activity, observer);
+            Bundle args = new Bundle();
+            args.putParcelable(Constants.ALBUM_OBJECT, album);
+            navigateSafely(R.id.albumPageFragment, args);
+        });
     }
 
     private void openArtist(@NonNull String id) {
-        MutableLiveData<ArtistID3> liveData = artistRepository.getArtist(id);
-        Observer<ArtistID3> observer = new Observer<ArtistID3>() {
-            @Override
-            public void onChanged(ArtistID3 artist) {
-                liveData.removeObserver(this);
-                if (artist == null) {
-                    Toast.makeText(activity, R.string.asset_link_error_artist, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Bundle args = new Bundle();
-                args.putParcelable(Constants.ARTIST_OBJECT, artist);
-                navigateSafely(R.id.artistPageFragment, args);
+        TrackMenus.lookUp(activity, artistRepository.getArtist(id), artist -> {
+            if (artist == null) {
+                Toast.makeText(activity, R.string.asset_link_error_artist, Toast.LENGTH_SHORT).show();
+                return;
             }
-        };
-        liveData.observe(activity, observer);
+            Bundle args = new Bundle();
+            args.putParcelable(Constants.ARTIST_OBJECT, artist);
+            navigateSafely(R.id.artistPageFragment, args);
+        });
     }
 
     private void openPlaylist(@NonNull String id) {

@@ -355,7 +355,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         }
 
         String label = getString(AssetLinkUtil.getLabelRes(type));
-        AssetLinkUtil.AssetLink assetLink = AssetLinkUtil.buildAssetLink(type, id);
+        AssetLinkUtil.AssetLink assetLink = AssetLinkUtil.buildAssetLink(type, id, song.getId());
         if (assetLink == null) {
             clearAssetLinkChip(chip);
             return null;

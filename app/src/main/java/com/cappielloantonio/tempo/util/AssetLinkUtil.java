@@ -69,7 +69,7 @@ public final class AssetLinkUtil {
             return null;
         }
 
-        return new AssetLink(type, id, uri);
+        return new AssetLink(type, id, uri, null);
     }
 
     public static boolean isSupportedType(@Nullable String type) {
@@ -109,6 +109,13 @@ public final class AssetLinkUtil {
     public static AssetLink buildAssetLink(@Nullable String type, @Nullable String id) {
         String link = buildLink(type, id);
         return parseLinkString(link);
+    }
+
+    /** A link shown on a song, so that its album opens under the id the server has for it now. */
+    @Nullable
+    public static AssetLink buildAssetLink(@Nullable String type, @Nullable String id, @Nullable String songId) {
+        AssetLink link = buildAssetLink(type, id);
+        return link == null ? null : new AssetLink(link.type, link.id, link.uri, songId);
     }
 
     @Nullable
@@ -178,11 +185,15 @@ public final class AssetLinkUtil {
         public final String type;
         public final String id;
         public final Uri uri;
+        /** The song the link is shown on, or null when it isn't on one. */
+        @Nullable
+        public final String songId;
 
-        AssetLink(@NonNull String type, @NonNull String id, @NonNull Uri uri) {
+        AssetLink(@NonNull String type, @NonNull String id, @NonNull Uri uri, @Nullable String songId) {
             this.type = type;
             this.id = id;
             this.uri = uri;
+            this.songId = songId;
         }
     }
 }

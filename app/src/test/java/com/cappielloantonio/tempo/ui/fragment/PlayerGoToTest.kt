@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.ui.fragment
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.os.bundleOf
@@ -10,6 +11,7 @@ import androidx.core.view.children
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
+import androidx.media3.common.MediaMetadata
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.model.Download
 import com.cappielloantonio.tempo.service.MediaService
@@ -22,11 +24,15 @@ import com.cappielloantonio.tempo.testutil.thenAnswerHttpError
 import com.cappielloantonio.tempo.testutil.thenAnswerNetworkFailure
 import com.cappielloantonio.tempo.testutil.thenAnswerOk
 import com.cappielloantonio.tempo.ui.activity.MainActivity
+import com.cappielloantonio.tempo.ui.dialog.TrackInfoDialog
 import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog
 import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet
 import com.cappielloantonio.tempo.ui.menu.TrackQuickMenu
+import com.cappielloantonio.tempo.util.AssetLinkUtil
 import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.MappingUtil
 import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
 import java.util.concurrent.TimeUnit
 import okio.Timeout
@@ -41,6 +47,8 @@ import org.junit.runner.RunWith
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.never
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -477,5 +485,84 @@ class PlayerGoToTest {
         answer(onAlbum("al2"))
         assertEquals("al3", openedAlbum())
         assertEquals(1, pages(R.id.albumPageFragment))
+    }
+
+    // The album chips and links, whose song was stored with the old id "gone"
+
+    private val stored = Child("s1").apply { albumId = "gone"; artistId = "ar1" }
+
+    /** Links are kept for later until the user has logged in. */
+    private fun logIn() = Preferences.setPassword("password")
+
+    private fun tap(view: View) { view.performClick(); settle() }
+
+    /**
+     * The player's chips, as they are once this song plays. The layout's include gives their row
+     * another id, so the player doesn't find it and leaves them hidden; the test hands it over.
+     */
+    private fun playerChips(song: Child): View {
+        val row = player.requireView().findViewById<View>(R.id.player_asset_link_row)
+        val fragment = PlayerControllerFragment::class.java
+        fragment.getDeclaredField("assetLinkChipGroup").apply { isAccessible = true }.set(player, row)
+        fragment.getDeclaredMethod("updateAssetLinkChips", MediaMetadata::class.java)
+            .apply { isAccessible = true }.invoke(player, MappingUtil.mapMediaItem(song).mediaMetadata)
+        return row
+    }
+
+    private fun trackInfo(song: Child): View {
+        val dialog = TrackInfoDialog(MappingUtil.mapMediaItem(song).mediaMetadata)
+        dialog.show(activity.supportFragmentManager, null)
+        settle()
+        return dialog.requireDialog().window!!.decorView
+    }
+
+    @Test
+    fun albumChipsAndLinksOpenTheAlbumUnderItsCurrentId() {
+        logIn()
+        val taps = listOf<() -> View>(
+            { playerChips(stored).findViewById(R.id.asset_link_album_chip) },
+            { openSongSheet(stored).requireView().findViewById(R.id.asset_link_album_chip) },
+            { trackInfo(stored).findViewById(R.id.album_value_sector) },
+            { trackInfo(stored).findViewById(R.id.track_cover_info_image_view) },
+        )
+        for ((n, view) in taps.withIndex()) {
+            val id = "al${n % 3 + 1}" // a different page each time
+            song("s1").thenAnswerOk(onAlbum(id))
+            tap(view())
+            assertEquals("tap $n", id, openedAlbum())
+        }
+    }
+
+    @Test
+    fun albumChipsAndLinksFallBackToTheStoredId() {
+        logIn()
+        song("s1").thenAnswerNetworkFailure()
+        fun on(album: String) = Child("s1").apply { albumId = album }
+        tap(playerChips(on("al1")).findViewById(R.id.asset_link_album_chip))
+        assertEquals("al1", openedAlbum())
+        tap(openSongSheet(on("al2")).requireView().findViewById(R.id.asset_link_album_chip))
+        assertEquals("al2", openedAlbum())
+        tap(trackInfo(on("al3")).findViewById(R.id.album_value_sector))
+        assertEquals("al3", openedAlbum())
+    }
+
+    @Test
+    fun anArtistChipDropsTheAlbumStillLoading() {
+        logIn()
+        val answer = hold { song("s1") }
+        val chips = playerChips(stored)
+        tap(chips.findViewById(R.id.asset_link_album_chip))
+        tap(chips.findViewById(R.id.asset_link_artist_chip))
+        answer(onAlbum("al2"))
+        assertEquals("ar1", openedArtist())
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun anAlbumLinkFromOutsideTheAppKeepsItsOwnId() {
+        logIn()
+        activity.openAssetLink(AssetLinkUtil.parseLinkString("tempo://asset/album/al3")!!); settle()
+        assertEquals("al3", openedAlbum())
+        verify(AppTestEnv.subsonic.browsingClient, never()).getSong(any())
     }
 }
