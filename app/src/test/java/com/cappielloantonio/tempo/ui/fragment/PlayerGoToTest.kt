@@ -529,6 +529,43 @@ class PlayerGoToTest {
         assertEquals(0, pages(R.id.albumPageFragment))
     }
 
+    /** Opens [link] while Track info's album is loading, then lets the album answer. */
+    private fun openWhileAlbumLoads(link: String) {
+        logIn()
+        val answer = hold { song("s1") }
+        tapInTrackInfo(Child("s1").apply { albumId = "gone" }, R.id.album_value_sector)
+        activity.openAssetLink(AssetLinkUtil.parseLinkString(link)!!); settle()
+        answer(onAlbum("al2"))
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aGenreLinkDropsTheAlbumStillLoading() {
+        openWhileAlbumLoads("tempo://asset/genre/Rock")
+        assertEquals(1, pages(R.id.songListPageFragment))
+    }
+
+    @Test
+    fun aYearLinkDropsTheAlbumStillLoading() {
+        openWhileAlbumLoads("tempo://asset/year/1999")
+        assertEquals(1, pages(R.id.songListPageFragment))
+    }
+
+    @Test
+    fun aPlaylistLinkDropsTheAlbumStillLoading() {
+        `when`(AppTestEnv.subsonic.playlistClient.getPlaylist("p1")).thenAnswerOk("""{"playlist":{"id":"p1","name":"Mix"}}""")
+        openWhileAlbumLoads("tempo://asset/playlist/p1")
+        assertEquals(1, pages(R.id.playlistPageFragment))
+    }
+
+    @Test
+    fun aSongLinkDropsTheAlbumStillLoading() {
+        song("s2").thenAnswerOk("""{"song":{"id":"s2","title":"Two"}}""")
+        openWhileAlbumLoads("tempo://asset/song/s2")
+        val sheet = activity.supportFragmentManager.fragments.filterIsInstance<SongBottomSheetDialog>().single()
+        assertEquals("s2", sheet.requireArguments().getParcelable<Child>(Constants.TRACK_OBJECT)!!.id)
+    }
+
     @Test
     fun anAlbumLinkFromOutsideTheAppKeepsItsOwnId() {
         logIn()

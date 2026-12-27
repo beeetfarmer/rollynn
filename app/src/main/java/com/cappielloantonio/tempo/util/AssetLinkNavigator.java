@@ -7,8 +7,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavOptions;
@@ -20,8 +18,6 @@ import com.cappielloantonio.tempo.repository.ArtistRepository;
 import com.cappielloantonio.tempo.repository.PlaylistRepository;
 import com.cappielloantonio.tempo.repository.SongRepository;
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3;
-import com.cappielloantonio.tempo.subsonic.models.Child;
-import com.cappielloantonio.tempo.subsonic.models.Playlist;
 import com.cappielloantonio.tempo.subsonic.models.Genre;
 import com.cappielloantonio.tempo.ui.activity.MainActivity;
 import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog;
@@ -43,6 +39,7 @@ public final class AssetLinkNavigator {
         if (assetLink == null) {
             return;
         }
+        TrackMenus.dropLookUp();
         switch (assetLink.type) {
             case AssetLinkUtil.TYPE_SONG:
                 openSong(assetLink.id);
@@ -69,25 +66,19 @@ public final class AssetLinkNavigator {
     }
 
     private void openSong(@NonNull String id) {
-        MutableLiveData<Child> liveData = songRepository.getSong(id);
-        Observer<Child> observer = new Observer<Child>() {
-            @Override
-            public void onChanged(Child child) {
-                liveData.removeObserver(this);
-                if (child == null) {
-                    Toast.makeText(activity, R.string.asset_link_error_song, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                SongBottomSheetViewModel viewModel = new ViewModelProvider(activity).get(SongBottomSheetViewModel.class);
-                viewModel.setSong(child);
-                SongBottomSheetDialog dialog = new SongBottomSheetDialog();
-                Bundle args = new Bundle();
-                args.putParcelable(Constants.TRACK_OBJECT, child);
-                dialog.setArguments(args);
-                dialog.show(activity.getSupportFragmentManager(), null);
+        TrackMenus.lookUp(activity, songRepository.getSong(id), child -> {
+            if (child == null) {
+                Toast.makeText(activity, R.string.asset_link_error_song, Toast.LENGTH_SHORT).show();
+                return;
             }
-        };
-        liveData.observe(activity, observer);
+            SongBottomSheetViewModel viewModel = new ViewModelProvider(activity).get(SongBottomSheetViewModel.class);
+            viewModel.setSong(child);
+            SongBottomSheetDialog dialog = new SongBottomSheetDialog();
+            Bundle args = new Bundle();
+            args.putParcelable(Constants.TRACK_OBJECT, child);
+            dialog.setArguments(args);
+            dialog.show(activity.getSupportFragmentManager(), null);
+        });
     }
 
     private void openAlbum(@NonNull String id, @Nullable String songId) {
@@ -116,21 +107,15 @@ public final class AssetLinkNavigator {
     }
 
     private void openPlaylist(@NonNull String id) {
-        MutableLiveData<Playlist> liveData = playlistRepository.getPlaylist(id);
-        Observer<Playlist> observer = new Observer<Playlist>() {
-            @Override
-            public void onChanged(Playlist playlist) {
-                liveData.removeObserver(this);
-                if (playlist == null) {
-                    Toast.makeText(activity, R.string.asset_link_error_playlist, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Bundle args = new Bundle();
-                args.putParcelable(Constants.PLAYLIST_OBJECT, playlist);
-                navigateSafely(R.id.playlistPageFragment, args);
+        TrackMenus.lookUp(activity, playlistRepository.getPlaylist(id), playlist -> {
+            if (playlist == null) {
+                Toast.makeText(activity, R.string.asset_link_error_playlist, Toast.LENGTH_SHORT).show();
+                return;
             }
-        };
-        liveData.observe(activity, observer);
+            Bundle args = new Bundle();
+            args.putParcelable(Constants.PLAYLIST_OBJECT, playlist);
+            navigateSafely(R.id.playlistPageFragment, args);
+        });
     }
 
     private void openGenre(@NonNull String genreName) {
