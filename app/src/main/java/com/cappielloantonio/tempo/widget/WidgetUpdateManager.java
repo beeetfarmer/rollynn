@@ -167,7 +167,7 @@ public final class WidgetUpdateManager {
 
                         albumLink = extras.getString("assetLinkAlbum");
                         if (albumLink == null) {
-                            albumLink = AssetLinkUtil.buildLink(AssetLinkUtil.TYPE_ALBUM, extras.getString("albumId"));
+                            albumLink = AssetLinkUtil.buildAlbumLink(extras.getString("albumId"), extras.getString("id"));
                         }
 
                         artistLink = extras.getString("assetLinkArtist");
