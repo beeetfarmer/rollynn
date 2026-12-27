@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.cappielloantonio.tempo.R;
@@ -133,26 +132,6 @@ public final class AssetLinkUtil {
         }
         ClipData clipData = ClipData.newPlainText(context.getString(R.string.asset_link_clipboard_label), assetLink.uri.toString());
         clipboardManager.setPrimaryClip(clipData);
-    }
-
-    @StringRes
-    public static int getLabelRes(@NonNull String type) {
-        switch (type) {
-            case TYPE_SONG:
-                return R.string.asset_link_label_song;
-            case TYPE_ALBUM:
-                return R.string.asset_link_label_album;
-            case TYPE_ARTIST:
-                return R.string.asset_link_label_artist;
-            case TYPE_PLAYLIST:
-                return R.string.asset_link_label_playlist;
-            case TYPE_GENRE:
-                return R.string.asset_link_label_genre;
-            case TYPE_YEAR:
-                return R.string.asset_link_label_year;
-            default:
-                return R.string.asset_link_label_unknown;
-        }
     }
 
     public static void applyLinkAppearance(@NonNull View view) {

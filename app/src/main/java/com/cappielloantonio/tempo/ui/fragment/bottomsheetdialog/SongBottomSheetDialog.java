@@ -44,8 +44,6 @@ import com.cappielloantonio.tempo.util.Preferences;
 import com.cappielloantonio.tempo.viewmodel.HomeViewModel;
 import com.cappielloantonio.tempo.viewmodel.SongBottomSheetViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.common.util.concurrent.ListenableFuture;
 
 import com.cappielloantonio.tempo.util.ExternalAudioWriter;
@@ -61,13 +59,6 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
 
     private TextView downloadButton;
     private TextView removeButton;
-    private ChipGroup assetLinkChipGroup;
-    private Chip songLinkChip;
-    private Chip albumLinkChip;
-    private Chip artistLinkChip;
-    private AssetLinkUtil.AssetLink currentSongLink;
-    private AssetLinkUtil.AssetLink currentAlbumLink;
-    private AssetLinkUtil.AssetLink currentArtistLink;
 
     private boolean isFirstBatch = true;
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
@@ -123,10 +114,11 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         TextView artistSong = view.findViewById(R.id.song_artist_text_view);
         artistSong.setText(songBottomSheetViewModel.getSong().getArtist());
 
-        initAssetLinkChips(view);
-        bindAssetLinkView(coverSong, currentSongLink);
-        bindAssetLinkView(titleSong, currentSongLink);
-        bindAssetLinkView(artistSong, currentArtistLink != null ? currentArtistLink : currentSongLink);
+        AssetLinkUtil.AssetLink songLink = AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_SONG, song.getId());
+        AssetLinkUtil.AssetLink artistLink = AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_ARTIST, song.getArtistId());
+        bindAssetLinkView(coverSong, songLink);
+        bindAssetLinkView(titleSong, songLink);
+        bindAssetLinkView(artistSong, artistLink != null ? artistLink : songLink);
 
         ToggleButton favoriteToggle = view.findViewById(R.id.button_favorite);
         favoriteToggle.setChecked(songBottomSheetViewModel.getSong().getStarred() != null);
@@ -335,48 +327,6 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         removeButton.setVisibility(downloaded ? View.VISIBLE : View.GONE);
     }
 
-    private void initAssetLinkChips(View root) {
-        assetLinkChipGroup = root.findViewById(R.id.asset_link_chip_group);
-        songLinkChip = root.findViewById(R.id.asset_link_song_chip);
-        albumLinkChip = root.findViewById(R.id.asset_link_album_chip);
-        artistLinkChip = root.findViewById(R.id.asset_link_artist_chip);
-
-        currentSongLink = bindAssetLinkChip(songLinkChip, AssetLinkUtil.TYPE_SONG, song.getId());
-        currentAlbumLink = bindAssetLinkChip(albumLinkChip, AssetLinkUtil.TYPE_ALBUM, song.getAlbumId());
-        currentArtistLink = bindAssetLinkChip(artistLinkChip, AssetLinkUtil.TYPE_ARTIST, song.getArtistId());
-        syncAssetLinkGroupVisibility();
-    }
-
-    private AssetLinkUtil.AssetLink bindAssetLinkChip(@Nullable Chip chip, String type, @Nullable String id) {
-        if (chip == null) return null;
-        if (id == null || id.isEmpty()) {
-            clearAssetLinkChip(chip);
-            return null;
-        }
-
-        String label = getString(AssetLinkUtil.getLabelRes(type));
-        AssetLinkUtil.AssetLink assetLink = AssetLinkUtil.buildAssetLink(type, id, song.getId());
-        if (assetLink == null) {
-            clearAssetLinkChip(chip);
-            return null;
-        }
-
-        chip.setText(getString(R.string.asset_link_chip_text, label, assetLink.id));
-        chip.setVisibility(View.VISIBLE);
-
-        chip.setOnClickListener(v -> {
-            ((MainActivity) requireActivity()).openAssetLink(assetLink);
-        });
-
-        chip.setOnLongClickListener(v -> {
-            AssetLinkUtil.copyToClipboard(requireContext(), assetLink);
-            Toast.makeText(requireContext(), getString(R.string.asset_link_copied_toast, id), Toast.LENGTH_SHORT).show();
-            return true;
-        });
-
-        return assetLink;
-    }
-
     @Override
     public void onOptionPicked(@NonNull String requestKey, int index, @Nullable String id) {
         if (id != null) openArtist(id);
@@ -394,27 +344,6 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
 
             dismissBottomSheet();
         });
-    }
-
-    private void clearAssetLinkChip(@Nullable Chip chip) {
-        if (chip == null) return;
-        chip.setVisibility(View.GONE);
-        chip.setText("");
-        chip.setOnClickListener(null);
-        chip.setOnLongClickListener(null);
-    }
-
-    private void syncAssetLinkGroupVisibility() {
-        if (assetLinkChipGroup == null) return;
-        boolean hasVisible = false;
-        for (int i = 0; i < assetLinkChipGroup.getChildCount(); i++) {
-            View child = assetLinkChipGroup.getChildAt(i);
-            if (child.getVisibility() == View.VISIBLE) {
-                hasVisible = true;
-                break;
-            }
-        }
-        assetLinkChipGroup.setVisibility(hasVisible ? View.VISIBLE : View.GONE);
     }
 
     private void bindAssetLinkView(@Nullable View view, @Nullable AssetLinkUtil.AssetLink assetLink) {

@@ -48,7 +48,6 @@
     <string name="artist_page_title_biography_section">艺术家简介</string>
     <string name="artist_page_title_most_streamed_song_section">最常播放的歌曲</string>
     <string name="artist_page_title_most_streamed_song_see_all_button">查看全部</string>
-    <string name="asset_link_chip_text">%1$s • %2$s</string>
     <string name="asset_link_clipboard_label">Rollynn 资源链接</string>
     <string name="asset_link_copied_toast">已将 %1$s 复制到剪贴板</string>
     <string name="asset_link_debug_toast">资源链接：%1$s</string>
@@ -57,13 +56,6 @@
     <string name="asset_link_error_playlist">无法打开该播放列表</string>
     <string name="asset_link_error_song">无法打开该歌曲</string>
     <string name="asset_link_error_unsupported">不支持的资源链接</string>
-    <string name="asset_link_label_album">专辑 UID</string>
-    <string name="asset_link_label_artist">艺术家 UID</string>
-    <string name="asset_link_label_genre">流派 UID</string>
-    <string name="asset_link_label_playlist">播放列表 UID</string>
-    <string name="asset_link_label_song">歌曲 UID</string>
-    <string name="asset_link_label_unknown">资源 UID</string>
-    <string name="asset_link_label_year">年份 UID</string>
     <string name="battery_optimization_negative_button">忽略</string>
     <string name="battery_optimization_neutral_button">不再询问</string>
     <string name="battery_optimization_positive_button">禁用</string>
