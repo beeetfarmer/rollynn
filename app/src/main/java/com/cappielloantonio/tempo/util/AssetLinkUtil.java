@@ -30,6 +30,9 @@ public final class AssetLinkUtil {
     public static final String TYPE_GENRE = "genre";
     public static final String TYPE_YEAR = "year";
 
+    /** On an album link: the song it was shown on. */
+    private static final String PARAM_SONG = "song";
+
     private AssetLinkUtil() {
     }
 
@@ -68,7 +71,7 @@ public final class AssetLinkUtil {
             return null;
         }
 
-        return new AssetLink(type, id, uri, null);
+        return new AssetLink(type, id, uri, TYPE_ALBUM.equals(type) ? uri.getQueryParameter(PARAM_SONG) : null);
     }
 
     public static boolean isSupportedType(@Nullable String type) {
@@ -110,11 +113,12 @@ public final class AssetLinkUtil {
         return parseLinkString(link);
     }
 
-    /** A link shown on a song, so that its album opens under the id the server has for it now. */
+    /** The link to a song's album. It names the song, so the album opens under the id the server has for it now. */
     @Nullable
-    public static AssetLink buildAssetLink(@Nullable String type, @Nullable String id, @Nullable String songId) {
-        AssetLink link = buildAssetLink(type, id);
-        return link == null ? null : new AssetLink(link.type, link.id, link.uri, songId);
+    public static String buildAlbumLink(@Nullable String albumId, @Nullable String songId) {
+        String link = buildLink(TYPE_ALBUM, albumId);
+        if (link == null || TextUtils.isEmpty(songId)) return link;
+        return Uri.parse(link).buildUpon().appendQueryParameter(PARAM_SONG, songId).build().toString();
     }
 
     @Nullable
@@ -164,7 +168,7 @@ public final class AssetLinkUtil {
         public final String type;
         public final String id;
         public final Uri uri;
-        /** The song the link is shown on, or null when it isn't on one. */
+        /** The song an album link was shown on, or null when it names none. Can come from outside the app. */
         @Nullable
         public final String songId;
 

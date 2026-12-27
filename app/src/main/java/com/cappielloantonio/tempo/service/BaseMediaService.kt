@@ -708,7 +708,7 @@ open class BaseMediaService : MediaLibraryService() {
         val songLink = extras?.getString("assetLinkSong")
             ?: AssetLinkUtil.buildLink(AssetLinkUtil.TYPE_SONG, extras?.getString("id"))
         val albumLink = extras?.getString("assetLinkAlbum")
-            ?: AssetLinkUtil.buildLink(AssetLinkUtil.TYPE_ALBUM, extras?.getString("albumId"))
+            ?: AssetLinkUtil.buildAlbumLink(extras?.getString("albumId"), extras?.getString("id"))
         val artistLink = extras?.getString("assetLinkArtist")
             ?: AssetLinkUtil.buildLink(AssetLinkUtil.TYPE_ARTIST, extras?.getString("artistId"))
         val position = player.currentPosition.takeIf { it != C.TIME_UNSET } ?: 0L

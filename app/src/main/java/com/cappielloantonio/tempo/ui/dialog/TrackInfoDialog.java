@@ -106,7 +106,7 @@ public class TrackInfoDialog extends DialogFragment {
 
         if (mediaMetadata.extras != null) {
             songLink = AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_SONG, mediaMetadata.extras.getString("id"));
-            albumLink = AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_ALBUM, mediaMetadata.extras.getString("albumId"), mediaMetadata.extras.getString("id"));
+            albumLink = AssetLinkUtil.parseLinkString(AssetLinkUtil.buildAlbumLink(mediaMetadata.extras.getString("albumId"), mediaMetadata.extras.getString("id")));
             artistLink = AssetLinkUtil.buildAssetLink(AssetLinkUtil.TYPE_ARTIST, mediaMetadata.extras.getString("artistId"));
             genreLink = AssetLinkUtil.parseLinkString(mediaMetadata.extras.getString("assetLinkGenre"));
             yearLink = AssetLinkUtil.parseLinkString(mediaMetadata.extras.getString("assetLinkYear"));

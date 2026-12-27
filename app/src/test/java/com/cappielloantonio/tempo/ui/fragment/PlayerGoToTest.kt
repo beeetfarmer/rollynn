@@ -1,7 +1,10 @@
 package com.cappielloantonio.tempo.ui.fragment
 
 import android.annotation.SuppressLint
+import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -564,6 +567,33 @@ class PlayerGoToTest {
         openWhileAlbumLoads("tempo://asset/song/s2")
         val sheet = activity.supportFragmentManager.fragments.filterIsInstance<SongBottomSheetDialog>().single()
         assertEquals("s2", sheet.requireArguments().getParcelable<Child>(Constants.TRACK_OBJECT)!!.id)
+    }
+
+    @Test
+    fun aCopiedAlbumLinkOpensTheAlbumUnderItsCurrentId() {
+        logIn()
+        val dialog = TrackInfoDialog(MappingUtil.mapMediaItem(Child("s1").apply { albumId = "gone" }).mediaMetadata)
+        dialog.show(activity.supportFragmentManager, null); settle()
+        dialog.requireDialog().findViewById<View>(R.id.album_value_sector).performLongClick()
+        dialog.dismiss(); settle()
+        val copied = activity.getSystemService(ClipboardManager::class.java).primaryClip!!.getItemAt(0).text
+
+        song("s1").thenAnswerOk(onAlbum("al2"))
+        openFromOutside(copied.toString())
+        assertEquals("al2", openedAlbum())
+    }
+
+    @Test
+    fun anAlbumLinkWhoseSongIsUnknownFallsBackToItsOwnId() {
+        logIn()
+        song("s1").thenAnswerOk("""{"status":"failed","error":{"code":70,"message":"not found"}}""")
+        openFromOutside("tempo://asset/album/al3?song=s1")
+        assertEquals("al3", openedAlbum())
+    }
+
+    private fun openFromOutside(link: String) {
+        controller.newIntent(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+        settle()
     }
 
     @Test
