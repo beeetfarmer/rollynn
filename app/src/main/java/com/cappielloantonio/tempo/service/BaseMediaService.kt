@@ -403,6 +403,15 @@ open class BaseMediaService : MediaLibraryService() {
                 Log.d(TAG, "onPositionDiscontinuity")
                 super.onPositionDiscontinuity(oldPosition, newPosition, reason)
 
+                // A seek while paused never reaches onIsPlayingChanged, which saves the position otherwise.
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                    MediaManager.setPlayingPausedTimestamp(
+                        newPosition.mediaItem,
+                        newPosition.mediaItemIndex,
+                        newPosition.positionMs
+                    )
+                }
+
                 if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
                     if (oldPosition.mediaItem?.mediaMetadata?.extras?.getString("type") == Constants.MEDIA_TYPE_MUSIC && !currentTrackScrobbled) {
                         currentTrackScrobbled = true
