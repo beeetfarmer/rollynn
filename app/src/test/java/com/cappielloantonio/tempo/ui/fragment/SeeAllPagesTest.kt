@@ -89,6 +89,16 @@ class SeeAllPagesTest {
         recycler.layout(0, 0, 1080, 2000)
     }
 
+    /** The lists diff on a background thread, so their rows land a moment after a sort or a search. */
+    private fun assertShows(expected: List<String?>, shown: () -> List<String?>) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (shown() != expected && System.currentTimeMillis() < deadline) {
+            Thread.sleep(5)
+            page.settle()
+        }
+        assertEquals(expected, shown())
+    }
+
     // Songs
 
     private fun openSongs(from: Int = R.id.homeFragment) =
@@ -116,12 +126,12 @@ class SeeAllPagesTest {
     @Test
     fun theSongsKeepTheListsOwnOrderUntilAPillSortsThem() {
         openSongs()
-        assertEquals(listOf("Zephyr", "Ámbar", "Neon Tides"), shownTitles())
+        assertShows(listOf("Zephyr", "Ámbar", "Neon Tides"), ::shownTitles)
         pill("Title")
-        assertEquals("accents sort with their letter", listOf("Ámbar", "Neon Tides", "Zephyr"), shownTitles())
+        assertShows(listOf("Ámbar", "Neon Tides", "Zephyr"), ::shownTitles) // accents sort with their letter
         assertEquals("playing follows the order shown", listOf("s2", "s3", "s1"), songPage.queue().map { it.id })
         pill("Artist")
-        assertEquals(listOf("Neon Tides", "Ámbar", "Zephyr"), shownTitles())
+        assertShows(listOf("Neon Tides", "Ámbar", "Zephyr"), ::shownTitles)
     }
 
     @Test
@@ -257,12 +267,12 @@ class SeeAllPagesTest {
         assertEquals("Starred artists", text(R.id.library_title))
         assertEquals("3 artists", text(R.id.library_count))
         assertEquals(listOf("Default", "Name"), pills().map { it.text.toString() })
-        assertEquals(listOf("The Lanterns", "Mira Vale", "Arjun"), artistNames())
+        assertShows(listOf("The Lanterns", "Mira Vale", "Arjun"), ::artistNames)
         pill("Name")
-        assertEquals(listOf("Arjun", "The Lanterns", "Mira Vale"), artistNames())
+        assertShows(listOf("Arjun", "The Lanterns", "Mira Vale"), ::artistNames)
         view<EditText>(R.id.library_find).setText("mira")
         page.settle()
-        assertEquals(listOf("Mira Vale"), artistNames())
+        assertShows(listOf("Mira Vale"), ::artistNames)
     }
 
     @Test

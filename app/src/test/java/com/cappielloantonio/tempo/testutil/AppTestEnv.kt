@@ -22,6 +22,7 @@ import retrofit2.Call
 import retrofit2.Response
 import retrofit2.mock.Calls
 import java.io.IOException
+import java.lang.reflect.Modifier
 import java.util.Date
 
 /**
@@ -54,6 +55,9 @@ object AppTestEnv {
 
         subsonic = mock(Subsonic::class.java, RETURNS_DEEP_STUBS)
         `when`(subsonic.url).thenReturn("http://server/")
+        // A deep stub's first call records its answer, which isn't thread-safe: two threads each
+        // asking for a client could get one recorded as the other. So ask for them all up front.
+        Subsonic::class.java.declaredMethods.filter { it.name.startsWith("get") && Modifier.isPublic(it.modifiers) }.forEach { it.invoke(subsonic) }
         setStatic(App::class.java, "subsonic", subsonic)
 
         NetworkUtil.setServerReachable(true)
@@ -82,7 +86,8 @@ object AppTestEnv {
     fun uninstall() {
         settle()
         uninstallDatabase()
-        setStatic(App::class.java, "subsonic", null)
+        // The mock stays: on null, a thread left over from this test would make a real client, and
+        // could put it over the next test's mock.
     }
 
     /** Makes [NetworkUtil.isOffline] false; Robolectric reports no validated network by default. */

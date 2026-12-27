@@ -6595,83 +6595,6 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;asset_link_label_song&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_song&quot;>Song UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="583"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_album&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_album&quot;>Album UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="584"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_artist&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_artist&quot;>Artist UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="585"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_playlist&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_playlist&quot;>Playlist UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="586"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_genre&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_genre&quot;>Genre UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="587"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_year&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_year&quot;>Year UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="588"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_label_unknown&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_label_unknown&quot;>Asset UID&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="589"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
         message="&quot;asset_link_error_unsupported&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
         errorLine1="    &lt;string name=&quot;asset_link_error_unsupported&quot;>Unsupported asset link&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -6722,17 +6645,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="594"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
-        message="&quot;asset_link_chip_text&quot; is not translated in &quot;de&quot; (German), &quot;hi&quot; (Hindi), &quot;kn&quot; (Kannada), &quot;ru&quot; (Russian), &quot;ko&quot; (Korean), &quot;pt&quot; (Portuguese), &quot;bn&quot; (Bangla), &quot;ta&quot; (Tamil), &quot;pa&quot; (Punjabi), &quot;te&quot; (Telugu), &quot;tr&quot; (Turkish), &quot;ml&quot; (Malayalam)"
-        errorLine1="    &lt;string name=&quot;asset_link_chip_text&quot;>%1$s • %2$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="595"
             column="13"/>
     </issue>
 
@@ -14126,39 +14038,6 @@
             file="src/main/res/layout/bottom_sheet_song_dialog.xml"
             line="239"
             column="13"/>
-    </issue>
-
-    <issue
-        id="KeyboardInaccessibleWidget"
-        message="&apos;clickable&apos; attribute found, please also add &apos;focusable&apos;"
-        errorLine1="        android:clickable=&quot;true&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_asset_link_row.xml"
-            line="20"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="KeyboardInaccessibleWidget"
-        message="&apos;clickable&apos; attribute found, please also add &apos;focusable&apos;"
-        errorLine1="        android:clickable=&quot;true&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_asset_link_row.xml"
-            line="34"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="KeyboardInaccessibleWidget"
-        message="&apos;clickable&apos; attribute found, please also add &apos;focusable&apos;"
-        errorLine1="        android:clickable=&quot;true&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_asset_link_row.xml"
-            line="48"
-            column="9"/>
     </issue>
 
     <issue

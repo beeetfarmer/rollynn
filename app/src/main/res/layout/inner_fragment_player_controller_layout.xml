@@ -40,17 +40,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <include
-        android:id="@+id/player_asset_link_row"
-        layout="@layout/view_asset_link_row"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/player_media_cover_view_pager"
         android:layout_width="0dp"
@@ -228,7 +217,6 @@
             app:layout_constraintBottom_toBottomOf="@+id/song_rating_bar"
             app:layout_constraintStart_toEndOf="@+id/song_rating_bar"
             app:layout_constraintTop_toTopOf="@+id/song_rating_bar" />
-
 
         <ImageButton
             android:id="@+id/button_add_to_playlist"

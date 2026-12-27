@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.ui.fragment
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.os.bundleOf
@@ -22,11 +23,15 @@ import com.cappielloantonio.tempo.testutil.thenAnswerHttpError
 import com.cappielloantonio.tempo.testutil.thenAnswerNetworkFailure
 import com.cappielloantonio.tempo.testutil.thenAnswerOk
 import com.cappielloantonio.tempo.ui.activity.MainActivity
+import com.cappielloantonio.tempo.ui.dialog.TrackInfoDialog
 import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog
 import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet
 import com.cappielloantonio.tempo.ui.menu.TrackQuickMenu
+import com.cappielloantonio.tempo.util.AssetLinkUtil
 import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.MappingUtil
 import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
 import java.util.concurrent.TimeUnit
 import okio.Timeout
@@ -41,6 +46,8 @@ import org.junit.runner.RunWith
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.`when`
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.never
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -477,5 +484,101 @@ class PlayerGoToTest {
         answer(onAlbum("al2"))
         assertEquals("al3", openedAlbum())
         assertEquals(1, pages(R.id.albumPageFragment))
+    }
+
+    // The album links of Track info, whose song was stored with the old id "gone"
+
+    /** Links are kept for later until the user has logged in. */
+    private fun logIn() = Preferences.setPassword("password")
+
+    private fun tapInTrackInfo(song: Child, id: Int) {
+        val dialog = TrackInfoDialog(MappingUtil.mapMediaItem(song).mediaMetadata)
+        dialog.show(activity.supportFragmentManager, null)
+        settle()
+        dialog.requireDialog().findViewById<View>(id).performClick()
+        settle()
+    }
+
+    @Test
+    fun trackInfoOpensTheAlbumUnderItsCurrentId() {
+        logIn()
+        for ((n, link) in listOf(R.id.album_value_sector, R.id.track_cover_info_image_view).withIndex()) {
+            song("s1").thenAnswerOk(onAlbum("al${n + 1}"))
+            tapInTrackInfo(Child("s1").apply { albumId = "gone" }, link)
+            assertEquals("al${n + 1}", openedAlbum())
+        }
+    }
+
+    @Test
+    fun trackInfoFallsBackToTheStoredAlbumId() {
+        logIn()
+        song("s1").thenAnswerNetworkFailure()
+        tapInTrackInfo(Child("s1").apply { albumId = "al1" }, R.id.album_value_sector)
+        assertEquals("al1", openedAlbum())
+    }
+
+    @Test
+    fun anArtistLinkDropsTheAlbumStillLoading() {
+        logIn()
+        val answer = hold { song("s1") }
+        val stored = Child("s1").apply { albumId = "gone"; artistId = "ar1" }
+        tapInTrackInfo(stored, R.id.album_value_sector)
+        tapInTrackInfo(stored, R.id.artist_value_sector)
+        answer(onAlbum("al2"))
+        assertEquals("ar1", openedArtist())
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    /** Opens [link] while Track info's album is loading, then lets the album answer. */
+    private fun openWhileAlbumLoads(link: String) {
+        logIn()
+        val answer = hold { song("s1") }
+        tapInTrackInfo(Child("s1").apply { albumId = "gone" }, R.id.album_value_sector)
+        activity.openAssetLink(AssetLinkUtil.parseLinkString(link)!!); settle()
+        answer(onAlbum("al2"))
+        assertEquals(0, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aGenreLinkDropsTheAlbumStillLoading() {
+        openWhileAlbumLoads("tempo://asset/genre/Rock")
+        assertEquals(1, pages(R.id.songListPageFragment))
+    }
+
+    @Test
+    fun aYearLinkDropsTheAlbumStillLoading() {
+        openWhileAlbumLoads("tempo://asset/year/1999")
+        assertEquals(1, pages(R.id.songListPageFragment))
+    }
+
+    @Test
+    fun aPlaylistLinkDropsTheAlbumStillLoading() {
+        `when`(AppTestEnv.subsonic.playlistClient.getPlaylist("p1")).thenAnswerOk("""{"playlist":{"id":"p1","name":"Mix"}}""")
+        openWhileAlbumLoads("tempo://asset/playlist/p1")
+        assertEquals(1, pages(R.id.playlistPageFragment))
+    }
+
+    @Test
+    fun aSongLinkDropsTheAlbumStillLoading() {
+        song("s2").thenAnswerOk("""{"song":{"id":"s2","title":"Two"}}""")
+        openWhileAlbumLoads("tempo://asset/song/s2")
+        val sheet = activity.supportFragmentManager.fragments.filterIsInstance<SongBottomSheetDialog>().single()
+        assertEquals("s2", sheet.requireArguments().getParcelable<Child>(Constants.TRACK_OBJECT)!!.id)
+    }
+
+    @Test
+    fun anAlbumLinkFromOutsideTheAppKeepsItsOwnId() {
+        logIn()
+        activity.openAssetLink(AssetLinkUtil.parseLinkString("tempo://asset/album/al3")!!); settle()
+        assertEquals("al3", openedAlbum())
+        verify(AppTestEnv.subsonic.browsingClient, never()).getSong(any())
+    }
+
+    @Test
+    fun theSongMenusHeaderStillLinksToItsArtist() {
+        logIn()
+        openSongSheet(Child("s1").apply { artistId = "ar2" }).requireView().findViewById<View>(R.id.song_artist_text_view).performClick()
+        settle()
+        assertEquals("ar2", openedArtist())
     }
 }

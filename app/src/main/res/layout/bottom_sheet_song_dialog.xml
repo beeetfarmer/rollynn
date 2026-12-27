@@ -178,13 +178,6 @@
                     android:text="@string/song_bottom_sheet_remove_from_playlist"
                     android:visibility="gone" />
             </LinearLayout>
-
-            <include
-                android:id="@+id/song_asset_link_row"
-                layout="@layout/view_asset_link_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

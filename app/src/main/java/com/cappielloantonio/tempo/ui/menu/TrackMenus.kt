@@ -76,10 +76,17 @@ object TrackMenus {
      */
     @JvmStatic
     fun <T> lookUp(owner: LifecycleOwner, lookup: LiveData<T>, onAnswer: Observer<T>) {
-        pageLookup?.get()?.drop()
+        dropLookUp()
         val answer = FirstAnswer(lookup, onAnswer)
         pageLookup = WeakReference(answer)
         lookup.observe(owner, answer)
+    }
+
+    /** Drops the page lookup still loading, for a newer tap that opens something without one. */
+    @JvmStatic
+    fun dropLookUp() {
+        pageLookup?.get()?.drop()
+        pageLookup = null
     }
 
     /** Hides a sheet's row cards (tagged "options_card") whose rows are all hidden, and shows the rest. */

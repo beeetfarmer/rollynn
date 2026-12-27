@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
 import com.cappielloantonio.tempo.R;
@@ -69,7 +68,7 @@ public final class AssetLinkUtil {
             return null;
         }
 
-        return new AssetLink(type, id, uri);
+        return new AssetLink(type, id, uri, null);
     }
 
     public static boolean isSupportedType(@Nullable String type) {
@@ -111,6 +110,13 @@ public final class AssetLinkUtil {
         return parseLinkString(link);
     }
 
+    /** A link shown on a song, so that its album opens under the id the server has for it now. */
+    @Nullable
+    public static AssetLink buildAssetLink(@Nullable String type, @Nullable String id, @Nullable String songId) {
+        AssetLink link = buildAssetLink(type, id);
+        return link == null ? null : new AssetLink(link.type, link.id, link.uri, songId);
+    }
+
     @Nullable
     public static AssetLink parseLinkString(@Nullable String link) {
         if (TextUtils.isEmpty(link)) {
@@ -126,26 +132,6 @@ public final class AssetLinkUtil {
         }
         ClipData clipData = ClipData.newPlainText(context.getString(R.string.asset_link_clipboard_label), assetLink.uri.toString());
         clipboardManager.setPrimaryClip(clipData);
-    }
-
-    @StringRes
-    public static int getLabelRes(@NonNull String type) {
-        switch (type) {
-            case TYPE_SONG:
-                return R.string.asset_link_label_song;
-            case TYPE_ALBUM:
-                return R.string.asset_link_label_album;
-            case TYPE_ARTIST:
-                return R.string.asset_link_label_artist;
-            case TYPE_PLAYLIST:
-                return R.string.asset_link_label_playlist;
-            case TYPE_GENRE:
-                return R.string.asset_link_label_genre;
-            case TYPE_YEAR:
-                return R.string.asset_link_label_year;
-            default:
-                return R.string.asset_link_label_unknown;
-        }
     }
 
     public static void applyLinkAppearance(@NonNull View view) {
@@ -178,11 +164,15 @@ public final class AssetLinkUtil {
         public final String type;
         public final String id;
         public final Uri uri;
+        /** The song the link is shown on, or null when it isn't on one. */
+        @Nullable
+        public final String songId;
 
-        AssetLink(@NonNull String type, @NonNull String id, @NonNull Uri uri) {
+        AssetLink(@NonNull String type, @NonNull String id, @NonNull Uri uri, @Nullable String songId) {
             this.type = type;
             this.id = id;
             this.uri = uri;
+            this.songId = songId;
         }
     }
 }
