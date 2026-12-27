@@ -471,7 +471,10 @@ public class SongRepository {
     /** The server's own copy of a song, with its credits and current ids; null when it has no answer. */
     public MutableLiveData<Child> getServerSong(String id) {
         MutableLiveData<Child> song = new MutableLiveData<>();
-        App.getSubsonicClientInstance(false).getBrowsingClient().getSong(id).enqueue(new Callback<ApiResponse>() {
+        Call<ApiResponse> request = App.getSubsonicClientInstance(false).getBrowsingClient().getSong(id);
+        // The page asked for loads after this, and callers have a stored id to go on with.
+        request.timeout().timeout(5, java.util.concurrent.TimeUnit.SECONDS);
+        request.enqueue(new Callback<ApiResponse>() {
             @Override public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
                 song.setValue(response.isSuccessful() && response.body() != null ? response.body().getSubsonicResponse().getSong() : null);
             }

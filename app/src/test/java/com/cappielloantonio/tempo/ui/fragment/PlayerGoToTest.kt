@@ -28,6 +28,8 @@ import com.cappielloantonio.tempo.ui.menu.TrackQuickMenu
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.NetworkUtil
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
+import java.util.concurrent.TimeUnit
+import okio.Timeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -172,10 +174,13 @@ class PlayerGoToTest {
         assertEquals("ar2", openedArtist())
     }
 
+    private val heldTimeout = Timeout()
+
     /** Holds the answer to a request back until the returned function is called with it. */
     private fun hold(request: () -> OngoingStubbing<Call<ApiResponse>>): (String) -> Unit {
         val waiting = mutableListOf<Callback<ApiResponse>>()
         val call = mock<Call<ApiResponse>>()
+        `when`(call.timeout()).thenReturn(heldTimeout)
         `when`(call.enqueue(any())).thenAnswer { waiting += it.getArgument<Callback<ApiResponse>>(0); null }
         request().thenReturn(call)
         return { json ->
@@ -382,6 +387,14 @@ class PlayerGoToTest {
         answer(onAlbum("al2"))
         assertEquals("al2", openedAlbum())
         assertEquals(1, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aServerThatDoesNotAnswerForTheSongIsNotWaitedForLong() {
+        hold { song("s1") }
+        playing("s1", "gone", "ar1")
+        player.goToAlbum(); settle()
+        assertEquals(TimeUnit.SECONDS.toNanos(5), heldTimeout.timeoutNanos())
     }
 
     private fun tapGoToAlbum(sheet: SongBottomSheetDialog) {

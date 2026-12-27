@@ -459,7 +459,8 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
 
     /**
      * The server's copy of the song playing (the download when the server gave none), or null
-     * while the one loaded is still another song's. Its ids are preferred: retagging an album can change them after it was queued.
+     * while the one loaded is still another song's. Its ids are preferred: retagging an album can
+     * change them after it was queued.
      */
     private Child getPlayingSong() {
         Child song = liveMedia.getValue();
