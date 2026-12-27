@@ -142,4 +142,16 @@ class QueueLastPlayedTest {
         assertEquals("c", playing())
         assertEquals(61_000, queue.lastPlayedMediaTimestamp)
     }
+
+    @Test
+    fun withoutAKnownPlaceRemovingTheOtherCopyKeepsTheMarks() {
+        queue.insertAll(songs("a", "b", "a"), true, 0, 0)
+        Thread.sleep(2)
+        play(2, "a", pausedAtMs = 61_000)
+
+        queue.replaceAll(queue.media.drop(1), -1)
+
+        assertEquals(1, queue.lastPlayedMediaIndex)
+        assertEquals(61_000, queue.lastPlayedMediaTimestamp)
+    }
 }

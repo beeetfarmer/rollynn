@@ -379,6 +379,39 @@ class MediaManagerTest {
         assertEquals(2 to 0L, resumesAt())
     }
 
+    /** The player is on a radio station, and the second "a" of a, b, a was paused at 7000 ms. */
+    private fun editingARepeatedSongDuringARadioStation(edit: (MutableList<Child>) -> Unit) {
+        savedQueue("a", "b", "a")
+        db.queueDao().setLastPlayAt(2, "a", 500)
+        db.queueDao().setPlayingChangedAt(2, "a", 7000)
+        `when`(browser.currentMediaItem).thenReturn(MediaItem.Builder().setMediaId("radio").build())
+
+        edit(QueueRepository().media)
+    }
+
+    @Test
+    fun movingAnotherSongDuringARadioStationKeepsTheCopyThatWasPlaying() {
+        editingARepeatedSongDuringARadioStation { media ->
+            media.add(0, media.removeAt(1))
+            MediaManager.swap(future, media, 1, 0)
+        }
+
+        assertEquals(listOf("b", "a", "a"), queueIds())
+        assertEquals(2 to 7000L, resumesAt())
+    }
+
+    @Test
+    fun movingTheCopyThatWasPlayingDuringARadioStationTakesItsPlaceAlong() {
+        editingARepeatedSongDuringARadioStation { media ->
+            media.add(0, media.removeAt(2))
+            MediaManager.swap(future, media, 2, 0)
+        }
+
+        assertEquals(listOf("a", "a", "b"), queueIds())
+        assertEquals(0 to 7000L, resumesAt())
+        assertEquals("only one copy is marked", 1, db.queueDao().getAllSimple().count { it.lastPlay > 0 })
+    }
+
     // Starting playback
 
     @Test

@@ -194,9 +194,19 @@ public class QueueRepository {
                     Queue seen = marks.get(q.getId());
                     if (seen == null || q.getLastPlay() > seen.getLastPlay()) marks.put(q.getId(), q);
                 }
-                for (Queue q : media) {
-                    // The marks are the playing copy's, not those of the song's other copies.
-                    if (playing != null && q != playing && q.getId().equals(playing.getId())) continue;
+                // Only one copy of a repeated song gets its marks: the playing one, else the one that
+                // had them, which the queue screen's rows tell by their old place.
+                java.util.Map<String, Queue> marked = new java.util.HashMap<>();
+                for (int i = 0; i < media.size(); i++) {
+                    Queue q = media.get(i);
+                    Queue mark = marks.get(q.getId());
+                    if (mark == null) continue;
+                    boolean sameRow = toAdd.get(i) instanceof Queue && ((Queue) toAdd.get(i)).getTrackOrder() == mark.getTrackOrder();
+                    if (sameRow) marked.put(q.getId(), q);
+                    else marked.putIfAbsent(q.getId(), q);
+                }
+                if (playing != null) marked.put(playing.getId(), playing);
+                for (Queue q : marked.values()) {
                     Queue mark = marks.get(q.getId());
                     if (mark != null) {
                         q.setLastPlay(mark.getLastPlay());
