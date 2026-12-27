@@ -13,6 +13,10 @@ import com.cappielloantonio.tempo.testutil.AppTestEnv
 import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.dialog.ServerSignupDialog
 import com.cappielloantonio.tempo.util.Preferences
+import java.lang.reflect.Proxy
+import java.net.InetAddress
+import java.net.ServerSocket
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.mockingDetails
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -30,6 +35,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
+import retrofit2.Retrofit
 
 /** Restoring a backup from the login screen of a fresh install. */
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
@@ -39,9 +45,10 @@ class LoginRestoreTest {
     private lateinit var controller: ActivityController<MainActivity>
     private val activity get() = controller.get()
 
-    // Not reachable, so the login it starts never gets an answer during the test.
-    private val home = Server("home-id", "Home", "neil", "http://10.255.255.1", null, 1, false)
-    private val other = Server("other-id", "Other", "neil", "http://10.255.255.2", null, 2, false)
+    // Takes connections but never answers, so the login a test starts is still going when it ends.
+    private val silent = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
+    private val home = Server("home-id", "Home", "neil", "http://127.0.0.1:${silent.localPort}", null, 1, false)
+    private val other = Server("other-id", "Other", "neil", "http://127.0.0.1:${silent.localPort}/other", null, 2, false)
 
     @Before
     fun setUp() {
@@ -55,9 +62,25 @@ class LoginRestoreTest {
 
     @After
     fun tearDown() {
+        stopLogin()
         controller.pause().stop().destroy()
         AppTestEnv.setStatic(App::class.java, "encryptedPreferences", null)
         AppTestEnv.uninstall()
+        silent.close()
+    }
+
+    /**
+     * Ends the login a test started. Left alone it fails some seconds later, during another test,
+     * and logging out then puts a real client over that test's mock server.
+     */
+    private fun stopLogin() {
+        val client = App.getSubsonicClientInstance(false)
+        if (mockingDetails(client).isMock) return
+        val service = ReflectionHelpers.getField<Any>(client.systemClient, "systemService")
+        val retrofit = ReflectionHelpers.getField<Retrofit>(Proxy.getInvocationHandler(service), "this$0")
+        val requests = (retrofit.callFactory() as OkHttpClient).dispatcher
+        requests.cancelAll()
+        assertTrue("the login ended", waitFor { requests.runningCallsCount() == 0 })
     }
 
     private fun settle() {
