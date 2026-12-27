@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.model.Download
 import com.cappielloantonio.tempo.service.MediaService
 import com.cappielloantonio.tempo.subsonic.base.ApiResponse
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3
@@ -23,9 +24,12 @@ import com.cappielloantonio.tempo.testutil.thenAnswerOk
 import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.fragment.bottomsheetdialog.SongBottomSheetDialog
 import com.cappielloantonio.tempo.ui.menu.OptionPickerSheet
+import com.cappielloantonio.tempo.ui.menu.TrackQuickMenu
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.NetworkUtil
 import com.cappielloantonio.tempo.viewmodel.PlayerBottomSheetViewModel
+import java.util.concurrent.TimeUnit
+import okio.Timeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -170,10 +174,13 @@ class PlayerGoToTest {
         assertEquals("ar2", openedArtist())
     }
 
+    private val heldTimeout = Timeout()
+
     /** Holds the answer to a request back until the returned function is called with it. */
     private fun hold(request: () -> OngoingStubbing<Call<ApiResponse>>): (String) -> Unit {
         val waiting = mutableListOf<Callback<ApiResponse>>()
         val call = mock<Call<ApiResponse>>()
+        `when`(call.timeout()).thenReturn(heldTimeout)
         `when`(call.enqueue(any())).thenAnswer { waiting += it.getArgument<Callback<ApiResponse>>(0); null }
         request().thenReturn(call)
         return { json ->
@@ -331,5 +338,144 @@ class PlayerGoToTest {
         song("s1").thenAnswerOk("""{"song":{"id":"s1","artistId":"ar2"}}""")
         tapGoToArtist(openSongSheet(Child("s1").apply { artistId = "gone" }))
         assertEquals("ar2", openedArtist())
+    }
+
+    // Go to album after a retag gave the album a new id: "gone" is the old one
+
+    private fun onAlbum(id: String) = """{"song":{"id":"s1","albumId":"$id"}}"""
+
+    @Test
+    fun aTapBeforeTheSongsDetailsLoadOpensTheAlbumUnderItsCurrentId() {
+        song("s1").thenAnswerOk(onAlbum("al2"))
+        playing("s1", "gone", "ar1")
+        player.goToAlbum(); settle()
+        assertEquals("al2", openedAlbum())
+    }
+
+    @Test
+    fun aDownloadsSavedAlbumIdIsCheckedWithTheServer() {
+        song("s1").thenAnswerOk(onAlbum("al2"))
+        playing("s1", "gone", "ar1")
+        fetched(Download(Child("s1").apply { albumId = "gone" }))
+        player.goToAlbum(); settle()
+        assertEquals("al2", openedAlbum())
+    }
+
+    @Test
+    fun theStoredAlbumIdIsUsedWhenTheServerCannotReturnTheSong() {
+        val failed = """{"status":"failed","error":{"code":70,"message":"not found"}}"""
+        val noAlbum = """{"song":{"id":"s1"}}"""
+        for ((n, answer) in listOf(failed, noAlbum).withIndex()) {
+            song("s1").thenAnswerOk(answer)
+            playing("s1", "al${n + 1}", "ar1")
+            player.goToAlbum(); settle()
+            assertEquals("al${n + 1}", openedAlbum())
+        }
+        song("s1").thenAnswerNetworkFailure()
+        fetched(Download(Child("s1").apply { albumId = "al3" }))
+        player.goToAlbum(); settle()
+        assertEquals("al3", openedAlbum())
+    }
+
+    @Test
+    fun tappingAgainWhileTheSongIsLookedUpOpensOneAlbumPage() {
+        val answer = hold { song("s1") }
+        playing("s1", "gone", "ar1")
+        repeat(3) { player.goToAlbum() }
+        // The next song starting meanwhile doesn't change which song the taps were for.
+        playing("s2", "al3", "ar3")
+        answer(onAlbum("al2"))
+        assertEquals("al2", openedAlbum())
+        assertEquals(1, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun aServerThatDoesNotAnswerForTheSongIsNotWaitedForLong() {
+        hold { song("s1") }
+        playing("s1", "gone", "ar1")
+        player.goToAlbum(); settle()
+        assertEquals(TimeUnit.SECONDS.toNanos(5), heldTimeout.timeoutNanos())
+    }
+
+    private fun tapGoToAlbum(sheet: SongBottomSheetDialog) {
+        sheet.requireView().findViewById<TextView>(R.id.go_to_album_text_view).run { if (isEnabled) performClick() }
+        settle()
+    }
+
+    @Test
+    fun aSongsSheetOpensTheAlbumUnderItsCurrentId() {
+        song("s1").thenAnswerOk(onAlbum("al2"))
+        val sheet = openSongSheet(Child("s1").apply { albumId = "gone" })
+        tapGoToAlbum(sheet)
+        assertEquals("al2", openedAlbum())
+        assertFalse("the song's sheet closes", sheet.isAdded)
+    }
+
+    @Test
+    fun aSongsSheetFallsBackToTheStoredAlbumId() {
+        song("s1").thenAnswerNetworkFailure()
+        tapGoToAlbum(openSongSheet(Child("s1").apply { albumId = "al1" }))
+        assertEquals("al1", openedAlbum())
+    }
+
+    @Test
+    fun tappingAlbumAgainInTheSongsSheetOpensOnePage() {
+        val answer = hold { song("s1") }
+        val sheet = openSongSheet(Child("s1").apply { albumId = "gone" })
+        repeat(3) { tapGoToAlbum(sheet) }
+        answer(onAlbum("al2"))
+        assertEquals("al2", openedAlbum())
+        assertEquals(1, pages(R.id.albumPageFragment))
+    }
+
+    @Test
+    fun onlyTheLatestTapInTheSongsSheetCounts() {
+        val answerAlbum = hold { album("slow") }
+        val answerArtist = hold { artist("slow") }
+        song("s1").thenAnswerNetworkFailure()
+        val sheet = openSongSheet(Child("s1").apply { albumId = "slow"; artistId = "slow" })
+        tapGoToArtist(sheet)
+        tapGoToAlbum(sheet)
+        tapGoToArtist(sheet)
+        answerAlbum("""{"album":{"id":"slow"}}""")
+        assertEquals(0, pages(R.id.albumPageFragment))
+        answerArtist("""{"artist":{"id":"slow","name":"Slow"}}""")
+        assertEquals("slow", openedArtist())
+        assertEquals(1, pages(R.id.artistPageFragment))
+    }
+
+    private fun quickGoToAlbum(song: Child) {
+        val host = activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment)!!.childFragmentManager.fragments.last()
+        TrackQuickMenu.show(host, bundleOf(Constants.TRACK_OBJECT to song))
+        settle()
+        val menu = host.childFragmentManager.fragments.filterIsInstance<TrackQuickMenu>().single()
+        menu.requireView().findViewById<ViewGroup>(R.id.quick_panel).children.single { it.contentDescription == "Go to album" }.performClick()
+        settle()
+    }
+
+    @Test
+    fun theLongPressMenuOpensTheAlbumUnderItsCurrentId() {
+        song("s1").thenAnswerOk(onAlbum("al2"))
+        quickGoToAlbum(Child("s1").apply { albumId = "gone" })
+        assertEquals("al2", openedAlbum())
+    }
+
+    @Test
+    fun theLongPressMenuFallsBackToTheStoredAlbumId() {
+        song("s1").thenAnswerNetworkFailure()
+        quickGoToAlbum(Child("s1").apply { albumId = "al1" })
+        assertEquals("al1", openedAlbum())
+    }
+
+    @Test
+    fun aLaterSongsMenuDropsTheAlbumStillLoading() {
+        val answer = hold { song("s1") }
+        song("s2").thenAnswerNetworkFailure()
+        quickGoToAlbum(Child("s1").apply { albumId = "gone" })
+        quickGoToAlbum(Child("s2").apply { albumId = "al3" })
+        assertEquals("al3", openedAlbum())
+        answer(onAlbum("al2"))
+        assertEquals("al3", openedAlbum())
+        assertEquals(1, pages(R.id.albumPageFragment))
     }
 }

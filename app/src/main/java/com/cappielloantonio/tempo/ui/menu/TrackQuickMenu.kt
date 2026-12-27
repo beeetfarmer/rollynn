@@ -137,7 +137,7 @@ class TrackQuickMenu : DialogFragment() {
             row(R.string.song_bottom_sheet_go_to_album, R.drawable.ic_menu_album) {
                 val nav = NavHostFragment.findNavController(this)
                 val activity = requireActivity() // this menu is gone by the time the answer comes
-                viewModel.album.observe(activity) { album ->
+                TrackMenus.lookUp(activity, viewModel.album) { album ->
                     if (album != null) nav.navigate(R.id.albumPageFragment, bundleOf(Constants.ALBUM_OBJECT to album))
                     else TopToast.show(activity, activity.getString(R.string.song_bottom_sheet_error_retrieving_album))
                 }

@@ -16,6 +16,8 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.fragment.NavHostFragment
 import com.cappielloantonio.tempo.R
@@ -30,6 +32,7 @@ import com.cappielloantonio.tempo.util.MappingUtil
 import com.cappielloantonio.tempo.util.MusicUtil
 import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.viewmodel.SongBottomSheetViewModel
+import java.lang.ref.WeakReference
 
 /** What a song's menus share: which menu opens, and the actions both the quick menu and the sheet offer. */
 @OptIn(UnstableApi::class)
@@ -53,6 +56,31 @@ object TrackMenus {
     @JvmStatic
     fun showFull(fragment: Fragment, bundle: Bundle) =
         NavHostFragment.findNavController(fragment).navigate(R.id.songBottomSheetDialog, bundle)
+
+    /** Observes a lookup until its first answer. */
+    private class FirstAnswer<T>(val lookup: LiveData<T>, val onAnswer: Observer<T>) : Observer<T> {
+        fun drop() = lookup.removeObserver(this)
+
+        override fun onChanged(value: T) {
+            drop()
+            onAnswer.onChanged(value)
+        }
+    }
+
+    // Weak, so that a lookup whose screen is gone doesn't keep it; a live one is held by its owner.
+    private var pageLookup: WeakReference<FirstAnswer<*>>? = null
+
+    /**
+     * Looks up a page to open and hands over the first answer only. A new lookup drops the one
+     * before, whichever menu or player it came from, so only the latest tap counts.
+     */
+    @JvmStatic
+    fun <T> lookUp(owner: LifecycleOwner, lookup: LiveData<T>, onAnswer: Observer<T>) {
+        pageLookup?.get()?.drop()
+        val answer = FirstAnswer(lookup, onAnswer)
+        pageLookup = WeakReference(answer)
+        lookup.observe(owner, answer)
+    }
 
     /** Hides a sheet's row cards (tagged "options_card") whose rows are all hidden, and shows the rest. */
     @JvmStatic

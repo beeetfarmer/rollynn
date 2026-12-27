@@ -131,8 +131,9 @@ public class SongBottomSheetViewModel extends AndroidViewModel {
         }
     }
 
+    /** The album the song is on now; the id it was stored with can be an old one. */
     public LiveData<AlbumID3> getAlbum() {
-        return albumRepository.getAlbum(song.getAlbumId());
+        return albumRepository.getAlbumOfSong(song.getId(), song.getAlbumId());
     }
 
     public LiveData<ArtistID3> getArtist(String id) {

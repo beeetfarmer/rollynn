@@ -434,7 +434,10 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
     public LiveData<AlbumID3> getPlayingAlbum() {
         Child song = getPlayingSong();
         String id = song != null && !TextUtils.isEmpty(song.getAlbumId()) ? song.getAlbumId() : playingAlbumId;
-        return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : albumRepository.getAlbum(id);
+        // Only the server's copy has the current id: a download has the one it was saved with.
+        boolean fromServer = song != null && !(song instanceof Download) && !TextUtils.isEmpty(song.getAlbumId());
+        if (fromServer) return albumRepository.getAlbum(id);
+        return TextUtils.isEmpty(playingId) ? new MutableLiveData<>(null) : albumRepository.getAlbumOfSong(playingId, id);
     }
 
     public String getPlayingArtistId() {
@@ -455,8 +458,9 @@ public class PlayerBottomSheetViewModel extends AndroidViewModel {
     }
 
     /**
-     * The server's copy of the song playing, or null while the one loaded is still another
-     * song's. Its ids are preferred: retagging an album can change them after it was queued.
+     * The server's copy of the song playing (the download when the server gave none), or null
+     * while the one loaded is still another song's. Its ids are preferred: retagging an album can
+     * change them after it was queued.
      */
     private Child getPlayingSong() {
         Child song = liveMedia.getValue();
