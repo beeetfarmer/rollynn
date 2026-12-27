@@ -141,16 +141,29 @@ public class QueueRepository {
     }
 
     public void insertAll(List<Child> toAdd, boolean reset, int afterIndex) {
-        insertAll(toAdd, reset, afterIndex, -1);
+        insertAll(toAdd, reset, afterIndex, -1, reset);
+    }
+
+    /** Saves a new queue, which marks the song it starts on. */
+    public void insertAll(List<Child> toAdd, boolean reset, int afterIndex, int playingIndex) {
+        insertAll(toAdd, reset, afterIndex, playingIndex, false);
+    }
+
+    /**
+     * Saves the queue after songs were moved or removed. {@code playingIndex} is where the playing
+     * song is now, which tells it from other copies of the same song; -1 when it is not known.
+     */
+    public void replaceAll(List<Child> media, int playingIndex) {
+        insertAll(media, true, 0, playingIndex, true);
     }
 
     /**
      * Saves the queue. The playing song is the row with the latest last_play, which Home's Last
-     * played card and the player after a restart both resume from. A new queue
-     * ({@code playingIndex} >= 0) marks the song it starts on; a reordered or trimmed one keeps
-     * each song's marks. Otherwise every row would be 0 and an arbitrary song would come back.
+     * played card and the player after a restart both resume from. A new queue marks the song it
+     * starts on; a reordered or trimmed one keeps each song's marks. Otherwise every row would be
+     * 0 and an arbitrary song would come back.
      */
-    public void insertAll(List<Child> toAdd, boolean reset, int afterIndex, int playingIndex) {
+    private void insertAll(List<Child> toAdd, boolean reset, int afterIndex, int playingIndex, boolean keepMarks) {
         try {
             List<Queue> media = new ArrayList<>();
 
@@ -173,15 +186,17 @@ public class QueueRepository {
                 media.get(i).setTrackOrder(i);
             }
 
-            if (reset && playingIndex >= 0 && playingIndex < media.size()) {
-                media.get(playingIndex).setLastPlay(System.currentTimeMillis());
-            } else if (reset && saved != null) {
+            Queue playing = playingIndex >= 0 && playingIndex < media.size() ? media.get(playingIndex) : null;
+
+            if (keepMarks && saved != null) {
                 java.util.Map<String, Queue> marks = new java.util.HashMap<>();
                 for (Queue q : saved) {
                     Queue seen = marks.get(q.getId());
                     if (seen == null || q.getLastPlay() > seen.getLastPlay()) marks.put(q.getId(), q);
                 }
                 for (Queue q : media) {
+                    // The marks are the playing copy's, not those of the song's other copies.
+                    if (playing != null && q != playing && q.getId().equals(playing.getId())) continue;
                     Queue mark = marks.get(q.getId());
                     if (mark != null) {
                         q.setLastPlay(mark.getLastPlay());
@@ -189,6 +204,8 @@ public class QueueRepository {
                     }
                 }
             }
+
+            if (playing != null) playing.setLastPlay(System.currentTimeMillis());
 
             Thread delete = new Thread(new DeleteAllThreadSafe(queueDao));
             delete.start();

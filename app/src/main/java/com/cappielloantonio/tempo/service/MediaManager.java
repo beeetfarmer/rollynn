@@ -443,7 +443,7 @@ public class MediaManager {
                         MediaBrowser browser = mediaBrowserListenableFuture.get();
                         browser.removeMediaItems(startIndex, endIndex + 1);
                         browser.addMediaItems(MappingUtil.mapMediaItems(media).subList(startIndex, endIndex + 1));
-                        swapDatabase(media);
+                        saveQueue(browser, media);
                     }
                 } catch (ExecutionException | InterruptedException e) {
                     e.printStackTrace();
@@ -459,7 +459,7 @@ public class MediaManager {
                     if (mediaBrowserListenableFuture.isDone()) {
                         Log.e(TAG, "swap");
                         mediaBrowserListenableFuture.get().moveMediaItem(from, to);
-                        swapDatabase(media);
+                        saveQueue(mediaBrowserListenableFuture.get(), media);
                     }
                 } catch (ExecutionException | InterruptedException e) {
                     e.printStackTrace();
@@ -476,9 +476,8 @@ public class MediaManager {
                         Log.e(TAG, "remove");
                         if (mediaBrowserListenableFuture.get().getMediaItemCount() > 1 && mediaBrowserListenableFuture.get().getCurrentMediaItemIndex() != toRemove) {
                             mediaBrowserListenableFuture.get().removeMediaItem(toRemove);
-                            removeDatabase(media, toRemove);
-                        } else {
-                            removeDatabase(media, -1);
+                            media.remove(toRemove);
+                            saveQueue(mediaBrowserListenableFuture.get(), media);
                         }
                     }
                 } catch (ExecutionException | InterruptedException e) {
@@ -495,7 +494,8 @@ public class MediaManager {
                     if (mediaBrowserListenableFuture.isDone()) {
                         Log.e(TAG, "remove range");
                         mediaBrowserListenableFuture.get().removeMediaItems(fromItem, toItem);
-                        removeRangeDatabase(media, fromItem, toItem);
+                        media.subList(fromItem, toItem).clear();
+                        saveQueue(mediaBrowserListenableFuture.get(), media);
                     }
                 } catch (ExecutionException | InterruptedException e) {
                     e.printStackTrace();
@@ -612,21 +612,13 @@ public class MediaManager {
         getQueueRepository().insert(media, reset, afterIndex);
     }
 
-    private static void swapDatabase(List<Child> media) {
-        getQueueRepository().insertAll(media, true, 0);
-    }
-
-    private static void removeDatabase(List<Child> media, int toRemove) {
-        if (toRemove != -1) {
-            media.remove(toRemove);
-            getQueueRepository().insertAll(media, true, 0);
-        }
-    }
-
-    private static void removeRangeDatabase(List<Child> media, int fromItem, int toItem) {
-        media.subList(fromItem, toItem).clear();
-
-        getQueueRepository().insertAll(media, true, 0);
+    /** Saves the queue after the player's was reordered or trimmed, with the song it is on now. */
+    private static void saveQueue(MediaBrowser browser, List<Child> media) {
+        MediaItem current = browser.getCurrentMediaItem();
+        int index = browser.getCurrentMediaItemIndex();
+        // The player can be on something else, such as a radio station, while the queue is edited.
+        boolean inQueue = current != null && index < media.size() && media.get(index).getId().equals(current.mediaId);
+        getQueueRepository().replaceAll(media, inQueue ? index : -1);
     }
 
     public static void clearDatabase() {

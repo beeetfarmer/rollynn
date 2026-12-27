@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.repository
 
+import com.cappielloantonio.tempo.model.Queue
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.testutil.AppTestEnv
 import com.cappielloantonio.tempo.testutil.AppTestEnv.db
@@ -100,5 +101,45 @@ class QueueLastPlayedTest {
 
         assertEquals("b", playing())
         assertEquals(5, queue.media.size)
+    }
+
+    @Test
+    fun aRepeatedSongComesBackAsTheCopyThatWasPlaying() {
+        queue.insertAll(songs("a", "b", "a", "c"), true, 0, 0)
+        Thread.sleep(2)
+        play(2, "a", pausedAtMs = 61_000)
+
+        // "b" is removed, so the second "a" is now at 1.
+        queue.replaceAll(songs("a", "a", "c"), 1)
+
+        assertEquals(1, queue.lastPlayedMediaIndex)
+        assertEquals(61_000, queue.lastPlayedMediaTimestamp)
+        assertEquals("the other copy was not paused there", 0, queue.media.map { it as Queue }[0].playingChanged)
+    }
+
+    @Test
+    fun theOtherSongsKeepTheirMarksNextToARepeatedOne() {
+        queue.insertAll(songs("a", "b", "a"), true, 0, 0)
+        Thread.sleep(2)
+        play(1, "b", pausedAtMs = 5_000)
+        Thread.sleep(2)
+        play(2, "a", pausedAtMs = 61_000)
+
+        queue.replaceAll(songs("a", "a", "b"), 0)
+
+        assertEquals(0, queue.lastPlayedMediaIndex)
+        assertEquals(5_000, queue.media.map { it as Queue }[2].playingChanged)
+    }
+
+    @Test
+    fun withoutAKnownPlaceTheMarksAreStillKept() {
+        queue.insertAll(songs("a", "b", "c"), true, 0, 0)
+        Thread.sleep(2)
+        play(2, "c", pausedAtMs = 61_000)
+
+        queue.replaceAll(songs("c", "a", "b"), -1)
+
+        assertEquals("c", playing())
+        assertEquals(61_000, queue.lastPlayedMediaTimestamp)
     }
 }

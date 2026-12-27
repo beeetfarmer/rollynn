@@ -5,9 +5,11 @@ import androidx.media3.common.FlagSet
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaBrowser
 import com.cappielloantonio.tempo.interfaces.MediaIndexCallback
 import com.cappielloantonio.tempo.model.Queue
+import com.cappielloantonio.tempo.repository.QueueRepository
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.InternetRadioStation
 import com.cappielloantonio.tempo.subsonic.models.PodcastEpisode
@@ -19,6 +21,7 @@ import com.cappielloantonio.tempo.util.MappingUtil
 import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.viewmodel.PlaybackViewModel
 import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,6 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.AdditionalAnswers.delegatesTo
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anyBoolean
@@ -39,6 +43,7 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import java.lang.ref.WeakReference
 import java.util.Date
 
@@ -308,6 +313,72 @@ class MediaManagerTest {
         assertEquals(listOf("a", "c", "b"), queueIds())
     }
 
+    // A repeated song
+
+    /** Runs [edit] on a player that is on the second "a" of a, b, a, c, paused at 0:07. */
+    private fun editingARepeatedSong(edit: (ListenableFuture<MediaBrowser>, MutableList<Child>) -> Unit) {
+        val media = songs("a", "b", "a", "c").toMutableList()
+        savedQueue("a", "b", "a", "c")
+        db.queueDao().setLastPlayAt(0, "a", 100)
+        db.queueDao().setLastPlayAt(2, "a", 500)
+        db.queueDao().setPlayingChangedAt(2, "a", 7000)
+        val player = ExoPlayer.Builder(RuntimeEnvironment.getApplication()).build()
+        try {
+            player.setMediaItems(MappingUtil.mapMediaItems(media), 2, 7000)
+            edit(Futures.immediateFuture(mock(MediaBrowser::class.java, delegatesTo<Any>(player))), media)
+            settle()
+        } finally {
+            player.release()
+        }
+    }
+
+    private fun resumesAt() = QueueRepository().let { it.lastPlayedMediaIndex to it.lastPlayedMediaTimestamp }
+
+    @Test
+    fun removingAnotherSongKeepsTheCopyThatWasPlaying() {
+        editingARepeatedSong { browser, media -> MediaManager.remove(browser, media, 1) }
+
+        assertEquals(listOf("a", "a", "c"), queueIds())
+        assertEquals(1 to 7000L, resumesAt())
+    }
+
+    @Test
+    fun removingARangeKeepsTheCopyThatWasPlaying() {
+        editingARepeatedSong { browser, media -> MediaManager.removeRange(browser, media, 0, 2) }
+
+        assertEquals(listOf("a", "c"), queueIds())
+        assertEquals(0 to 7000L, resumesAt())
+    }
+
+    @Test
+    fun movingAnotherSongKeepsTheCopyThatWasPlaying() {
+        editingARepeatedSong { browser, media ->
+            media.add(0, media.removeAt(3))
+            MediaManager.swap(browser, media, 3, 0)
+        }
+
+        assertEquals(listOf("c", "a", "b", "a"), queueIds())
+        assertEquals(3 to 7000L, resumesAt())
+    }
+
+    @Test
+    fun shufflingTheRestKeepsTheCopyThatWasPlaying() {
+        editingARepeatedSong { browser, media -> MediaManager.shuffle(browser, media, 3, 3) }
+
+        assertEquals(2 to 7000L, resumesAt())
+    }
+
+    @Test
+    fun editingTheQueueDuringARadioStationKeepsTheSongThatWasPlaying() {
+        savedQueue("a", "b", "c")
+        db.queueDao().setLastPlayAt(2, "c", 500)
+        `when`(browser.currentMediaItem).thenReturn(MediaItem.Builder().setMediaId("radio").build())
+
+        MediaManager.swap(future, songs("b", "a", "c"), 1, 0)
+
+        assertEquals(2 to 0L, resumesAt())
+    }
+
     // Starting playback
 
     @Test
@@ -330,6 +401,15 @@ class MediaManagerTest {
         verify(browser).seekTo(1, 0)
         verify(browser).play()
         verify(browser).removeListener(listener.value)
+    }
+
+    @Test
+    fun startingAQueueSavesTheChosenTrackAsPlaying() {
+        MediaManager.startQueue(future, songs("a", "b", "c"), 1)
+        MediaManager.awaitBackground()
+        settle()
+
+        assertEquals(1 to 0L, resumesAt())
     }
 
     @Test
