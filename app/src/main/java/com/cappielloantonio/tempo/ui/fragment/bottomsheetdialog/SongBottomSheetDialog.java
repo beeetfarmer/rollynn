@@ -264,23 +264,28 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
         });
 
         TextView goToAlbum = view.findViewById(R.id.go_to_album_text_view);
-        goToAlbum.setOnClickListener(v -> songBottomSheetViewModel.getAlbum().observe(getViewLifecycleOwner(), album -> {
-            if (album != null) {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable(Constants.ALBUM_OBJECT, album);
-                NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
-            } else
-                Toast.makeText(requireContext(), getString(R.string.song_bottom_sheet_error_retrieving_album), Toast.LENGTH_SHORT).show();
+        TextView goToArtist = view.findViewById(R.id.go_to_artist_text_view);
+        goToAlbum.setOnClickListener(v -> {
+            v.setEnabled(false); // one lookup at a time
+            goToArtist.setEnabled(true); // its lookup, if any, is dropped
+            TrackMenus.lookUp(getViewLifecycleOwner(), songBottomSheetViewModel.getAlbum(), album -> {
+                if (album != null) {
+                    Bundle bundle = new Bundle();
+                    bundle.putParcelable(Constants.ALBUM_OBJECT, album);
+                    NavHostFragment.findNavController(this).navigate(R.id.albumPageFragment, bundle);
+                } else
+                    Toast.makeText(requireContext(), getString(R.string.song_bottom_sheet_error_retrieving_album), Toast.LENGTH_SHORT).show();
 
-            dismissBottomSheet();
-        }));
+                dismissBottomSheet();
+            });
+        });
 
         goToAlbum.setVisibility(songBottomSheetViewModel.getSong().getAlbumId() != null ? View.VISIBLE : View.GONE);
 
-        TextView goToArtist = view.findViewById(R.id.go_to_artist_text_view);
         goToArtist.setOnClickListener(v -> {
-            v.setEnabled(false); // one lookup at a time
-            songBottomSheetViewModel.getCredits().observe(getViewLifecycleOwner(), credits -> {
+            v.setEnabled(false);
+            goToAlbum.setEnabled(true);
+            TrackMenus.lookUp(getViewLifecycleOwner(), songBottomSheetViewModel.getCredits(), credits -> {
                 if (credits != null && credits.getLinkedArtists().size() > 1) {
                     v.setEnabled(true);
                     OptionPickerSheet.showArtists(this, credits.getLinkedArtists());
@@ -379,7 +384,7 @@ public class SongBottomSheetDialog extends BottomSheetDialogFragment implements 
 
     private void openArtist(String id) {
         requireView().findViewById(R.id.go_to_artist_text_view).setEnabled(false);
-        songBottomSheetViewModel.getArtist(id).observe(getViewLifecycleOwner(), artist -> {
+        TrackMenus.lookUp(getViewLifecycleOwner(), songBottomSheetViewModel.getArtist(id), artist -> {
             if (artist != null) {
                 Bundle bundle = new Bundle();
                 bundle.putParcelable(Constants.ARTIST_OBJECT, artist);

@@ -1,7 +1,11 @@
 package com.cappielloantonio.tempo.repository;
 
+import android.text.TextUtils;
+
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import android.util.Log;
 
@@ -157,6 +161,17 @@ public class AlbumRepository {
                 });
 
         return artistsAlbum;
+    }
+
+    /**
+     * The album a song is on now, or null when it cannot be found. Retagging can give an album a
+     * new id, so the server is asked for the song first; the stored id is for when it cannot say.
+     */
+    public LiveData<AlbumID3> getAlbumOfSong(String songId, String storedAlbumId) {
+        return Transformations.switchMap(new SongRepository().getServerSong(songId), song -> {
+            String id = song != null && !TextUtils.isEmpty(song.getAlbumId()) ? song.getAlbumId() : storedAlbumId;
+            return TextUtils.isEmpty(id) ? new MutableLiveData<>(null) : getAlbum(id);
+        });
     }
 
     /** The album, or null when the server has none with this id or cannot be reached. */

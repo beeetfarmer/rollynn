@@ -193,7 +193,6 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
     private ViewGroup.LayoutParams videoOriginalParams;
     private int savedOrientation;
     private OnBackPressedCallback fullscreenBackCallback;
-    private androidx.lifecycle.LiveData<?> pageLookup;
 
     private final Handler videoSeekHandler = new Handler(Looper.getMainLooper());
     private int videoAccumulatedSeek;
@@ -1266,7 +1265,7 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
     public void goToArtist() {
         if (!playerBottomSheetViewModel.isMusicPlaying()) return;
         String queuedArtistId = playerBottomSheetViewModel.getPlayingArtistId();
-        lookUp(playerBottomSheetViewModel.getPlayingCredits(), song -> {
+        com.cappielloantonio.tempo.ui.menu.TrackMenus.lookUp(getViewLifecycleOwner(), playerBottomSheetViewModel.getPlayingCredits(), song -> {
             if (song != null && song.getLinkedArtists().size() > 1) {
                 com.cappielloantonio.tempo.ui.menu.OptionPickerSheet.showArtists(this, song.getLinkedArtists());
             } else {
@@ -1287,7 +1286,7 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
 
     /** Opens the page once its item is loaded. */
     private <T extends android.os.Parcelable> void openPage(androidx.lifecycle.LiveData<T> lookup, String key, int destination, int error) {
-        lookUp(lookup, item -> {
+        com.cappielloantonio.tempo.ui.menu.TrackMenus.lookUp(getViewLifecycleOwner(), lookup, item -> {
             if (item == null) {
                 com.cappielloantonio.tempo.ui.menu.TopToast.show(requireActivity(), getString(error));
                 return;
@@ -1296,16 +1295,6 @@ public class PlayerControllerFragment extends Fragment implements com.cappielloa
             bundle.putParcelable(key, item);
             NavHostFragment.findNavController(this).navigate(destination, bundle);
             activity.collapseBottomSheetDelayed();
-        });
-    }
-
-    /** Hands over the first answer only. A new lookup drops the one before, so only the latest tap counts. */
-    private <T> void lookUp(androidx.lifecycle.LiveData<T> lookup, androidx.lifecycle.Observer<T> onAnswer) {
-        if (pageLookup != null) pageLookup.removeObservers(getViewLifecycleOwner());
-        pageLookup = lookup;
-        lookup.observe(getViewLifecycleOwner(), item -> {
-            lookup.removeObservers(getViewLifecycleOwner());
-            onAnswer.onChanged(item);
         });
     }
 
