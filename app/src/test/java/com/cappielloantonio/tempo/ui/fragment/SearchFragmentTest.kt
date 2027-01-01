@@ -14,6 +14,7 @@ import com.cappielloantonio.tempo.testutil.thenAnswerOk
 import com.cappielloantonio.tempo.ui.activity.MainActivity
 import com.cappielloantonio.tempo.ui.adapter.SearchResultsAdapter
 import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.util.RecentSearches
 import com.cappielloantonio.tempo.util.SearchFilter
 import com.cappielloantonio.tempo.util.SearchItem
 import com.cappielloantonio.tempo.util.TopResult
@@ -368,6 +369,52 @@ class SearchFragmentTest {
 
         assertEquals("abba", input.text.toString())
         awaitItems("its results") { it.any { i -> i is SearchItem.Top } }
+    }
+
+    /** Leaves a load of the saved recents read but not yet delivered, as when it is slow. */
+    private fun startSlowRecentsLoad() {
+        AppTestEnv.settle()
+        viewModel.loadRecents()
+        AppTestEnv.awaitThreads()
+    }
+
+    private fun recentQueries() = viewModel.recents.value!!.map { it.search }
+
+    private fun remember(query: String, at: Long) = viewModel.addRecent(RecentSearches.query(query, at))
+
+    @Test
+    fun aSearchMadeWhileTheRecentsLoadIsKeptWithTheOlderOnes() {
+        remember("queen", 1)
+        startSlowRecentsLoad()
+
+        remember("abba", 2)
+        AppTestEnv.settle()
+
+        assertEquals(listOf("queen", "abba"), recentQueries())
+        assertEquals(2, view<android.view.ViewGroup>(R.id.search_recent_list).childCount)
+    }
+
+    @Test
+    fun aRecentRemovedWhileTheRecentsLoadStaysRemoved() {
+        remember("queen", 1)
+        remember("abba", 2)
+        startSlowRecentsLoad()
+
+        viewModel.removeRecent(viewModel.recents.value!!.first { it.search == "queen" })
+        AppTestEnv.settle()
+
+        assertEquals(listOf("abba"), recentQueries())
+    }
+
+    @Test
+    fun recentsClearedWhileTheyLoadStayCleared() {
+        remember("queen", 1)
+        startSlowRecentsLoad()
+
+        viewModel.clearRecents()
+        AppTestEnv.settle()
+
+        assertEquals(emptyList<String>(), recentQueries())
     }
 
     @Test

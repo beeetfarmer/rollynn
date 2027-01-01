@@ -52,6 +52,8 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _recents = MutableLiveData<List<RecentSearch>>(emptyList())
     val recents: LiveData<List<RecentSearch>> = _recents
+    private var recentLoads = 0
+    private val recentEdits = mutableListOf<(List<RecentSearch>) -> List<RecentSearch>>()
 
     private val _categories = MutableLiveData<List<Genre>>(emptyList())
     val categories: LiveData<List<Genre>> = _categories
@@ -180,26 +182,37 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** What was read may be older than edits made while it loaded, so those are applied again. */
     fun loadRecents() {
-        once(searching.recent) { _recents.value = it.orEmpty() }
+        if (recentLoads++ == 0) recentEdits.clear()
+        once(searching.recent) { saved ->
+            recentLoads--
+            _recents.value = recentEdits.fold(saved.orEmpty()) { list, edit -> edit(list) }
+        }
+    }
+
+    private fun editRecents(edit: (List<RecentSearch>) -> List<RecentSearch>) {
+        if (recentLoads > 0) recentEdits += edit
+        _recents.value = edit(_recents.value.orEmpty())
     }
 
     /** Puts [recent] at the top of the recent searches, replacing an older copy. */
     fun addRecent(recent: RecentSearch) {
         searching.insert(recent)
-        val list = (listOf(recent) + _recents.value.orEmpty().filter { it.search != recent.search })
-            .take(SearchingRepository.MAX_RECENTS)
-        _recents.value = if (Preferences.isSearchSortingChronologicallyEnabled()) list else list.sortedByDescending { it.search }
+        editRecents { old ->
+            val list = (listOf(recent) + old.filter { it.search != recent.search }).take(SearchingRepository.MAX_RECENTS)
+            if (Preferences.isSearchSortingChronologicallyEnabled()) list else list.sortedByDescending { it.search }
+        }
     }
 
     fun removeRecent(recent: RecentSearch) {
         searching.delete(recent.search)
-        _recents.value = _recents.value.orEmpty().filter { it.search != recent.search }
+        editRecents { old -> old.filter { it.search != recent.search } }
     }
 
     fun clearRecents() {
         searching.clearRecent()
-        _recents.value = emptyList()
+        editRecents { emptyList() }
     }
 
     /**
