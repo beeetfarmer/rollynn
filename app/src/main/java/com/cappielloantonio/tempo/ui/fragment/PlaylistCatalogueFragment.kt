@@ -31,6 +31,7 @@ import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.ui.dialog.NameDialog
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import com.cappielloantonio.tempo.ui.menu.TopToast
+import com.cappielloantonio.tempo.ui.view.SearchRoom
 import com.cappielloantonio.tempo.util.PlaylistAdder
 import com.cappielloantonio.tempo.util.Preferences
 import com.cappielloantonio.tempo.subsonic.models.Playlist
@@ -47,6 +48,7 @@ import com.google.common.util.concurrent.ListenableFuture
 class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     private var bind: FragmentPlaylistCatalogueBinding? = null
     private var search: ItemPlaylistSearchBinding? = null
+    private var searchRoom: SearchRoom? = null
     private val viewModel: PlaylistLibraryViewModel by activityViewModels()
     private lateinit var adapter: PlaylistLibraryAdapter
     private lateinit var actions: PlaylistActions
@@ -85,6 +87,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         // After the layout manager: inflating into the list asks it for layout params.
         val s = ItemPlaylistSearchBinding.inflate(inflater, b.playlistsRecycler, false)
         search = s
+        searchRoom = SearchRoom(b.playlistsRecycler, s.root)
         adapter = PlaylistLibraryAdapter(this, s.root)
         layout.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int) = if (adapter.isCell(position)) 1 else 2
@@ -143,6 +146,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         super.onDestroyView()
         bind = null
         search = null
+        searchRoom = null
     }
 
     private fun render() {
@@ -152,6 +156,8 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         val grid = viewModel.grid.value == true
         val query = viewModel.query.value.orEmpty()
         val content = library?.rows(filter, sort, query, withHeaders = !grid).orEmpty()
+        // Made before the results shrink, and given up only once the whole list is back.
+        if (query.isNotBlank()) searchRoom?.set(true)
         adapter.submitList(buildList {
             // Kept while searching too, so the bar below them doesn't move as you type.
             if (filter == PlaylistFilter.ALL) {
@@ -161,7 +167,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
             add(LibraryRow.Controls(sort, grid))
             addAll(content)
             if (library != null && content.isEmpty()) add(LibraryRow.Empty(emptyHint(filter, query, library.offline)))
-        })
+        }) { searchRoom?.set(!viewModel.query.value.isNullOrBlank()) }
     }
 
     private fun emptyHint(filter: PlaylistFilter, query: String, offline: Boolean) = when {

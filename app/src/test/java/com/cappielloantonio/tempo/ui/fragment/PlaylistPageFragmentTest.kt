@@ -1,5 +1,7 @@
 package com.cappielloantonio.tempo.ui.fragment
 
+import android.graphics.Rect
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -38,6 +40,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import com.cappielloantonio.tempo.ui.menu.OptionsSheet
+import java.time.Duration
 import java.util.Date
 
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
@@ -283,26 +286,82 @@ class PlaylistPageFragmentTest {
         assertTrue(shadowOf(keyboard).isSoftInputVisible)
     }
 
+    private fun drag(from: Float, to: Float) {
+        fun touch(action: Int, y: Float) = MotionEvent.obtain(0, 0, action, page.recycler.width / 2f, y, 0).let {
+            page.recycler.dispatchTouchEvent(it)
+            it.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN, from)
+        touch(MotionEvent.ACTION_MOVE, (from + to) / 2)
+        touch(MotionEvent.ACTION_MOVE, to)
+        touch(MotionEvent.ACTION_CANCEL, to)
+    }
+
+    private fun barTop(): Int {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) // the scroll to the top
+        page.settle()
+        val place = Rect()
+        page.recycler.offsetDescendantRectToMyCoords(view<View>(R.id.playlist_find_bar), place)
+        return place.top
+    }
+
+    /** The phone of the review: the keyboard reaches up to about 550dp from the top. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun tappingTheSearchBarBringsItToTheTopAndItStaysThere() {
+        open()
+        tracks()
+        val density = page.activity.resources.displayMetrics.density
+        val find = view<EditText>(R.id.playlist_find)
+        assertTrue("where the keyboard would cover the songs", barTop() > 400 * density)
+
+        find.requestFocus()
+        val top = barTop()
+        assertTrue("at the top, not $top", top in 0..(60 * density).toInt())
+
+        find.append("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        assertEquals("one result", top, barTop())
+        find.append("zzz")
+        page.rows { it.singleOrNull() is SongRow.Message }
+        assertEquals("no results", top, barTop())
+        assertTrue(find.isFocused)
+
+        view<View>(R.id.playlist_find_clear).performClick()
+        tracks()
+        assertEquals("cleared, and still searching", top, barTop())
+
+        drag(300 * density, 500 * density)
+        page.settle()
+        page.recycler.scrollToPosition(page.recycler.adapter!!.itemCount - 1)
+        page.settle()
+        assertEquals("no empty space left once done", page.recycler.height - page.recycler.paddingBottom,
+            page.recycler.getChildAt(page.recycler.childCount - 1).bottom)
+
+        page.recycler.scrollToPosition(0)
+        page.settle()
+        page.recycler.scrollBy(0, -10_000)
+        assertTrue(barTop() > 400 * density)
+        assertTrue("dragging leaves it focused", find.isFocused)
+        find.performClick()
+        assertEquals("tapped again", top, barTop())
+    }
+
     @Test
     fun draggingTheSongsHidesTheKeyboardAndKeepsTheSearch() {
         open()
         tracks()
         page.layOut()
         openKeyboard()
-        view<EditText>(R.id.playlist_find).append("mid")
+        val find = view<EditText>(R.id.playlist_find)
+        find.append("mid")
         page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
         assertTrue("typing leaves it open", shadowOf(keyboard).isSoftInputVisible)
 
-        fun touch(action: Int, y: Float) = MotionEvent.obtain(0, 0, action, 500f, y, 0).let {
-            page.recycler.dispatchTouchEvent(it)
-            it.recycle()
-        }
-        touch(MotionEvent.ACTION_DOWN, 1500f)
-        touch(MotionEvent.ACTION_MOVE, 1300f)
-        touch(MotionEvent.ACTION_MOVE, 1100f)
+        drag(1500f, 1100f)
 
         assertFalse(shadowOf(keyboard).isSoftInputVisible)
-        assertEquals("mid", view<EditText>(R.id.playlist_find).text.toString())
+        assertEquals("mid", find.text.toString())
     }
 
     @Test

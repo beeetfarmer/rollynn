@@ -1,6 +1,7 @@
 package com.cappielloantonio.tempo.ui.fragment
 
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
@@ -16,6 +17,7 @@ import androidx.annotation.OptIn
 import androidx.core.content.getSystemService
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.activityViewModels
@@ -37,6 +39,7 @@ import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.Playlist
 import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.ui.adapter.SongRow
+import com.cappielloantonio.tempo.ui.view.SearchRoom
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.DownloadUtil
 import com.cappielloantonio.tempo.util.LibraryRow
@@ -72,6 +75,9 @@ class PlaylistPageFragment : SongPageFragment() {
     private var download: PlaylistDownload = PlaylistDownload.None
     private var sort = PlaylistSongSort.DEFAULT
     private var query = ""
+    private var searchRoom: SearchRoom? = null
+    /** The search bar was tapped, and the list not dragged since. */
+    private var finding = false
     private var recommendations = emptyList<Child>()
     private val added = LinkedHashSet<String>()
     private var paletteCover: String? = null
@@ -108,15 +114,19 @@ class PlaylistPageFragment : SongPageFragment() {
             query = it?.toString().orEmpty()
             render()
         }
+        // A tap on a field that already has focus is only a click.
+        h.playlistFind.setOnFocusChangeListener { _, focused -> if (focused) startFinding() }
+        h.playlistFind.setOnClickListener { startFinding() }
         h.playlistFindClear.setOnClickListener { h.playlistFind.text = null }
         return h.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        searchRoom = recycler?.let { SearchRoom(it, header!!.playlistFindBar) }
         recycler?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) hideKeyboard()
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) stopFinding()
             }
         })
         bindHero()
@@ -143,8 +153,33 @@ class PlaylistPageFragment : SongPageFragment() {
     }
 
     override fun onPause() {
-        hideKeyboard()
+        stopFinding()
         super.onPause()
+    }
+
+    /** Brings the search bar to the top: lower down, the keyboard covers the results and maybe the bar. */
+    private fun startFinding() {
+        finding = true
+        updateSearchRoom()
+        val list = recycler ?: return
+        val bar = header?.playlistFindBar ?: return
+        list.post {
+            if (!bar.isAttachedToWindow) return@post
+            val place = Rect().also { list.offsetDescendantRectToMyCoords(bar, it) }
+            val statusBar = ViewCompat.getRootWindowInsets(list)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+            val down = place.top - statusBar - (8 * resources.displayMetrics.density).toInt()
+            if (down > 0) list.smoothScrollBy(0, down)
+        }
+    }
+
+    private fun stopFinding() {
+        finding = false
+        updateSearchRoom()
+        hideKeyboard()
+    }
+
+    private fun updateSearchRoom() {
+        searchRoom?.set(finding || query.isNotBlank())
     }
 
     private fun hideKeyboard() {
@@ -155,6 +190,7 @@ class PlaylistPageFragment : SongPageFragment() {
     override fun onDestroyView() {
         main.removeCallbacksAndMessages(null)
         header = null
+        searchRoom = null
         super.onDestroyView()
     }
 
@@ -223,8 +259,10 @@ class PlaylistPageFragment : SongPageFragment() {
         h.pageActions.pagePlay.isEnabled = tracks.isNotEmpty()
         h.pageActions.pageShuffle.isEnabled = tracks.isNotEmpty()
         val mine = canAddSongs()
+        // Made before the results shrink, and given up only once the whole list is back.
+        if (query.isNotBlank()) updateSearchRoom()
         songs.submitList(PlaylistDetail.rows(tracks, query, sort, downloaded,
-            if (mine) recommendations else emptyList(), added))
+            if (mine) recommendations else emptyList(), added)) { updateSearchRoom() }
     }
 
     // Download

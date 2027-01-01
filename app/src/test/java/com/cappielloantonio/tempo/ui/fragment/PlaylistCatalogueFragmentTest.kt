@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.model.PlaylistFolder
@@ -261,6 +262,64 @@ class PlaylistCatalogueFragmentTest {
         assertUntouched(input, "br")
         assertArrayEquals("it didn't move", place, IntArray(2).also(input::getLocationInWindow))
         assertEquals("0 playlists", view<TextView>(R.id.tile_downloads_count).text.toString())
+    }
+
+    private fun topOf(view: View) = IntArray(2).also(view::getLocationInWindow)[1]
+
+    @Test
+    fun theSearchBarStaysPutWhenSearchingFromAScrolledList() {
+        `when`(AppTestEnv.subsonic.playlistClient.playlists).thenAnswerOk((1..60).joinToString(",",
+            """{"status":"ok","playlists":{"playlist":[""", "]}}") { """{"id":"x$it","name":"Mix $it","owner":"me","songCount":1}""" })
+        ViewModelProvider(activity)[PlaylistLibraryViewModel::class.java].refresh()
+        rows { names(it).size > 50 }
+        val recycler = view<RecyclerView>(R.id.playlists_recycler)
+        val input = searchInput
+        val before = topOf(input)
+        (recycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(1, 0)
+        settle()
+        val top = topOf(input)
+        assertTrue("the cards are scrolled away", top < before)
+
+        type("mix 60")
+        rows { names(it) == listOf("Mix 60") }
+        assertUntouched(input, "mix 60")
+        assertEquals("one result", top, topOf(input))
+
+        type("zz")
+        rows { it.last() is LibraryRow.Empty }
+        assertEquals("no results", top, topOf(input))
+
+        clearButton.performClick()
+        rows { names(it).size > 50 }
+        settle()
+        assertEquals("the whole list again", top, topOf(input))
+        recycler.scrollToPosition(recycler.adapter!!.itemCount - 1)
+        settle()
+        assertEquals("no empty space left under it", recycler.height - recycler.paddingBottom, recycler.getChildAt(recycler.childCount - 1).bottom)
+    }
+
+    @Test
+    fun searchingInTheGridDoesNotStretchTheLastRow() {
+        rows { names(it).isNotEmpty() }
+        tab.onLayout(true)
+        rows { (it[2] as LibraryRow.Controls).grid }
+        type("a") // Road Trips, Alpha, Bravo, Charlie, Delta: the last row has one cell
+        rows { names(it).size == 5 }
+        type("l") // Alpha alone
+        rows { names(it) == listOf("Alpha") }
+        searchInput.setText("r") // Road Trips, Bravo, Charlie
+        rows { names(it).size == 3 }
+        searchInput.setText("l") // Alpha, Charlie, Delta
+        rows { names(it).size == 3 && "Alpha" in names(it) }
+        searchInput.setText("ha") // Alpha, Charlie: one full row
+        rows { names(it).size == 2 }
+        settle()
+
+        val recycler = view<RecyclerView>(R.id.playlists_recycler)
+        val cells = (0 until recycler.childCount).map(recycler::getChildAt).filter { adapter(R.id.playlists_recycler).isCell(recycler.getChildAdapterPosition(it)) }
+        assertEquals(2, cells.size)
+        assertEquals("the same row", cells[0].top, cells[1].top)
+        cells.forEach { assertTrue("no taller than its cover and titles: ${it.height}", it.height < recycler.width) }
     }
 
     @Test
