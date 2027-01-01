@@ -23,8 +23,11 @@ import com.cappielloantonio.tempo.glide.CustomGlideRequest
 import com.cappielloantonio.tempo.util.LibraryRow
 import com.cappielloantonio.tempo.util.SearchSections
 
-/** Rows of the Playlists tab and of a folder screen, as a list or a two-column grid. */
-class PlaylistLibraryAdapter(private val listener: Listener) :
+/**
+ * Rows of the Playlists tab and of a folder screen, as a list or a two-column grid. [searchBar] is
+ * the one view shown for [LibraryRow.Search]; never rebound, it keeps its text when scrolled away.
+ */
+class PlaylistLibraryAdapter(private val listener: Listener, private val searchBar: View? = null) :
     ListAdapter<LibraryRow, RecyclerView.ViewHolder>(DIFF) {
 
     interface Listener {
@@ -59,6 +62,7 @@ class PlaylistLibraryAdapter(private val listener: Listener) :
 
     override fun getItemViewType(position: Int) = when (getItem(position)) {
         is LibraryRow.Tiles -> TILES
+        is LibraryRow.Search -> SEARCH
         is LibraryRow.Controls -> CONTROLS
         is LibraryRow.Header -> HEADER
         is LibraryRow.AddPlaylists -> ADD
@@ -73,6 +77,7 @@ class PlaylistLibraryAdapter(private val listener: Listener) :
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TILES -> Holder(ItemPlaylistTilesBinding.inflate(inflater, parent, false).root)
+            SEARCH -> Holder(searchBar!!)
             CONTROLS -> Holder(ItemPlaylistControlsBinding.inflate(inflater, parent, false).root)
             EMPTY -> Holder(ItemPlaylistEmptyBinding.inflate(inflater, parent, false).root)
             HEADER -> Holder(inflater.inflate(R.layout.item_playlist_header, parent, false))
@@ -99,10 +104,12 @@ class PlaylistLibraryAdapter(private val listener: Listener) :
             is LibraryRow.AddPlaylists -> view.setOnClickListener { listener.onAddPlaylists() }
             is LibraryRow.Tiles -> with(ItemPlaylistTilesBinding.bind(view)) {
                 tileLikedCount.text = row.likedCount?.let { songs(context, it) } ?: ""
-                tileDownloadsCount.text = SearchSections.joined(
-                    context.resources.getQuantityString(R.plurals.playlist_count, row.downloadedCount, row.downloadedCount),
-                    if (row.downloadedBytes > 0) Formatter.formatShortFileSize(context, row.downloadedBytes) else null,
-                )
+                tileDownloadsCount.text = row.downloadedCount?.let {
+                    SearchSections.joined(
+                        context.resources.getQuantityString(R.plurals.playlist_count, it, it),
+                        if (row.downloadedBytes > 0) Formatter.formatShortFileSize(context, row.downloadedBytes) else null,
+                    )
+                } ?: ""
                 tileLiked.contentDescription = SearchSections.joined(context.getString(R.string.playlist_tile_liked), tileLikedCount.text.toString())
                 tileDownloads.contentDescription = SearchSections.joined(context.getString(R.string.playlist_tile_downloads), tileDownloadsCount.text.toString())
                 tileLiked.setOnClickListener { listener.onLiked() }
@@ -234,6 +241,7 @@ class PlaylistLibraryAdapter(private val listener: Listener) :
         const val GRID = 4
         const val ADD = 5
         const val EMPTY = 6
+        const val SEARCH = 7
 
         /** "today", "yesterday", "3 days ago". */
         fun ago(context: Context, time: Long, now: Long = System.currentTimeMillis()): String =

@@ -7,7 +7,10 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.model.PlaylistFolder
@@ -21,12 +24,16 @@ import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
 import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.util.PlaylistLibrary
 import com.cappielloantonio.tempo.util.PlaylistSort
 import com.cappielloantonio.tempo.util.Preferences
+import com.cappielloantonio.tempo.viewmodel.PlaylistLibraryViewModel
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -132,8 +139,9 @@ class PlaylistCatalogueFragmentTest {
         val list = rows { names(it).isNotEmpty() }
 
         assertTrue(list[0] is LibraryRow.Tiles)
-        assertTrue(list[1] is LibraryRow.Controls)
-        assertEquals(LibraryRow.Header(R.string.playlist_section_folders), list[2])
+        assertEquals("the search bar is right below the tiles", LibraryRow.Search, list[1])
+        assertTrue(list[2] is LibraryRow.Controls)
+        assertEquals(LibraryRow.Header(R.string.playlist_section_folders), list[3])
         assertEquals(listOf("[Road Trips]", "Delta", "Charlie"), names(list))
         assertTrue(item(list, "Delta").pinned)
         assertEquals("by riya", PlaylistLibraryAdapter.owner(activity, item(list, "Charlie")))
@@ -180,15 +188,241 @@ class PlaylistCatalogueFragmentTest {
     @Test
     fun searchingFindsPlaylistsAndFoldersInsideFolders() {
         rows { names(it).isNotEmpty() }
-        view<View>(R.id.playlists_search_button).performClick()
-        assertEquals(View.VISIBLE, view<View>(R.id.playlists_search_field).visibility)
+        assertTrue("there without opening anything", searchInput.isShown)
+        assertFalse("nothing to clear yet", clearButton.isShown)
 
-        view<EditText>(R.id.playlists_search_input).setText("o")
+        searchInput.setText("o")
 
-        assertEquals(listOf("[Monsoon]", "[Road Trips]", "Bravo"), names(rows { names(it).size == 3 }))
-        view<View>(R.id.playlists_search_close).performClick()
-        assertEquals(View.GONE, view<View>(R.id.playlists_search_field).visibility)
-        rows { names(it) == listOf("[Road Trips]", "Delta", "Charlie") }
+        assertEquals(listOf("[Monsoon]", "[Road Trips]", "Bravo"), names(rows { names(it).size == 3 && "Bravo" in names(it) }))
+        assertTrue(clearButton.isShown)
+
+        clearButton.performClick()
+        assertEquals("", searchInput.text.toString())
+        assertFalse(clearButton.isShown)
+        rows { names(it) == TOP_LEVEL }
+    }
+
+    private val searchInput get() = view<EditText>(R.id.playlists_search_input)
+    private val clearButton get() = view<View>(R.id.playlists_search_clear)
+
+    /** Types as the keyboard does: into the focused field, at the cursor. */
+    private fun type(text: String) {
+        searchInput.requestFocus()
+        text.forEach { searchInput.append(it.toString()); settle() }
+    }
+
+    private fun assertUntouched(input: EditText, text: String) {
+        assertSame("the same view", input, searchInput)
+        assertTrue("still in the list", input.isShown)
+        assertTrue("still focused", input.isFocused)
+        assertEquals(text, input.text.toString())
+        assertEquals("the cursor is where it was", text.length, input.selectionStart)
+    }
+
+    @Test
+    fun theSearchBarStaysPutWhileTheResultsChange() {
+        rows { names(it).isNotEmpty() }
+        val input = searchInput
+        val place = IntArray(2).also(input::getLocationInWindow)
+
+        type("br")
+        rows { names(it) == listOf("Bravo") }
+        assertUntouched(input, "br")
+
+        type("zz")
+        val none = rows { it.last() is LibraryRow.Empty }
+        assertEquals(LibraryRow.Empty(R.string.playlist_empty_search), none.last())
+        assertTrue("the cards stay above the bar", none[0] is LibraryRow.Tiles)
+        assertUntouched(input, "brzz")
+        assertArrayEquals("it didn't move", place, IntArray(2).also(input::getLocationInWindow))
+
+        clearButton.performClick()
+        rows { names(it) == TOP_LEVEL }
+        assertUntouched(input, "")
+    }
+
+    @Test
+    fun theSearchBarIsThereAndStaysPutWhileThePlaylistsLoad() {
+        rows { names(it).isNotEmpty() }
+        val library = ViewModelProvider(activity)[PlaylistLibraryViewModel::class.java].library as MutableLiveData<PlaylistLibrary>
+        val loaded = library.value
+        library.value = null
+
+        val loading = rows { names(it).isEmpty() }
+        assertEquals("the cards, the bar and the controls, and no \"nothing here\"",
+            listOf(LibraryRow.Tiles::class, LibraryRow.Search::class, LibraryRow.Controls::class), loading.map { it::class })
+        assertNull("not \"0 playlists\"", (loading[0] as LibraryRow.Tiles).downloadedCount)
+        assertEquals("", view<TextView>(R.id.tile_downloads_count).text.toString())
+        val input = searchInput
+        val place = IntArray(2).also(input::getLocationInWindow)
+        type("br")
+
+        library.value = loaded
+        rows { names(it) == listOf("Bravo") }
+        assertUntouched(input, "br")
+        assertArrayEquals("it didn't move", place, IntArray(2).also(input::getLocationInWindow))
+        assertEquals("0 playlists", view<TextView>(R.id.tile_downloads_count).text.toString())
+    }
+
+    private fun topOf(view: View) = IntArray(2).also(view::getLocationInWindow)[1]
+
+    @Test
+    fun theSearchBarStaysPutWhenSearchingFromAScrolledList() {
+        `when`(AppTestEnv.subsonic.playlistClient.playlists).thenAnswerOk((1..60).joinToString(",",
+            """{"status":"ok","playlists":{"playlist":[""", "]}}") { """{"id":"x$it","name":"Mix $it","owner":"me","songCount":1}""" })
+        ViewModelProvider(activity)[PlaylistLibraryViewModel::class.java].refresh()
+        rows { names(it).size > 50 }
+        val recycler = view<RecyclerView>(R.id.playlists_recycler)
+        val input = searchInput
+        val before = topOf(input)
+        (recycler.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(1, 0)
+        settle()
+        val top = topOf(input)
+        assertTrue("the cards are scrolled away", top < before)
+
+        type("mix 60")
+        rows { names(it) == listOf("Mix 60") }
+        assertUntouched(input, "mix 60")
+        assertEquals("one result", top, topOf(input))
+
+        type("zz")
+        rows { it.last() is LibraryRow.Empty }
+        assertEquals("no results", top, topOf(input))
+
+        clearButton.performClick()
+        rows { names(it).size > 50 }
+        settle()
+        assertEquals("the whole list again", top, topOf(input))
+        recycler.scrollToPosition(recycler.adapter!!.itemCount - 1)
+        settle()
+        assertEquals("no empty space left under it", recycler.height - recycler.paddingBottom, recycler.getChildAt(recycler.childCount - 1).bottom)
+    }
+
+    @Test
+    fun searchingInTheGridDoesNotStretchTheLastRow() {
+        rows { names(it).isNotEmpty() }
+        tab.onLayout(true)
+        rows { (it[2] as LibraryRow.Controls).grid }
+        type("a") // Road Trips, Alpha, Bravo, Charlie, Delta: the last row has one cell
+        rows { names(it).size == 5 }
+        type("l") // Alpha alone
+        rows { names(it) == listOf("Alpha") }
+        searchInput.setText("r") // Road Trips, Bravo, Charlie
+        rows { names(it).size == 3 }
+        searchInput.setText("l") // Alpha, Charlie, Delta
+        rows { names(it).size == 3 && "Alpha" in names(it) }
+        searchInput.setText("ha") // Alpha, Charlie: one full row
+        rows { names(it).size == 2 }
+        settle()
+
+        val recycler = view<RecyclerView>(R.id.playlists_recycler)
+        val cells = (0 until recycler.childCount).map(recycler::getChildAt).filter { adapter(R.id.playlists_recycler).isCell(recycler.getChildAdapterPosition(it)) }
+        assertEquals(2, cells.size)
+        assertEquals("the same row", cells[0].top, cells[1].top)
+        cells.forEach { assertTrue("no taller than its cover and titles: ${it.height}", it.height < recycler.width) }
+    }
+
+    @Test
+    fun theSearchBarStaysPutInTheGridToo() {
+        rows { names(it).isNotEmpty() }
+        tab.onLayout(true)
+        rows { (it[2] as LibraryRow.Controls).grid }
+        val input = searchInput
+
+        type("o")
+
+        rows { names(it) == listOf("[Monsoon]", "[Road Trips]", "Bravo") }
+        assertUntouched(input, "o")
+        assertEquals("as wide as the list, less its margins", view<View>(R.id.playlists_recycler).width - 2 * (20 * activity.resources.displayMetrics.density).toInt(),
+            (input.parent as View).width)
+    }
+
+    @Test
+    fun switchingToTheGridKeepsTheSearch() {
+        rows { names(it).isNotEmpty() }
+        type("o")
+
+        tab.onLayout(true)
+
+        rows { it.size > 2 && (it[2] as? LibraryRow.Controls)?.grid == true }
+        assertEquals("o", searchInput.text.toString())
+        assertTrue(searchInput.isShown)
+        assertEquals(listOf("[Monsoon]", "[Road Trips]", "Bravo"), names(adapter(R.id.playlists_recycler).currentList))
+    }
+
+    @Test
+    fun theSearchBarIsOnEveryFilterAndEachKeepsToItsOwnKind() {
+        rows { names(it).isNotEmpty() }
+        val input = searchInput
+        type("o")
+
+        view<View>(R.id.playlists_filter_folders).performClick()
+        assertEquals(LibraryRow.Search, rows { names(it) == listOf("[Monsoon]", "[Road Trips]") }[0])
+        assertUntouched(input, "o")
+
+        view<View>(R.id.playlists_filter_playlists).performClick()
+        assertEquals(LibraryRow.Search, rows { names(it) == listOf("Bravo") }[0])
+        assertUntouched(input, "o")
+
+        view<View>(R.id.playlists_filter_downloaded).performClick()
+        assertEquals(LibraryRow.Search, rows { it.last() is LibraryRow.Empty }[0])
+        assertUntouched(input, "o")
+    }
+
+    @Test
+    fun theSearchBarKeepsItsTextWhenScrolledAwayAndBack() {
+        `when`(AppTestEnv.subsonic.playlistClient.playlists).thenAnswerOk((1..60).joinToString(",",
+            """{"status":"ok","playlists":{"playlist":[""", "]}}") { """{"id":"x$it","name":"Mix $it","owner":"me","songCount":1}""" })
+        androidx.lifecycle.ViewModelProvider(activity)[com.cappielloantonio.tempo.viewmodel.PlaylistLibraryViewModel::class.java].refresh()
+        rows { names(it).size > 50 }
+        val input = searchInput
+        type("mix")
+        rows { names(it).size == 60 }
+        val recycler = view<RecyclerView>(R.id.playlists_recycler)
+
+        recycler.scrollToPosition(50)
+        settle()
+        assertFalse("scrolled away", input.isAttachedToWindow)
+        recycler.scrollToPosition(0)
+        settle()
+
+        assertSame(input, searchInput)
+        assertTrue(input.isShown)
+        assertEquals("mix", input.text.toString())
+        type(" 60")
+        assertEquals(listOf("Mix 60"), names(rows { names(it).size == 1 }))
+    }
+
+    @Test
+    fun comingBackFromASearchResultKeepsTheSearch() {
+        rows { names(it).isNotEmpty() }
+        type("bra")
+        tab.onPlaylist(item(rows { names(it) == listOf("Bravo") }, "Bravo"))
+        settle()
+        assertTrue(current() is PlaylistPageFragment)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        settle()
+
+        rows { names(it) == listOf("Bravo") }
+        assertEquals("bra", searchInput.text.toString())
+        assertEquals("typing carries on at the end", 3, searchInput.selectionStart)
+        assertTrue(clearButton.isShown)
+    }
+
+    @Test
+    fun backClearsTheSearchBeforeItLeavesTheTab() {
+        rows { names(it).isNotEmpty() }
+        type("bra")
+        rows { names(it) == listOf("Bravo") }
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        rows { names(it) == TOP_LEVEL }
+        assertEquals("", searchInput.text.toString())
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        settle()
+        assertFalse(current() is PlaylistCatalogueFragment)
     }
 
     @Test
@@ -202,10 +436,11 @@ class PlaylistCatalogueFragmentTest {
 
         assertTrue(Preferences.isPlaylistsGrid())
         assertEquals("NAME", Preferences.getPlaylistsSort())
-        val list = rows { it.none { row -> row is LibraryRow.Header } && (it[1] as LibraryRow.Controls).grid }
+        val list = rows { it.none { row -> row is LibraryRow.Header } && (it[2] as LibraryRow.Controls).grid }
         assertTrue("folders and playlists are cells", adapter(R.id.playlists_recycler).isCell(list.indexOfFirst { it is LibraryRow.Folder }))
         assertFalse("tiles span the width", adapter(R.id.playlists_recycler).isCell(0))
-        assertEquals(LibraryRow.Controls(PlaylistSort.NAME, true), list[1])
+        assertFalse("the search bar spans the width", adapter(R.id.playlists_recycler).isCell(1))
+        assertEquals(LibraryRow.Controls(PlaylistSort.NAME, true), list[2])
     }
 
     @Test
@@ -425,6 +660,7 @@ class PlaylistCatalogueFragmentTest {
     }
 
     companion object {
+        val TOP_LEVEL = listOf("[Road Trips]", "Delta", "Charlie")
         val PLAYLISTS = """{"status":"ok","playlists":{"playlist":[
             {"id":"a","name":"Alpha","owner":"me","songCount":3,"duration":600},
             {"id":"b","name":"Bravo","owner":"me","songCount":4,"duration":900},

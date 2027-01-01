@@ -23,6 +23,12 @@ interface PlayLogDao {
     @Query("SELECT * FROM play_log WHERE server IS :server ORDER BY played_at DESC LIMIT :limit")
     fun recent(server: String?, limit: Int): List<PlayLog>
 
+    /** The last [limit] songs played, each at its latest play. */
+    @Query("""SELECT * FROM play_log WHERE id IN (SELECT id FROM
+        (SELECT id, MAX(played_at) FROM play_log WHERE server IS :server GROUP BY song_id))
+        ORDER BY played_at DESC LIMIT :limit""")
+    fun recentSongs(server: String?, limit: Int): List<PlayLog>
+
     @Query("SELECT MIN(played_at) FROM play_log WHERE server IS :server")
     fun firstPlay(server: String?): Long?
 }

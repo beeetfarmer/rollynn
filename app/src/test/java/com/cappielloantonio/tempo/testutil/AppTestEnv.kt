@@ -113,12 +113,17 @@ object AppTestEnv {
         do {
             shadowOf(Looper.getMainLooper()).idle()
             check(System.currentTimeMillis() < deadline) { "Background work did not finish" }
-            while (backgroundThreads().isNotEmpty()) {
-                check(System.currentTimeMillis() < deadline) { "Background work did not finish" }
-                Thread.sleep(2)
-            }
+            awaitThreads(deadline)
             shadowOf(Looper.getMainLooper()).idle()
         } while (backgroundThreads().isNotEmpty())
+    }
+
+    /** Waits for the `new Thread` work only, leaving what it posted still to be delivered. */
+    fun awaitThreads(deadline: Long = System.currentTimeMillis() + 10_000) {
+        while (backgroundThreads().isNotEmpty()) {
+            check(System.currentTimeMillis() < deadline) { "Background work did not finish" }
+            Thread.sleep(2)
+        }
     }
 
     private fun backgroundThreads() =
