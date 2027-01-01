@@ -1,5 +1,6 @@
 package com.cappielloantonio.tempo.repository;
 
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -330,14 +331,36 @@ public class SongRepository {
         new Thread(() -> {
             try {
                 history.postValue(HomeData.lastPlayedSongs(
-                        AppDatabase.getInstance().playLogDao().recent(Preferences.getServerId(), count),
-                        NavidromeClient.getInstance().getRecentPlays(count), count));
+                        AppDatabase.getInstance().playLogDao().recentSongs(Preferences.getServerId(), count),
+                        NavidromeClient.getInstance().getRecentPlays(count), count,
+                        !TextUtils.isEmpty(Preferences.getActiveMusicFolderId()), this::likedSongs));
             } catch (Exception e) {
                 Log.e(TAG, "getHistory: exception", e);
                 history.postValue(null);
             }
         }).start();
         return history;
+    }
+
+    /** The liked songs; when the server can't say, the downloaded ones that were liked when downloaded. Not for the main thread. */
+    @OptIn(markerClass = UnstableApi.class)
+    private List<Child> likedSongs() {
+        if (!NetworkUtil.isServerUnreachable()) {
+            try {
+                ApiResponse body = App.getSubsonicClientInstance(false).getAlbumSongListClient().getStarred2().execute().body();
+                if (body != null && body.getSubsonicResponse().getStarred2() != null) {
+                    List<Child> songs = body.getSubsonicResponse().getStarred2().getSongs();
+                    return songs != null ? songs : Collections.emptyList();
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "likedSongs: exception", e);
+            }
+        }
+        List<Child> liked = new ArrayList<>();
+        for (Child song : AppDatabase.getInstance().downloadDao().getAllSync()) {
+            if (song.getStarred() != null) liked.add(song);
+        }
+        return liked;
     }
 
     public MutableLiveData<List<Child>> getTopPlayedSongs(int count) {

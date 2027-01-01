@@ -65,6 +65,20 @@ class PlayLogDaoTest {
     }
 
     @Test
+    fun recentSongsGivesEachSongOnceAtItsLatestPlayAndLimitsSongsNotPlays() {
+        play("old", 10)
+        play("other server", 90, "s2")
+        play("again", 20, album = "first"); play("again", 60, album = "latest"); play("again", 40, album = "middle")
+        repeat(5) { play("loop", 70L + it) }
+
+        val songs = dao.recentSongs("s1", 3)
+
+        assertEquals(listOf("loop" to 74L, "again" to 60L, "old" to 10L), songs.map { it.songId to it.playedAt })
+        assertEquals("the details are that play's", "latest", songs[1].albumId)
+        assertEquals(listOf("loop", "again"), dao.recentSongs("s1", 2).map { it.songId })
+    }
+
+    @Test
     fun aPlayCountBecomesAPlayableSong() {
         play("x", 10)
 

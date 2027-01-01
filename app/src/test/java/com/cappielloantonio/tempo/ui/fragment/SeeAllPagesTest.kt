@@ -20,6 +20,7 @@ import com.cappielloantonio.tempo.ui.adapter.SongRow
 import com.cappielloantonio.tempo.ui.fragment.SongListPageFragment.SongSort
 import com.cappielloantonio.tempo.util.ArtistRow
 import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.NetworkUtil
 import com.cappielloantonio.tempo.util.Preferences
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -234,6 +235,23 @@ class SeeAllPagesTest {
             assertShows(grouped, ::shownRows)
         }
         assertEquals(listOf("Cedar", "Aspen", "Birch"), queued())
+    }
+
+    private fun likedInHistory() = page.rows { it.filterIsInstance<SongRow.Track>().size == 2 }
+        .filterIsInstance<SongRow.Track>().filter { it.liked && it.song.starred != null }.map { it.song.id }
+
+    @Test
+    fun aLikedSongOnlyInTheLogShowsAsLiked() {
+        openHistory("s1" to 0, "s9" to 1)
+        assertEquals("s1 is liked on the server", listOf("s1"), likedInHistory())
+    }
+
+    @Test
+    fun offlineTheLikesComeFromTheDownloads() {
+        AppTestEnv.db.downloadDao().insert(Download("s9").apply { downloadState = 1; title = "s9"; starred = java.util.Date() })
+        NetworkUtil.setServerReachable(false)
+        openHistory("s1" to 0, "s9" to 1)
+        assertEquals(listOf("s9"), likedInHistory())
     }
 
     @Test
