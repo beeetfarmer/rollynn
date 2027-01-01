@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.cappielloantonio.tempo.repository.RadioRepository;
 import com.cappielloantonio.tempo.subsonic.models.InternetRadioStation;
 
+import java.util.Collections;
 import java.util.List;
 
 public class RadioViewModel extends AndroidViewModel {
@@ -25,11 +26,15 @@ public class RadioViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<InternetRadioStation>> getInternetRadioStations(LifecycleOwner owner) {
-        radioRepository.getInternetRadioStations().observe(owner, internetRadioStations::postValue);
+        refreshInternetRadioStations(owner);
         return internetRadioStations;
     }
 
     public void refreshInternetRadioStations(LifecycleOwner owner) {
-        radioRepository.getInternetRadioStations().observe(owner, internetRadioStations::postValue);
+        radioRepository.getInternetRadioStations().observe(owner, stations -> {
+            // A failed refresh keeps the stations already showing.
+            if (stations != null) internetRadioStations.setValue(stations);
+            else if (internetRadioStations.getValue() == null) internetRadioStations.setValue(Collections.emptyList());
+        });
     }
 }

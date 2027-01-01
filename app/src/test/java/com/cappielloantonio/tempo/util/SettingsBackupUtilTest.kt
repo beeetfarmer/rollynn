@@ -261,6 +261,24 @@ class SettingsBackupUtilTest {
     }
 
     @Test
+    fun pinnedRadioStationsSurviveARoundTripForEachServer() {
+        Preferences.setServerId("one")
+        Preferences.setRadioStationPinned("a", true)
+        Preferences.setRadioStationPinned("b", true)
+        Preferences.setServerId("two")
+        Preferences.setRadioStationPinned("c", true)
+        val backup = export().toString()
+
+        preferences.edit().clear().commit()
+        restore(backup)
+
+        Preferences.setServerId("one")
+        assertEquals(setOf("a", "b"), Preferences.getPinnedRadioStations())
+        Preferences.setServerId("two")
+        assertEquals(setOf("c"), Preferences.getPinnedRadioStations())
+    }
+
+    @Test
     fun aBackupFromBeforeListenBrainzGoesBackToLastFm() {
         preferences.edit()
             .putString(Constants.SCROBBLE_SOURCE, Constants.SCROBBLE_SOURCE_LISTENBRAINZ)

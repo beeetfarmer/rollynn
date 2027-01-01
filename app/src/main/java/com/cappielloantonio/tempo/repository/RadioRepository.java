@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.subsonic.base.ApiResponse;
 import com.cappielloantonio.tempo.subsonic.models.InternetRadioStation;
+import com.cappielloantonio.tempo.subsonic.models.InternetRadioStations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +16,9 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class RadioRepository {
+    /** The server's stations, empty if it has none. Null means the request failed; nothing is emitted before the answer. */
     public MutableLiveData<List<InternetRadioStation>> getInternetRadioStations() {
-        MutableLiveData<List<InternetRadioStation>> radioStation = new MutableLiveData<>(new ArrayList<>());
+        MutableLiveData<List<InternetRadioStation>> radioStation = new MutableLiveData<>();
 
         App.getSubsonicClientInstance(false)
                 .getInternetRadioClient()
@@ -24,14 +26,17 @@ public class RadioRepository {
                 .enqueue(new Callback<ApiResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        if (response.isSuccessful() && response.body() != null && response.body().getSubsonicResponse().getInternetRadioStations() != null && response.body().getSubsonicResponse().getInternetRadioStations().getInternetRadioStations() != null) {
-                            radioStation.setValue(response.body().getSubsonicResponse().getInternetRadioStations().getInternetRadioStations());
+                        if (!response.isSuccessful() || response.body() == null || !"ok".equals(response.body().getSubsonicResponse().getStatus())) {
+                            radioStation.setValue(null);
+                            return;
                         }
+                        InternetRadioStations stations = response.body().getSubsonicResponse().getInternetRadioStations();
+                        radioStation.setValue(stations != null && stations.getInternetRadioStations() != null ? stations.getInternetRadioStations() : new ArrayList<>());
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-
+                        radioStation.setValue(null);
                     }
                 });
 

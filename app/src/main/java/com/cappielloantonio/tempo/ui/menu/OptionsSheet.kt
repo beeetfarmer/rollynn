@@ -16,7 +16,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
 /**
- * A bottom sheet of options for something that isn't a song (a playlist, a folder): header,
+ * A bottom sheet of options for something that isn't a song (a playlist, a folder, a radio station): header,
  * up to three tiles, then cards of rows. Tapping any of them closes the sheet first.
  */
 class OptionsSheet(private val context: Context) {
@@ -26,17 +26,25 @@ class OptionsSheet(private val context: Context) {
     private var subtitle: CharSequence? = null
     private var coverArtId: String? = null
     private var folderCovers: List<String?>? = null
+    private var coverType = CustomGlideRequest.ResourceType.Playlist
     private val tiles = ArrayList<Entry>()
     private val groups = arrayListOf(ArrayList<Entry>())
     private var dialog: BottomSheetDialog? = null
 
     /** [folderCovers] shows a folder's mosaic in place of a cover. */
     @JvmOverloads
-    fun header(title: CharSequence?, subtitle: CharSequence?, coverArtId: String? = null, folderCovers: List<String?>? = null): OptionsSheet {
+    fun header(
+        title: CharSequence?,
+        subtitle: CharSequence?,
+        coverArtId: String? = null,
+        folderCovers: List<String?>? = null,
+        coverType: CustomGlideRequest.ResourceType = CustomGlideRequest.ResourceType.Playlist,
+    ): OptionsSheet {
         this.title = title
         this.subtitle = subtitle
         this.coverArtId = coverArtId
         this.folderCovers = folderCovers
+        this.coverType = coverType
         return this
     }
 
@@ -73,7 +81,7 @@ class OptionsSheet(private val context: Context) {
             bind.optionsFolder.isVisible = true
             bind.optionsFolder.setCovers(folder)
         } else {
-            CustomGlideRequest.Builder.from(context, coverArtId, CustomGlideRequest.ResourceType.Playlist).build().into(bind.optionsCover)
+            CustomGlideRequest.Builder.from(context, coverArtId, coverType).build().into(bind.optionsCover)
         }
 
         val sheet = BottomSheetDialog(context)

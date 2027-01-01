@@ -110,6 +110,8 @@ object Preferences {
     /** Enough for Add to Playlist's "Recently updated" row. */
     private const val RECENT_PLAYLISTS_KEPT = 10
     private const val ADD_TO_PLAYLIST_OPEN_FOLDERS = "add_to_playlist_open_folders"
+    /** Followed by the server id. */
+    private const val PINNED_RADIO_STATIONS = "pinned_radio_stations_"
     private const val EQUALIZER_ACTIVE_PRESET = "equalizer_active_preset"
     private const val EQUALIZER_CAPABILITIES = "equalizer_capabilities"
     private const val EQUALIZER_AUTO_BY_GENRE = "equalizer_auto_by_genre"
@@ -1069,6 +1071,18 @@ object Preferences {
     @JvmStatic
     fun setAddToPlaylistOpenFolders(ids: Set<Long>) {
         App.getInstance().preferences.edit().putStringSet(ADD_TO_PLAYLIST_OPEN_FOLDERS, ids.map { it.toString() }.toSet()).apply()
+    }
+
+    /** The ids of the radio stations pinned on the server in use. */
+    @JvmStatic
+    fun getPinnedRadioStations(): Set<String> =
+        App.getInstance().preferences.getStringSet(PINNED_RADIO_STATIONS + getServerId(), null) ?: emptySet()
+
+    @JvmStatic
+    fun setRadioStationPinned(id: String, pinned: Boolean) {
+        val ids = getPinnedRadioStations()
+        App.getInstance().preferences.edit()
+            .putStringSet(PINNED_RADIO_STATIONS + getServerId(), if (pinned) ids + id else ids - id).apply()
     }
 
     @JvmStatic
