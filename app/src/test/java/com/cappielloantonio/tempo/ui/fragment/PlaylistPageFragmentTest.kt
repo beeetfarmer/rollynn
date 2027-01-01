@@ -19,6 +19,7 @@ import com.cappielloantonio.tempo.util.Preferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -204,28 +205,83 @@ class PlaylistPageFragmentTest {
     }
 
     @Test
-    fun theMenuKeepsSyncFindAndSort() {
+    fun theMenuKeepsSyncAndSortButNotFind() {
         download("s1", "p1", 10)
         open()
         page.rows { r -> r.filterIsInstance<SongRow.Track>().any { it.downloaded } }
         view<View>(R.id.page_more).performClick()
         val titles = menuTitles()
-        listOf("Find in playlist", "Sort songs…", "Sync downloads", "Pin").forEach { assertTrue("$it in $titles", it in titles) }
+        listOf("Sort songs…", "Sync downloads", "Pin").forEach { assertTrue("$it in $titles", it in titles) }
+        assertFalse("the page has a search bar for that", "Find in playlist" in titles)
     }
 
     @Test
     fun findFiltersTheSongs() {
         open()
         tracks()
-        view<View>(R.id.page_more).performClick()
-        clickMenu("Find in playlist")
-        assertTrue(view<View>(R.id.playlist_find_box).isShown)
-        view<EditText>(R.id.playlist_find).setText("mid")
-        assertEquals(listOf("Midnight"), page.titles(page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }))
+        val find = view<EditText>(R.id.playlist_find)
+        assertTrue("there without opening anything", find.isShown)
+        assertFalse("nothing to clear yet", view<View>(R.id.playlist_find_clear).isShown)
 
-        view<View>(R.id.playlist_find_close).performClick()
-        assertFalse(view<View>(R.id.playlist_find_box).isShown)
+        find.requestFocus()
+        find.append("mid")
+        assertEquals(listOf("Midnight"), page.titles(page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }))
+        assertTrue(view<View>(R.id.playlist_find_clear).isShown)
+        assertSame("the same view after the songs change", find, view<EditText>(R.id.playlist_find))
+        assertTrue("still focused", find.isFocused)
+        assertEquals("mid", find.text.toString())
+        assertEquals("the cursor is where it was", 3, find.selectionStart)
+
+        find.append("zzz")
+        val none = page.rows { it.singleOrNull() is SongRow.Message }
+        assertEquals(R.string.liked_no_matches, (none.single() as SongRow.Message).title)
+        assertTrue(find.isFocused)
+
+        view<View>(R.id.playlist_find_clear).performClick()
+        assertEquals("", find.text.toString())
+        assertTrue("the bar stays", find.isShown)
+        assertFalse(view<View>(R.id.playlist_find_clear).isShown)
         tracks()
+    }
+
+    @Test
+    fun theSearchBarSitsBelowPlayAndShuffle() {
+        open()
+        tracks()
+        page.layOut()
+        val bar = view<View>(R.id.playlist_find).parent as View
+        assertTrue(bar.top >= (view<View>(R.id.page_play).parent as View).bottom)
+    }
+
+    @Test
+    fun comingBackToAFilteredPlaylistStillShowsWhatFiltersIt() {
+        open()
+        tracks()
+        view<EditText>(R.id.playlist_find).setText("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        page.activity.navController.navigate(R.id.searchFragment)
+        page.settle()
+
+        page.activity.navController.popBackStack()
+        page.settle()
+
+        assertEquals("mid", view<EditText>(R.id.playlist_find).text.toString())
+        assertEquals(listOf("Midnight"), page.titles(page.rows { it.isNotEmpty() }))
+        view<View>(R.id.playlist_find_clear).performClick()
+        tracks()
+    }
+
+    @Test
+    fun anEmptyPlaylistKeepsItsOwnMessageUnderTheSearchBar() {
+        `when`(AppTestEnv.subsonic.playlistClient.getPlaylist("p2")).thenAnswerOk("""{"status":"ok","playlist":{"id":"p2","name":"x"}}""")
+        open(theirs)
+        fun message() = page.rows { it.singleOrNull() is SongRow.Message }.single() as SongRow.Message
+        assertEquals(R.string.playlist_page_empty, message().title)
+        assertTrue(view<View>(R.id.playlist_find).isShown)
+
+        view<EditText>(R.id.playlist_find).setText("mid")
+        page.settle()
+        assertEquals("not \"no matches\"", R.string.playlist_page_empty, message().title)
     }
 
     @Test

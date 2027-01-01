@@ -97,14 +97,15 @@ class PlaylistPageFragment : SongPageFragment() {
             // "more": the whole description.
             h.playlistDescription.maxLines = if (h.playlistDescription.maxLines == 3) Int.MAX_VALUE else 3
         }
+        // The page's view is made again on coming back to it, still filtered.
+        h.playlistFind.setText(query)
+        h.playlistFindClear.isVisible = query.isNotEmpty()
         h.playlistFind.doAfterTextChanged {
+            h.playlistFindClear.isVisible = !it.isNullOrEmpty()
             query = it?.toString().orEmpty()
             render()
         }
-        h.playlistFindClose.setOnClickListener {
-            h.playlistFind.text = null
-            h.playlistFindBox.isVisible = false
-        }
+        h.playlistFindClear.setOnClickListener { h.playlistFind.text = null }
         return h.root
     }
 
@@ -338,11 +339,6 @@ class PlaylistPageFragment : SongPageFragment() {
 
     private fun menu(anchor: View) {
         val extras = buildList<Pair<Int, () -> Unit>> {
-            add(R.string.playlist_find to {
-                header?.playlistFindBox?.isVisible = true
-                header?.playlistFind?.requestFocus()
-                Unit
-            })
             add(R.string.playlist_sort_songs to { sortMenu(anchor) })
             if (download is PlaylistDownload.Done) add(R.string.playlist_sync_downloads to ::syncDownloads)
         }

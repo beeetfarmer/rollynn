@@ -25,6 +25,7 @@ import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.audiomuse.AudioMuseClient
 import com.cappielloantonio.tempo.audiomuse.AudioMuseRepository
 import com.cappielloantonio.tempo.databinding.FragmentPlaylistCatalogueBinding
+import com.cappielloantonio.tempo.databinding.ItemPlaylistSearchBinding
 import com.cappielloantonio.tempo.service.MediaService
 import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.ui.dialog.NameDialog
@@ -45,6 +46,7 @@ import com.google.common.util.concurrent.ListenableFuture
 @OptIn(UnstableApi::class)
 class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     private var bind: FragmentPlaylistCatalogueBinding? = null
+    private var search: ItemPlaylistSearchBinding? = null
     private val viewModel: PlaylistLibraryViewModel by activityViewModels()
     private lateinit var adapter: PlaylistLibraryAdapter
     private lateinit var actions: PlaylistActions
@@ -58,8 +60,11 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         R.id.playlists_filter_downloaded to PlaylistFilter.DOWNLOADED,
     )
 
-    private val closeSearch = object : OnBackPressedCallback(false) {
-        override fun handleOnBackPressed() = setSearchOpen(false)
+    private val clearSearch = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            search?.playlistsSearchInput?.text = null
+            hideKeyboard()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,13 +79,16 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         val b = FragmentPlaylistCatalogueBinding.inflate(inflater, container, false)
         bind = b
         actions = PlaylistActions(this, viewModel) { mediaBrowser }
-        adapter = PlaylistLibraryAdapter(this)
 
         val layout = GridLayoutManager(requireContext(), 2)
+        b.playlistsRecycler.layoutManager = layout
+        // After the layout manager: inflating into the list asks it for layout params.
+        val s = ItemPlaylistSearchBinding.inflate(inflater, b.playlistsRecycler, false)
+        search = s
+        adapter = PlaylistLibraryAdapter(this, s.root)
         layout.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int) = if (adapter.isCell(position)) 1 else 2
         }
-        b.playlistsRecycler.layoutManager = layout
         b.playlistsRecycler.adapter = adapter
         b.playlistsRecycler.addItemDecoration(GridGaps(resources.displayMetrics.density))
         b.playlistsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -93,14 +101,16 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         b.playlistsFilters.setOnCheckedStateChangeListener { _, ids ->
             ids.firstOrNull()?.let { filterChips[it] }?.let { viewModel.filter.value = it }
         }
-        b.playlistsSearchButton.setOnClickListener { setSearchOpen(true) }
-        b.playlistsSearchClose.setOnClickListener { setSearchOpen(false) }
-        b.playlistsSearchInput.setText(viewModel.query.value)
-        b.playlistsSearchInput.doAfterTextChanged { viewModel.query.value = it?.toString().orEmpty() }
+        s.playlistsSearchInput.doAfterTextChanged {
+            s.playlistsSearchClear.isVisible = !it.isNullOrEmpty()
+            clearSearch.isEnabled = !it.isNullOrEmpty()
+            viewModel.query.value = it?.toString().orEmpty()
+        }
+        s.playlistsSearchClear.setOnClickListener { s.playlistsSearchInput.text = null }
+        s.playlistsSearchInput.append(viewModel.query.value.orEmpty()) // leaves the cursor at the end
         b.playlistsNewButton.setOnClickListener { showNewMenu(it) }
-        if (!viewModel.query.value.isNullOrEmpty()) setSearchOpen(true, focus = false)
 
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeSearch)
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, clearSearch)
         return b.root
     }
 
@@ -132,6 +142,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     override fun onDestroyView() {
         super.onDestroyView()
         bind = null
+        search = null
     }
 
     private fun render() {
@@ -142,9 +153,11 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         val query = viewModel.query.value.orEmpty()
         val content = library.rows(filter, sort, query, withHeaders = !grid)
         adapter.submitList(buildList {
-            if (filter == PlaylistFilter.ALL && query.isBlank()) {
+            // Kept while searching too, so the bar below them doesn't move as you type.
+            if (filter == PlaylistFilter.ALL) {
                 add(LibraryRow.Tiles(viewModel.likedCount.value, library.downloadedIds.size, viewModel.downloadedBytes.value ?: 0))
             }
+            add(LibraryRow.Search)
             add(LibraryRow.Controls(sort, grid))
             addAll(content)
             if (content.isEmpty()) add(LibraryRow.Empty(emptyHint(filter, query, library.offline)))
@@ -158,26 +171,9 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         else -> R.string.playlist_empty_playlists
     }
 
-    private fun setSearchOpen(open: Boolean, focus: Boolean = true) {
-        val b = bind ?: return
-        b.playlistsSearchField.isVisible = open
-        b.playlistsSearchButton.isVisible = !open
-        closeSearch.isEnabled = open
-        if (open) {
-            if (focus) {
-                b.playlistsSearchInput.requestFocus()
-                imm().showSoftInput(b.playlistsSearchInput, InputMethodManager.SHOW_IMPLICIT)
-            }
-        } else {
-            b.playlistsSearchInput.setText("")
-            hideKeyboard()
-        }
-    }
-
-    private fun imm() = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-
     private fun hideKeyboard() {
-        bind?.let { imm().hideSoftInputFromWindow(it.root.windowToken, 0) }
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        bind?.let { imm.hideSoftInputFromWindow(it.root.windowToken, 0) }
     }
 
     private fun showNewMenu(anchor: View) {
@@ -223,6 +219,7 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     override fun onFolderMore(row: LibraryRow.Folder, anchor: View) = actions.folderMenu(row.folder)
 
     override fun onLiked() {
+        hideKeyboard()
         findNavController().navigate(R.id.likedSongsFragment)
     }
 
@@ -237,7 +234,10 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
         menu.show()
     }
 
-    override fun onLayout(grid: Boolean) = viewModel.setGrid(grid)
+    override fun onLayout(grid: Boolean) {
+        hideKeyboard() // every row is laid out afresh, which takes the focus off the search bar
+        viewModel.setGrid(grid)
+    }
 
     /** The grid's 20 dp side padding and 16 dp column gap; list rows carry their own padding. */
     private inner class GridGaps(density: Float) : RecyclerView.ItemDecoration() {

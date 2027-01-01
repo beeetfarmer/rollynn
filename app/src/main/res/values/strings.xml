@@ -915,8 +915,6 @@
     <string name="playlist_sort_description">Sort: %1$s</string>
     <string name="playlist_section_folders">Folders</string>
     <string name="playlist_section_playlists">Playlists</string>
-    <string name="playlist_search_description">Search your playlists</string>
-    <string name="playlist_search_close">Close search</string>
     <string name="playlist_new_description">New playlist or folder</string>
     <string name="playlist_new_playlist">New Playlist</string>
     <string name="playlist_new_folder">New Folder</string>
@@ -1027,7 +1025,6 @@
     <string name="playlist_downloaded_description">Downloaded. Tap to remove the download</string>
     <string name="playlist_downloading_status">Downloading %1$d of %2$d songs</string>
     <string name="playlist_downloaded_status">Downloaded · %1$s</string>
-    <string name="playlist_find">Find in playlist</string>
     <string name="playlist_sort_songs">Sort songs…</string>
     <string name="playlist_page_empty">No songs yet</string>
     <string name="playlist_page_empty_hint">Songs added to this playlist show here.</string>

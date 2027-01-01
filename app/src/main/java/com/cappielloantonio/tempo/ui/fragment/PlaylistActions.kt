@@ -109,7 +109,6 @@ class PlaylistActions(
     }
 
     private fun extraIcon(label: Int) = when (label) {
-        R.string.playlist_find -> R.drawable.ic_menu_search
         R.string.playlist_sync_downloads -> R.drawable.ic_menu_download
         else -> R.drawable.ic_menu_chevron
     }
