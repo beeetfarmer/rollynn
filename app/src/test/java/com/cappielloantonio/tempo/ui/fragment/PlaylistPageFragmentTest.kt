@@ -1,6 +1,10 @@
 package com.cappielloantonio.tempo.ui.fragment
 
+import android.graphics.Rect
+import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.os.bundleOf
@@ -19,6 +23,7 @@ import com.cappielloantonio.tempo.util.Preferences
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -30,10 +35,12 @@ import org.mockito.ArgumentMatchers.isNull
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import com.cappielloantonio.tempo.ui.menu.OptionsSheet
+import java.time.Duration
 import java.util.Date
 
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
@@ -204,28 +211,182 @@ class PlaylistPageFragmentTest {
     }
 
     @Test
-    fun theMenuKeepsSyncFindAndSort() {
+    fun theMenuKeepsSyncAndSortButNotFind() {
         download("s1", "p1", 10)
         open()
         page.rows { r -> r.filterIsInstance<SongRow.Track>().any { it.downloaded } }
         view<View>(R.id.page_more).performClick()
         val titles = menuTitles()
-        listOf("Find in playlist", "Sort songs…", "Sync downloads", "Pin").forEach { assertTrue("$it in $titles", it in titles) }
+        listOf("Sort songs…", "Sync downloads", "Pin").forEach { assertTrue("$it in $titles", it in titles) }
+        assertFalse("the page has a search bar for that", "Find in playlist" in titles)
     }
 
     @Test
     fun findFiltersTheSongs() {
         open()
         tracks()
-        view<View>(R.id.page_more).performClick()
-        clickMenu("Find in playlist")
-        assertTrue(view<View>(R.id.playlist_find_box).isShown)
-        view<EditText>(R.id.playlist_find).setText("mid")
-        assertEquals(listOf("Midnight"), page.titles(page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }))
+        val find = view<EditText>(R.id.playlist_find)
+        assertTrue("there without opening anything", find.isShown)
+        assertFalse("nothing to clear yet", view<View>(R.id.playlist_find_clear).isShown)
 
-        view<View>(R.id.playlist_find_close).performClick()
-        assertFalse(view<View>(R.id.playlist_find_box).isShown)
+        find.requestFocus()
+        find.append("mid")
+        assertEquals(listOf("Midnight"), page.titles(page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }))
+        assertTrue(view<View>(R.id.playlist_find_clear).isShown)
+        assertSame("the same view after the songs change", find, view<EditText>(R.id.playlist_find))
+        assertTrue("still focused", find.isFocused)
+        assertEquals("mid", find.text.toString())
+        assertEquals("the cursor is where it was", 3, find.selectionStart)
+
+        find.append("zzz")
+        val none = page.rows { it.singleOrNull() is SongRow.Message }
+        assertEquals(R.string.liked_no_matches, (none.single() as SongRow.Message).title)
+        assertTrue(find.isFocused)
+
+        view<View>(R.id.playlist_find_clear).performClick()
+        assertEquals("", find.text.toString())
+        assertTrue("the bar stays", find.isShown)
+        assertFalse(view<View>(R.id.playlist_find_clear).isShown)
         tracks()
+    }
+
+    @Test
+    fun theSearchBarSitsBelowPlayAndShuffle() {
+        open()
+        tracks()
+        page.layOut()
+        val bar = view<View>(R.id.playlist_find).parent as View
+        assertTrue(bar.top >= (view<View>(R.id.page_play).parent as View).bottom)
+    }
+
+    @Test
+    fun comingBackToAFilteredPlaylistStillShowsWhatFiltersIt() {
+        open()
+        tracks()
+        view<EditText>(R.id.playlist_find).setText("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        page.activity.navController.navigate(R.id.searchFragment)
+        page.settle()
+
+        page.activity.navController.popBackStack()
+        page.settle()
+
+        assertEquals("mid", view<EditText>(R.id.playlist_find).text.toString())
+        assertEquals("typing carries on at the end", 3, view<EditText>(R.id.playlist_find).selectionStart)
+        assertEquals(listOf("Midnight"), page.titles(page.rows { it.isNotEmpty() }))
+        view<View>(R.id.playlist_find_clear).performClick()
+        tracks()
+    }
+
+    private val keyboard get() = page.activity.getSystemService(InputMethodManager::class.java)
+
+    private fun openKeyboard() {
+        view<EditText>(R.id.playlist_find).requestFocus()
+        keyboard.showSoftInput(view(R.id.playlist_find), 0)
+        assertTrue(shadowOf(keyboard).isSoftInputVisible)
+    }
+
+    private fun drag(from: Float, to: Float) {
+        fun touch(action: Int, y: Float) = MotionEvent.obtain(0, 0, action, page.recycler.width / 2f, y, 0).let {
+            page.recycler.dispatchTouchEvent(it)
+            it.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN, from)
+        touch(MotionEvent.ACTION_MOVE, (from + to) / 2)
+        touch(MotionEvent.ACTION_MOVE, to)
+        touch(MotionEvent.ACTION_CANCEL, to)
+    }
+
+    private fun barTop(): Int {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1)) // the scroll to the top
+        page.settle()
+        val place = Rect()
+        page.recycler.offsetDescendantRectToMyCoords(view<View>(R.id.playlist_find_bar), place)
+        return place.top
+    }
+
+    /** The phone of the review: the keyboard reaches up to about 550dp from the top. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp")
+    fun tappingTheSearchBarBringsItToTheTopAndItStaysThere() {
+        open()
+        tracks()
+        val density = page.activity.resources.displayMetrics.density
+        val find = view<EditText>(R.id.playlist_find)
+        assertTrue("where the keyboard would cover the songs", barTop() > 400 * density)
+
+        find.requestFocus()
+        val top = barTop()
+        assertTrue("at the top, not $top", top in 0..(60 * density).toInt())
+
+        find.append("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        assertEquals("one result", top, barTop())
+        find.append("zzz")
+        page.rows { it.singleOrNull() is SongRow.Message }
+        assertEquals("no results", top, barTop())
+        assertTrue(find.isFocused)
+
+        view<View>(R.id.playlist_find_clear).performClick()
+        tracks()
+        assertEquals("cleared, and still searching", top, barTop())
+
+        drag(300 * density, 500 * density)
+        page.settle()
+        page.recycler.scrollToPosition(page.recycler.adapter!!.itemCount - 1)
+        page.settle()
+        assertEquals("no empty space left once done", page.recycler.height - page.recycler.paddingBottom,
+            page.recycler.getChildAt(page.recycler.childCount - 1).bottom)
+
+        page.recycler.scrollToPosition(0)
+        page.settle()
+        page.recycler.scrollBy(0, -10_000)
+        assertTrue(barTop() > 400 * density)
+        assertTrue("dragging leaves it focused", find.isFocused)
+        find.performClick()
+        assertEquals("tapped again", top, barTop())
+    }
+
+    @Test
+    fun draggingTheSongsHidesTheKeyboardAndKeepsTheSearch() {
+        open()
+        tracks()
+        page.layOut()
+        openKeyboard()
+        val find = view<EditText>(R.id.playlist_find)
+        find.append("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        assertTrue("typing leaves it open", shadowOf(keyboard).isSoftInputVisible)
+
+        drag(1500f, 1100f)
+
+        assertFalse(shadowOf(keyboard).isSoftInputVisible)
+        assertEquals("mid", find.text.toString())
+    }
+
+    @Test
+    fun leavingThePageHidesTheKeyboard() {
+        open()
+        tracks()
+        openKeyboard()
+
+        page.activity.navController.popBackStack()
+        page.settle()
+
+        assertFalse(shadowOf(keyboard).isSoftInputVisible)
+    }
+
+    @Test
+    fun anEmptyPlaylistKeepsItsOwnMessageUnderTheSearchBar() {
+        `when`(AppTestEnv.subsonic.playlistClient.getPlaylist("p2")).thenAnswerOk("""{"status":"ok","playlist":{"id":"p2","name":"x"}}""")
+        open(theirs)
+        fun message() = page.rows { it.singleOrNull() is SongRow.Message }.single() as SongRow.Message
+        assertEquals(R.string.playlist_page_empty, message().title)
+        assertTrue(view<View>(R.id.playlist_find).isShown)
+
+        view<EditText>(R.id.playlist_find).setText("mid")
+        page.settle()
+        assertEquals("not \"no matches\"", R.string.playlist_page_empty, message().title)
     }
 
     @Test
