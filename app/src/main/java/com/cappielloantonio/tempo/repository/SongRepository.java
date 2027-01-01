@@ -3,7 +3,9 @@ package com.cappielloantonio.tempo.repository;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.OptIn;
 import androidx.lifecycle.MutableLiveData;
+import androidx.media3.common.util.UnstableApi;
 
 import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.database.AppDatabase;
@@ -14,6 +16,7 @@ import com.cappielloantonio.tempo.model.Scrobble;
 import com.cappielloantonio.tempo.subsonic.base.ApiResponse;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.SubsonicResponse;
+import com.cappielloantonio.tempo.ui.home.HomeData;
 import com.cappielloantonio.tempo.util.Constants.SeedType;
 import com.cappielloantonio.tempo.util.NetworkUtil;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -318,6 +321,23 @@ public class SongRepository {
             }
         });
         return recentlyPlayedSongs;
+    }
+
+    /** The last songs played, each with when, from this device's play log and the server's recently played. */
+    @OptIn(markerClass = UnstableApi.class)
+    public MutableLiveData<List<Child>> getHistory(int count) {
+        MutableLiveData<List<Child>> history = new MutableLiveData<>();
+        new Thread(() -> {
+            try {
+                history.postValue(HomeData.lastPlayedSongs(
+                        AppDatabase.getInstance().playLogDao().recent(Preferences.getServerId(), count),
+                        NavidromeClient.getInstance().getRecentPlays(count), count));
+            } catch (Exception e) {
+                Log.e(TAG, "getHistory: exception", e);
+                history.postValue(null);
+            }
+        }).start();
+        return history;
     }
 
     public MutableLiveData<List<Child>> getTopPlayedSongs(int count) {

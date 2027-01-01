@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.ui.home
 import android.content.Context
 import android.text.format.DateFormat
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.model.PlayLog
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.Playlist
@@ -135,6 +136,19 @@ object HomeData {
         }
         return out
     }
+
+    /**
+     * The last [limit] songs played, each once at its latest play, newest first: the full History
+     * list, from the same two sources as Home's. The server's copy of a song is used where there is
+     * one, as the play log keeps no like, rating or file details.
+     */
+    @JvmStatic
+    fun lastPlayedSongs(log: List<PlayLog>, server: List<Pair<Child, Long>>, limit: Int): List<Child> =
+        (server + log.map { it.toChild() to it.playedAt })
+            .groupBy { (song, _) -> song.id }.values
+            .map { plays -> plays.first().first.also { song -> song.playedAt = plays.maxOf { it.second } } }
+            .sortedByDescending { it.playedAt }
+            .take(limit)
 
     /** When a song was played: "5:40 PM" today, "Yesterday, 5:40 PM", "Monday, 5:40 PM", then a date. */
     fun playedAt(context: Context, time: Long, now: Long = System.currentTimeMillis()): String {

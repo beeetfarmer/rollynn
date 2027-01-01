@@ -27,11 +27,11 @@ object LikedSongs {
         return q.isEmpty() || listOf(song.title, song.artist, song.album).any { normalize(it).contains(q) }
     }
 
-    /** "This Week", "This Month" or "Earlier" for a song liked at [likedAt]; null dates count as earlier. */
+    /** "This Week", "This Month" or "Earlier" for a song liked (or, in History, played) at [at]; null dates count as earlier. */
     @JvmStatic
-    fun group(likedAt: Long?, now: Long): Int = when {
-        likedAt != null && now - likedAt < 7 * DAY -> R.string.liked_group_week
-        likedAt != null && now - likedAt < 31 * DAY -> R.string.liked_group_month
+    fun group(at: Long?, now: Long): Int = when {
+        at != null && now - at < 7 * DAY -> R.string.liked_group_week
+        at != null && now - at < 31 * DAY -> R.string.liked_group_month
         else -> R.string.liked_group_earlier
     }
 

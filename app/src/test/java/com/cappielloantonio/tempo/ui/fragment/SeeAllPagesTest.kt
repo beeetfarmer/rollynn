@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cappielloantonio.tempo.R
 import com.cappielloantonio.tempo.model.Download
+import com.cappielloantonio.tempo.model.PlayLog
 import com.cappielloantonio.tempo.subsonic.models.ArtistID3
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.testutil.AppTestEnv
@@ -19,6 +20,7 @@ import com.cappielloantonio.tempo.ui.adapter.SongRow
 import com.cappielloantonio.tempo.ui.fragment.SongListPageFragment.SongSort
 import com.cappielloantonio.tempo.util.ArtistRow
 import com.cappielloantonio.tempo.util.Constants
+import com.cappielloantonio.tempo.util.Preferences
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import org.junit.After
@@ -182,6 +184,83 @@ class SeeAllPagesTest {
         val rows = SongListPageFragment.rows(songs, "", SongSort.TITLE, emptySet(), false) { "" }
         assertEquals(listOf("A", "B"), rows.map { it.song.title })
         assertEquals("the same song twice still has two keys", listOf("1:x", "0:x"), rows.map { it.key })
+    }
+
+    // History
+
+    private val day = 24 * 60 * 60 * 1000L
+
+    private fun openHistory(vararg daysAgo: Pair<String, Int>) {
+        daysAgo.forEach { (title, days) ->
+            AppTestEnv.db.playLogDao().insert(PlayLog(songId = title, title = title, artist = "Artist of $title",
+                playedAt = System.currentTimeMillis() - days * day - 60_000, server = Preferences.getServerId()))
+        }
+        open(R.id.songListPageFragment, bundleOf(Constants.MEDIA_RECENTLY_PLAYED to Constants.MEDIA_RECENTLY_PLAYED))
+    }
+
+    private fun shownRows() = page.titles(page.songs.currentList)
+    private fun queued() = songPage.queue().map { it.title }
+
+    @Test
+    fun historyIsGroupedByWhenEachSongWasLastPlayed() {
+        openHistory("Ember" to 90, "Cedar" to 2, "Dune" to 10, "Aspen" to 0, "Birch" to 1, "Ember" to 40, "Aspen" to 12)
+        assertShows(listOf("#This Week", "Aspen", "Birch", "Cedar", "#This Month", "Dune", "#Earlier", "Ember"), ::shownRows)
+        assertEquals("headers aren't counted", "5 songs", text(R.id.library_count))
+        assertEquals("playing follows the order shown", listOf("Aspen", "Birch", "Cedar", "Dune", "Ember"), queued())
+    }
+
+    @Test
+    fun findingInHistoryKeepsTheHeadersOfGroupsWithMatches() {
+        openHistory("Aspen" to 0, "Dune" to 10, "Aspen Grove" to 50)
+        assertShows(listOf("#This Week", "Aspen", "#This Month", "Dune", "#Earlier", "Aspen Grove"), ::shownRows)
+        view<EditText>(R.id.library_find).setText("aspen")
+        assertShows(listOf("#This Week", "Aspen", "#Earlier", "Aspen Grove"), ::shownRows)
+        assertEquals(listOf("Aspen", "Aspen Grove"), queued())
+        view<EditText>(R.id.library_find).setText("zzz")
+        page.rows { it.singleOrNull() is SongRow.Message }
+        assertTrue(queued().isEmpty())
+    }
+
+    @Test
+    fun historySortedByTitleOrArtistIsOneListWithoutHeaders() {
+        openHistory("Cedar" to 0, "Aspen" to 10, "Birch" to 50)
+        val grouped = listOf("#This Week", "Cedar", "#This Month", "Aspen", "#Earlier", "Birch")
+        assertShows(grouped, ::shownRows)
+        for (sort in listOf("Title", "Artist")) {
+            pill(sort)
+            assertShows(listOf("Aspen", "Birch", "Cedar"), ::shownRows)
+            assertEquals(listOf("Aspen", "Birch", "Cedar"), queued())
+            pill("Default")
+            assertShows(grouped, ::shownRows)
+        }
+        assertEquals(listOf("Cedar", "Aspen", "Birch"), queued())
+    }
+
+    @Test
+    fun anEmptyHistorySaysSoWithoutHeaders() {
+        openHistory()
+        assertEquals(listOf(SongRow.Message(R.string.see_all_empty, R.string.see_all_empty_hint)), page.rows { it.isNotEmpty() })
+        assertFalse(view<View>(R.id.page_play).isEnabled)
+    }
+
+    @Test
+    fun otherSongListsAreNotGrouped() {
+        val given = arrayListOf(Child("s1", title = "Zephyr"), Child("s2", title = "Dune"))
+        openSongs()
+        assertShows(listOf("Zephyr", "Ámbar", "Neon Tides"), ::shownRows)
+        open(R.id.songListPageFragment, bundleOf(Constants.TRACKS_OBJECT to given, Constants.SONG_LIST_TITLE to "Your top songs"))
+        assertShows(listOf("Zephyr", "Dune"), ::shownRows)
+    }
+
+    @Test
+    fun historyGroupsChangeAtSevenAndThirtyOneDays() {
+        val now = 100 * day
+        val ages = listOf("now" to 0L, "week" to 7 * day - 1, "month" to 7 * day, "last of month" to 31 * day - 1, "earlier" to 31 * day)
+        val songs = ages.map { (title, age) -> Child(title, title = title).apply { playedAt = now - age } } + Child("undated", title = "undated")
+        val rows = SongListPageFragment.rows(songs, "", SongSort.DEFAULT, emptySet(), false) { "" }
+        assertEquals(listOf("#This Week", "now", "week", "#This Month", "month", "last of month", "#Earlier", "earlier", "undated"),
+            page.titles(SongListPageFragment.byDatePlayed(rows, now, page.activity::getString)))
+        assertTrue(SongListPageFragment.byDatePlayed(emptyList(), now, page.activity::getString).isEmpty())
     }
 
     // Albums

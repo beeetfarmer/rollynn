@@ -2,7 +2,9 @@ package com.cappielloantonio.tempo.ui.home
 
 import android.content.Context
 import org.robolectric.RuntimeEnvironment
+import com.cappielloantonio.tempo.model.PlayLog
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3
+import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.ItemDate
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,6 +143,55 @@ class HomeDataTest {
         val recent = HomeData.recentPlays(listOf(p("x", at(27, 9)), p("y", at(27, 10)), p("x", at(27, 11))), 20)
 
         assertEquals(listOf("x", "y", "x"), recent.map { it.songId })
+    }
+
+    private fun logged(song: String, at: Long) =
+        PlayLog(songId = song, title = "Logged $song", artist = "Artist", artistId = "ar", album = "Album", albumId = "al", coverArtId = "c", duration = 200, playedAt = at)
+
+    @Test
+    fun theHistoryListMergesTheLogAndTheServerNewestFirst() {
+        val songs = HomeData.lastPlayedSongs(
+            listOf(logged("here", at(27, 9)), logged("older", at(3))),
+            listOf(Child("there", title = "There") to at(27, 11), Child("old", title = "Old") to at(20)), 500)
+
+        assertEquals(listOf("there", "here", "old", "older"), songs.map { it.id })
+        assertEquals(listOf(at(27, 11), at(27, 9), at(20), at(3)), songs.map { it.playedAt })
+    }
+
+    @Test
+    fun theHistoryListHasEachSongOnceAtItsLatestPlayWithTheServersDetails() {
+        val liked = Date()
+        fun server() = Child("x", title = "Server x", suffix = "flac", userRating = 4, starred = liked, artistId = "ar")
+        val log = listOf(logged("x", at(27, 11)), logged("y", at(27, 10)), logged("x", at(20)))
+
+        // Played here since the server last heard of it, such as offline.
+        val ahead = HomeData.lastPlayedSongs(log, listOf(server() to at(26)), 500)
+        assertEquals(listOf("x", "y"), ahead.map { it.id })
+        assertEquals(at(27, 11), ahead[0].playedAt)
+        assertEquals(listOf("Server x", "flac", 4, liked), ahead[0].run { listOf(title, suffix, userRating, starred) })
+
+        // Played on another device since.
+        val behind = HomeData.lastPlayedSongs(log, listOf(server() to at(27, 12)), 500)
+        assertEquals(at(27, 12), behind[0].playedAt)
+    }
+
+    @Test
+    fun theHistoryListComesFromTheLogAloneWhenTheServerHasNone() {
+        val song = HomeData.lastPlayedSongs(listOf(logged("x", at(27))), emptyList(), 500).single()
+
+        assertEquals(listOf("x", "Logged x", "ar", "al", "c", 200), song.run { listOf(id, title, artistId, albumId, coverArtId, duration) })
+        assertEquals(at(27), song.playedAt)
+        assertTrue(HomeData.lastPlayedSongs(emptyList(), emptyList(), 500).isEmpty())
+    }
+
+    @Test
+    fun theHistoryListIsCappedAtTheNewestSongs() {
+        val songs = HomeData.lastPlayedSongs((1..30).map { logged("l$it", at(20, 0, it)) },
+            (1..30).map { Child("s$it") to at(21, 0, it) }, 40)
+
+        assertEquals(40, songs.size)
+        assertEquals("s30", songs.first().id)
+        assertEquals("l21", songs.last().id)
     }
 
     @Test
