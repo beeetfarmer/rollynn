@@ -104,10 +104,12 @@ class PlaylistLibraryAdapter(private val listener: Listener, private val searchB
             is LibraryRow.AddPlaylists -> view.setOnClickListener { listener.onAddPlaylists() }
             is LibraryRow.Tiles -> with(ItemPlaylistTilesBinding.bind(view)) {
                 tileLikedCount.text = row.likedCount?.let { songs(context, it) } ?: ""
-                tileDownloadsCount.text = SearchSections.joined(
-                    context.resources.getQuantityString(R.plurals.playlist_count, row.downloadedCount, row.downloadedCount),
-                    if (row.downloadedBytes > 0) Formatter.formatShortFileSize(context, row.downloadedBytes) else null,
-                )
+                tileDownloadsCount.text = row.downloadedCount?.let {
+                    SearchSections.joined(
+                        context.resources.getQuantityString(R.plurals.playlist_count, it, it),
+                        if (row.downloadedBytes > 0) Formatter.formatShortFileSize(context, row.downloadedBytes) else null,
+                    )
+                } ?: ""
                 tileLiked.contentDescription = SearchSections.joined(context.getString(R.string.playlist_tile_liked), tileLikedCount.text.toString())
                 tileDownloads.contentDescription = SearchSections.joined(context.getString(R.string.playlist_tile_downloads), tileDownloadsCount.text.toString())
                 tileLiked.setOnClickListener { listener.onLiked() }

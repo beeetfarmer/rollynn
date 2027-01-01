@@ -9,9 +9,11 @@ import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
 import android.widget.Toast
 import androidx.annotation.OptIn
+import androidx.core.content.getSystemService
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -21,6 +23,7 @@ import androidx.fragment.app.viewModels
 import androidx.media3.common.util.UnstableApi
 import androidx.navigation.fragment.findNavController
 import androidx.palette.graphics.Palette
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.cappielloantonio.tempo.App
@@ -98,7 +101,7 @@ class PlaylistPageFragment : SongPageFragment() {
             h.playlistDescription.maxLines = if (h.playlistDescription.maxLines == 3) Int.MAX_VALUE else 3
         }
         // The page's view is made again on coming back to it, still filtered.
-        h.playlistFind.setText(query)
+        h.playlistFind.append(query) // leaves the cursor at the end
         h.playlistFindClear.isVisible = query.isNotEmpty()
         h.playlistFind.doAfterTextChanged {
             h.playlistFindClear.isVisible = !it.isNullOrEmpty()
@@ -111,6 +114,11 @@ class PlaylistPageFragment : SongPageFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        recycler?.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) hideKeyboard()
+            }
+        })
         bindHero()
         viewModel.playlistSongLiveList.observe(viewLifecycleOwner) { songs ->
             tracks = songs.orEmpty()
@@ -132,6 +140,16 @@ class PlaylistPageFragment : SongPageFragment() {
         }
         DownloadUtil.getDownloadTracker(requireContext()) // starts the download service's tracker
         if (viewModel.downloadingPlaylistId == playlist.id) pollDownloads()
+    }
+
+    override fun onPause() {
+        hideKeyboard()
+        super.onPause()
+    }
+
+    private fun hideKeyboard() {
+        val view = view ?: return
+        requireContext().getSystemService<InputMethodManager>()?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
     override fun onDestroyView() {

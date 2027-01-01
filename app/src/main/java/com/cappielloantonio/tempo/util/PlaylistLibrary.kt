@@ -16,8 +16,8 @@ enum class PlaylistSort(val label: Int) {
 
 /** One row of the Playlists tab or of a folder screen. */
 sealed interface LibraryRow {
-    /** The Liked Songs and Downloads tiles; [likedCount] is null until known. */
-    data class Tiles(val likedCount: Int?, val downloadedCount: Int, val downloadedBytes: Long) : LibraryRow
+    /** The Liked Songs and Downloads tiles; the counts are null until known. */
+    data class Tiles(val likedCount: Int?, val downloadedCount: Int?, val downloadedBytes: Long) : LibraryRow
     /** The search bar. Always equal to itself, so typing never rebinds it. */
     object Search : LibraryRow
     data class Controls(val sort: PlaylistSort, val grid: Boolean) : LibraryRow

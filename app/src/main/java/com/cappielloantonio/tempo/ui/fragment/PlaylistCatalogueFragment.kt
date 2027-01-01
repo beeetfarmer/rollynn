@@ -146,21 +146,21 @@ class PlaylistCatalogueFragment : Fragment(), PlaylistLibraryAdapter.Listener {
     }
 
     private fun render() {
-        val library = viewModel.library.value ?: return
+        val library = viewModel.library.value // null while loading: the cards and the bar show already
         val filter = viewModel.filter.value ?: PlaylistFilter.ALL
         val sort = viewModel.sort.value ?: PlaylistSort.UPDATED
         val grid = viewModel.grid.value == true
         val query = viewModel.query.value.orEmpty()
-        val content = library.rows(filter, sort, query, withHeaders = !grid)
+        val content = library?.rows(filter, sort, query, withHeaders = !grid).orEmpty()
         adapter.submitList(buildList {
             // Kept while searching too, so the bar below them doesn't move as you type.
             if (filter == PlaylistFilter.ALL) {
-                add(LibraryRow.Tiles(viewModel.likedCount.value, library.downloadedIds.size, viewModel.downloadedBytes.value ?: 0))
+                add(LibraryRow.Tiles(viewModel.likedCount.value, library?.downloadedIds?.size, viewModel.downloadedBytes.value ?: 0))
             }
             add(LibraryRow.Search)
             add(LibraryRow.Controls(sort, grid))
             addAll(content)
-            if (content.isEmpty()) add(LibraryRow.Empty(emptyHint(filter, query, library.offline)))
+            if (library != null && content.isEmpty()) add(LibraryRow.Empty(emptyHint(filter, query, library.offline)))
         })
     }
 

@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.RecyclerView
 import com.cappielloantonio.tempo.R
@@ -21,8 +23,10 @@ import com.cappielloantonio.tempo.ui.adapter.PlaylistLibraryAdapter
 import com.cappielloantonio.tempo.util.Constants
 import com.cappielloantonio.tempo.util.LibraryRow
 import com.cappielloantonio.tempo.util.NetworkUtil
+import com.cappielloantonio.tempo.util.PlaylistLibrary
 import com.cappielloantonio.tempo.util.PlaylistSort
 import com.cappielloantonio.tempo.util.Preferences
+import com.cappielloantonio.tempo.viewmodel.PlaylistLibraryViewModel
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -234,6 +238,29 @@ class PlaylistCatalogueFragmentTest {
         clearButton.performClick()
         rows { names(it) == TOP_LEVEL }
         assertUntouched(input, "")
+    }
+
+    @Test
+    fun theSearchBarIsThereAndStaysPutWhileThePlaylistsLoad() {
+        rows { names(it).isNotEmpty() }
+        val library = ViewModelProvider(activity)[PlaylistLibraryViewModel::class.java].library as MutableLiveData<PlaylistLibrary>
+        val loaded = library.value
+        library.value = null
+
+        val loading = rows { names(it).isEmpty() }
+        assertEquals("the cards, the bar and the controls, and no \"nothing here\"",
+            listOf(LibraryRow.Tiles::class, LibraryRow.Search::class, LibraryRow.Controls::class), loading.map { it::class })
+        assertNull("not \"0 playlists\"", (loading[0] as LibraryRow.Tiles).downloadedCount)
+        assertEquals("", view<TextView>(R.id.tile_downloads_count).text.toString())
+        val input = searchInput
+        val place = IntArray(2).also(input::getLocationInWindow)
+        type("br")
+
+        library.value = loaded
+        rows { names(it) == listOf("Bravo") }
+        assertUntouched(input, "br")
+        assertArrayEquals("it didn't move", place, IntArray(2).also(input::getLocationInWindow))
+        assertEquals("0 playlists", view<TextView>(R.id.tile_downloads_count).text.toString())
     }
 
     @Test

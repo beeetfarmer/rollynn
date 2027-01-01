@@ -1,6 +1,8 @@
 package com.cappielloantonio.tempo.ui.fragment
 
+import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.os.bundleOf
@@ -31,6 +33,7 @@ import org.mockito.ArgumentMatchers.isNull
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import com.cappielloantonio.tempo.ui.menu.FloatingMenu
@@ -266,9 +269,52 @@ class PlaylistPageFragmentTest {
         page.settle()
 
         assertEquals("mid", view<EditText>(R.id.playlist_find).text.toString())
+        assertEquals("typing carries on at the end", 3, view<EditText>(R.id.playlist_find).selectionStart)
         assertEquals(listOf("Midnight"), page.titles(page.rows { it.isNotEmpty() }))
         view<View>(R.id.playlist_find_clear).performClick()
         tracks()
+    }
+
+    private val keyboard get() = page.activity.getSystemService(InputMethodManager::class.java)
+
+    private fun openKeyboard() {
+        view<EditText>(R.id.playlist_find).requestFocus()
+        keyboard.showSoftInput(view(R.id.playlist_find), 0)
+        assertTrue(shadowOf(keyboard).isSoftInputVisible)
+    }
+
+    @Test
+    fun draggingTheSongsHidesTheKeyboardAndKeepsTheSearch() {
+        open()
+        tracks()
+        page.layOut()
+        openKeyboard()
+        view<EditText>(R.id.playlist_find).append("mid")
+        page.rows { it.filterIsInstance<SongRow.Track>().size == 1 }
+        assertTrue("typing leaves it open", shadowOf(keyboard).isSoftInputVisible)
+
+        fun touch(action: Int, y: Float) = MotionEvent.obtain(0, 0, action, 500f, y, 0).let {
+            page.recycler.dispatchTouchEvent(it)
+            it.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN, 1500f)
+        touch(MotionEvent.ACTION_MOVE, 1300f)
+        touch(MotionEvent.ACTION_MOVE, 1100f)
+
+        assertFalse(shadowOf(keyboard).isSoftInputVisible)
+        assertEquals("mid", view<EditText>(R.id.playlist_find).text.toString())
+    }
+
+    @Test
+    fun leavingThePageHidesTheKeyboard() {
+        open()
+        tracks()
+        openKeyboard()
+
+        page.activity.navController.popBackStack()
+        page.settle()
+
+        assertFalse(shadowOf(keyboard).isSoftInputVisible)
     }
 
     @Test
