@@ -907,8 +907,6 @@
     <string name="playlist_sort_description">排序：%1$s</string>
     <string name="playlist_section_folders">文件夹</string>
     <string name="playlist_section_playlists">播放列表</string>
-    <string name="playlist_search_description">搜索你的播放列表</string>
-    <string name="playlist_search_close">关闭搜索</string>
     <string name="playlist_new_description">新建播放列表或文件夹</string>
     <string name="playlist_new_playlist">新建播放列表</string>
     <string name="playlist_new_folder">新建文件夹</string>
@@ -1015,7 +1013,6 @@
     <string name="playlist_downloaded_description">已下载。点按以移除下载</string>
     <string name="playlist_downloading_status">正在下载 %1$d / %2$d 首歌曲</string>
     <string name="playlist_downloaded_status">已下载 · %1$s</string>
-    <string name="playlist_find">在播放列表中查找</string>
     <string name="playlist_sort_songs">歌曲排序…</string>
     <string name="playlist_page_empty">还没有歌曲</string>
     <string name="playlist_page_empty_hint">添加到此播放列表的歌曲会显示在这里。</string>
