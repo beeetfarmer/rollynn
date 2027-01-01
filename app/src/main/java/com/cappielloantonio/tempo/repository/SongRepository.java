@@ -1,9 +1,12 @@
 package com.cappielloantonio.tempo.repository;
 
+import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.OptIn;
 import androidx.lifecycle.MutableLiveData;
+import androidx.media3.common.util.UnstableApi;
 
 import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.database.AppDatabase;
@@ -14,6 +17,7 @@ import com.cappielloantonio.tempo.model.Scrobble;
 import com.cappielloantonio.tempo.subsonic.base.ApiResponse;
 import com.cappielloantonio.tempo.subsonic.models.Child;
 import com.cappielloantonio.tempo.subsonic.models.SubsonicResponse;
+import com.cappielloantonio.tempo.ui.home.HomeData;
 import com.cappielloantonio.tempo.util.Constants.SeedType;
 import com.cappielloantonio.tempo.util.NetworkUtil;
 import com.cappielloantonio.tempo.util.Preferences;
@@ -318,6 +322,45 @@ public class SongRepository {
             }
         });
         return recentlyPlayedSongs;
+    }
+
+    /** The last songs played, each with when, from this device's play log and the server's recently played. */
+    @OptIn(markerClass = UnstableApi.class)
+    public MutableLiveData<List<Child>> getHistory(int count) {
+        MutableLiveData<List<Child>> history = new MutableLiveData<>();
+        new Thread(() -> {
+            try {
+                history.postValue(HomeData.lastPlayedSongs(
+                        AppDatabase.getInstance().playLogDao().recentSongs(Preferences.getServerId(), count),
+                        NavidromeClient.getInstance().getRecentPlays(count), count,
+                        !TextUtils.isEmpty(Preferences.getActiveMusicFolderId()), this::likedSongs));
+            } catch (Exception e) {
+                Log.e(TAG, "getHistory: exception", e);
+                history.postValue(null);
+            }
+        }).start();
+        return history;
+    }
+
+    /** The liked songs; when the server can't say, the downloaded ones that were liked when downloaded. Not for the main thread. */
+    @OptIn(markerClass = UnstableApi.class)
+    private List<Child> likedSongs() {
+        if (!NetworkUtil.isServerUnreachable()) {
+            try {
+                ApiResponse body = App.getSubsonicClientInstance(false).getAlbumSongListClient().getStarred2().execute().body();
+                if (body != null && body.getSubsonicResponse().getStarred2() != null) {
+                    List<Child> songs = body.getSubsonicResponse().getStarred2().getSongs();
+                    return songs != null ? songs : Collections.emptyList();
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "likedSongs: exception", e);
+            }
+        }
+        List<Child> liked = new ArrayList<>();
+        for (Child song : AppDatabase.getInstance().downloadDao().getAllSync()) {
+            if (song.getStarred() != null) liked.add(song);
+        }
+        return liked;
     }
 
     public MutableLiveData<List<Child>> getTopPlayedSongs(int count) {

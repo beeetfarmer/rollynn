@@ -3,6 +3,7 @@ package com.cappielloantonio.tempo.ui.home
 import android.content.Context
 import android.text.format.DateFormat
 import com.cappielloantonio.tempo.R
+import com.cappielloantonio.tempo.model.PlayLog
 import com.cappielloantonio.tempo.subsonic.models.AlbumID3
 import com.cappielloantonio.tempo.subsonic.models.Child
 import com.cappielloantonio.tempo.subsonic.models.Playlist
@@ -134,6 +135,38 @@ object HomeData {
             if (out.size == limit) break
         }
         return out
+    }
+
+    /**
+     * The last [limit] songs played, each once at its latest play, newest first: the full History
+     * list, from the same two sources as Home's. The server's copy of a song is used where there is
+     * one, as the play log keeps no like, rating or file details; [liked], only asked for when
+     * needed, fills in the likes of the rest.
+     *
+     * With [oneLibrary] selected, [server] has that library's songs only. The log can't tell
+     * libraries apart, so it then only adds its dates, unless the server has no list at all.
+     */
+    @JvmStatic
+    fun lastPlayedSongs(log: List<PlayLog>, server: List<Pair<Child, Long>>, limit: Int, oneLibrary: Boolean,
+                        liked: () -> List<Child>): List<Child> {
+        val known = server.map { (song, _) -> song.id }.toSet()
+        val plays = if (oneLibrary && known.isNotEmpty()) log.filter { it.songId in known } else log
+        val songs = (server + plays.map { it.toChild() to it.playedAt })
+            .groupBy { (song, _) -> song.id }.values
+            .map { same -> same.first().first.also { song -> song.playedAt = same.maxOf { it.second } } }
+            .sortedByDescending { it.playedAt }
+            .take(limit)
+        val logOnly = songs.filter { it.id !in known }
+        if (logOnly.isNotEmpty()) {
+            val likes = liked().associateBy { it.id }
+            logOnly.forEach { song ->
+                likes[song.id]?.let {
+                    song.starred = it.starred
+                    song.userRating = it.userRating
+                }
+            }
+        }
+        return songs
     }
 
     /** When a song was played: "5:40 PM" today, "Yesterday, 5:40 PM", "Monday, 5:40 PM", then a date. */

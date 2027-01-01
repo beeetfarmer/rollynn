@@ -104,6 +104,12 @@ open class Child(
     @IgnoredOnParcel
     var explicitStatus: String? = null
 
+    /** When it was last played, in the History list. Only filled in there, so not stored or read from the server's JSON. */
+    @Transient
+    @Ignore
+    @IgnoredOnParcel
+    var playedAt: Long? = null
+
     /** The credited artists that have a page of their own. */
     val linkedArtists: List<ArtistID3>
         get() = artists.orEmpty().filter { !it.id.isNullOrEmpty() && !it.name.isNullOrEmpty() }.distinctBy { it.id }

@@ -75,7 +75,7 @@ public class SongListPageViewModel extends AndroidViewModel {
                 songList = songRepository.getStarredSongs(false, -1);
                 break;
             case Constants.MEDIA_RECENTLY_PLAYED:
-                songList = songRepository.getRecentlyPlayedSongs(500);
+                songList = songRepository.getHistory(500);
                 break;
             case Constants.MEDIA_TOP_PLAYED:
                 songList = songRepository.getTopPlayedSongs(500);

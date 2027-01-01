@@ -101,6 +101,7 @@ class SongListPageFragment : SongPageFragment() {
             songs == null -> emptyList()
             songs.isEmpty() -> listOf(SongRow.Message(R.string.see_all_empty, R.string.see_all_empty_hint))
             rows.isEmpty() -> listOf(SongRow.Message(R.string.liked_no_matches, R.string.liked_no_matches_hint))
+            model.title == Constants.MEDIA_RECENTLY_PLAYED && sort == SongSort.DEFAULT -> byDatePlayed(rows, System.currentTimeMillis(), ::getString)
             else -> rows
         })
     }
@@ -153,6 +154,12 @@ class SongListPageFragment : SongPageFragment() {
     enum class SongSort(val label: Int) { DEFAULT(R.string.menu_sort_default), TITLE(R.string.liked_sort_title), ARTIST(R.string.liked_sort_artist) }
 
     companion object {
+        /** [rows], newest play first, under Liked Songs' date groups by when each song was played. */
+        @JvmStatic
+        fun byDatePlayed(rows: List<SongRow.Track>, now: Long, label: (Int) -> String): List<SongRow> =
+            rows.groupBy { LikedSongs.group(it.song.playedAt, now) }
+                .flatMap { (group, tracks) -> listOf(SongRow.Header(label(group))) + tracks }
+
         /**
          * The rows for [songs] matching [query], in [sort] order ([SongSort.DEFAULT] keeps the
          * list's own, such as most played first). [plays] shows each song's play count.
