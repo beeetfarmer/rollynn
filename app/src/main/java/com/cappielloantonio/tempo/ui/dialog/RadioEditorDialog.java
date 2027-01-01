@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -37,27 +38,15 @@ public class RadioEditorDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         bind = DialogRadioEditorBinding.inflate(getLayoutInflater());
-        radioEditorViewModel = new ViewModelProvider(requireActivity()).get(RadioEditorViewModel.class);
+        radioEditorViewModel = new ViewModelProvider(this).get(RadioEditorViewModel.class);
 
         setupObservers();
 
         return new MaterialAlertDialogBuilder(requireContext())
                 .setView(bind.getRoot())
                 .setTitle(R.string.radio_editor_dialog_title)
-                .setPositiveButton(R.string.radio_editor_dialog_positive_button, (dialog, id) -> {
-                    if (validateInput()) {
-                        if (radioEditorViewModel.getRadioToEdit() == null) {
-                            radioEditorViewModel.createRadio(radioName, radioStreamURL, 
-                                radioHomepageURL.isEmpty() ? null : radioHomepageURL);
-                        } else {
-                            radioEditorViewModel.updateRadio(radioName, radioStreamURL, 
-                                radioHomepageURL.isEmpty() ? null : radioHomepageURL);
-                        }
-                    }
-                })
-                .setNeutralButton(R.string.radio_editor_dialog_neutral_button, (dialog, id) -> {
-                    radioEditorViewModel.deleteRadio();
-                })
+                .setPositiveButton(R.string.radio_editor_dialog_positive_button, null)
+                .setNeutralButton(R.string.radio_editor_dialog_neutral_button, null)
                 .setNegativeButton(R.string.radio_editor_dialog_negative_button, (dialog, id) -> {
                     dialog.cancel();
                 })
@@ -77,6 +66,7 @@ public class RadioEditorDialog extends DialogFragment {
         radioEditorViewModel.getErrorMessage().observe(this, error -> {
             if (error != null && !error.isEmpty()) {
                 Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
+                setButtonsEnabled(true);
                 radioEditorViewModel.clearError();
             }
         });
@@ -86,6 +76,37 @@ public class RadioEditorDialog extends DialogFragment {
     public void onStart() {
         super.onStart();
         setParameterInfo();
+
+        // Set here rather than on the builder, whose buttons close the dialog before the server answers.
+        AlertDialog dialog = (AlertDialog) requireDialog();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> save());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> delete());
+    }
+
+    private void save() {
+        if (!validateInput()) return;
+        setButtonsEnabled(false);
+        String homepage = radioHomepageURL.isEmpty() ? null : radioHomepageURL;
+        if (radioEditorViewModel.getRadioToEdit() == null) {
+            radioEditorViewModel.createRadio(radioName, radioStreamURL, homepage);
+        } else {
+            radioEditorViewModel.updateRadio(radioName, radioStreamURL, homepage);
+        }
+    }
+
+    private void delete() {
+        if (radioEditorViewModel.getRadioToEdit() == null) {
+            dismiss();
+            return;
+        }
+        setButtonsEnabled(false);
+        radioEditorViewModel.deleteRadio();
+    }
+
+    private void setButtonsEnabled(boolean enabled) {
+        AlertDialog dialog = (AlertDialog) requireDialog();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(enabled);
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(enabled);
     }
 
     @Override

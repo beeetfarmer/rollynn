@@ -216,7 +216,7 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
     @Override
     public void onDismiss() {
         new Handler().postDelayed(() -> {
-            if (radioViewModel != null)
+            if (bind != null)
                 radioViewModel.refreshInternetRadioStations(getViewLifecycleOwner());
         }, 1000);
     }

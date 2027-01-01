@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.cappielloantonio.tempo.R
@@ -28,6 +29,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.ArgumentMatchers.any
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -35,10 +39,12 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowToast
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.mock.Calls
+import java.time.Duration
 
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
 @Config(sdk = [30])
@@ -310,6 +316,145 @@ class HomeTabRadioFragmentTest {
         view<View>(R.id.radio_add_button).performClick()
         settle()
         assertTrue(editor() != null)
+    }
+
+    // Saving in the editor
+
+    private val radioClient get() = AppTestEnv.subsonic.internetRadioClient
+
+    /** The server's reply to a save or delete, held back until the test gives it. */
+    private inner class Reply : Call<ApiResponse> by Calls.response(AppTestEnv.apiResponse("{}")) {
+        private lateinit var callback: Callback<ApiResponse>
+        override fun enqueue(callback: Callback<ApiResponse>) { this.callback = callback }
+
+        fun arrives(json: String = """{"status":"ok"}""") {
+            callback.onResponse(this, Response.success(AppTestEnv.apiResponse(json)))
+            // Long enough for the list to be asked for again after adding.
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+            settle()
+        }
+    }
+
+    private fun tapPlus() {
+        view<View>(R.id.radio_add_button).performClick()
+        settle()
+    }
+
+    private fun enter(id: Int, text: String) = editor()!!.dialog!!.findViewById<TextView>(id).setText(text)
+
+    private fun fill(name: String, url: String) {
+        enter(R.id.internet_radio_station_name_text_view, name)
+        enter(R.id.internet_radio_station_stream_url_text_view, url)
+    }
+
+    private fun button(which: Int) = (editor()!!.dialog as AlertDialog).getButton(which)
+
+    private fun press(which: Int) {
+        button(which).performClick()
+        settle()
+    }
+
+    private fun neverUpdated() = verify(radioClient, never()).updateInternetRadioStation(any(), any(), any(), any())
+
+    @Test
+    fun addingAfterOpeningEditAddsAndLeavesTheEditedStationAlone() {
+        val added = Reply()
+        `when`(radioClient.createInternetRadioStation("http://new/", "New", null)).thenReturn(added)
+        open()
+        choose("Alpha News", "Edit")
+        press(AlertDialog.BUTTON_NEGATIVE)
+
+        tapPlus()
+        fill("New", "http://new/")
+        press(AlertDialog.BUTTON_POSITIVE)
+
+        verify(radioClient).createInternetRadioStation("http://new/", "New", null)
+        neverUpdated()
+    }
+
+    @Test
+    fun deleteInTheAddDialogDoesNotDeleteTheStationEditedBefore() {
+        open()
+        choose("Alpha News", "Edit")
+        press(AlertDialog.BUTTON_NEGATIVE)
+
+        tapPlus()
+        press(AlertDialog.BUTTON_NEUTRAL)
+
+        verify(radioClient, never()).deleteInternetRadioStation(any())
+        assertNull(editor())
+    }
+
+    @Test
+    fun theEditorOpensAgainAfterASave() {
+        val saved = Reply()
+        `when`(radioClient.updateInternetRadioStation("3", "http://news/", "Alpha News", null)).thenReturn(saved)
+        open()
+        choose("Alpha News", "Edit")
+        press(AlertDialog.BUTTON_POSITIVE)
+        saved.arrives()
+        assertNull(editor())
+
+        tapPlus()
+        assertTrue("it stays open", editor() != null)
+    }
+
+    @Test
+    fun anAddedStationShowsOnceTheServerHasIt() {
+        val added = Reply()
+        `when`(radioClient.createInternetRadioStation("http://new/", "New", null)).thenReturn(added)
+        open()
+        tapPlus()
+        fill("New", "http://new/")
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertFalse("a second tap can't add it twice", button(AlertDialog.BUTTON_POSITIVE).isEnabled)
+
+        serverHas(""""internetRadioStation":[{"id":"4","name":"New","streamUrl":"http://new/"}]""")
+        added.arrives()
+
+        assertNull(editor())
+        assertEquals(listOf("New"), rows())
+    }
+
+    @Test
+    fun aDeletedStationLeavesTheList() {
+        val deleted = Reply()
+        `when`(radioClient.deleteInternetRadioStation("3")).thenReturn(deleted)
+        open()
+        choose("Alpha News", "Edit")
+        press(AlertDialog.BUTTON_NEUTRAL)
+        serverHas(""""internetRadioStation":[{"id":"1","name":"Zeta Jazz","streamUrl":"http://jazz/"}]""")
+        deleted.arrives()
+
+        assertNull(editor())
+        assertEquals(listOf("Zeta Jazz"), rows())
+    }
+
+    @Test
+    fun aFailedSaveKeepsWhatWasTypedToTryAgain() {
+        val added = Reply()
+        `when`(radioClient.createInternetRadioStation("http://new/", "New", null)).thenReturn(added)
+        open()
+        tapPlus()
+        fill("New", "http://new/")
+        press(AlertDialog.BUTTON_POSITIVE)
+        added.arrives("""{"status":"failed","error":{"code":50,"message":"Not allowed"}}""")
+
+        assertEquals("New", editor()!!.dialog!!.findViewById<TextView>(R.id.internet_radio_station_name_text_view).text.toString())
+        assertTrue(button(AlertDialog.BUTTON_POSITIVE).isEnabled)
+        assertEquals("Not allowed", ShadowToast.getTextOfLatestToast())
+        assertEquals("said once", 1, ShadowToast.shownToastCount())
+    }
+
+    @Test
+    fun aMissingNameIsPointedOutInTheOpenEditor() {
+        open()
+        tapPlus()
+        press(AlertDialog.BUTTON_POSITIVE)
+
+        val name = editor()!!.dialog!!.findViewById<TextView>(R.id.internet_radio_station_name_text_view)
+        assertTrue(name.error != null)
+        verify(radioClient, never()).createInternetRadioStation(any(), any(), any())
     }
 
     // The menu and pins

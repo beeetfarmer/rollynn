@@ -2,7 +2,6 @@ package com.cappielloantonio.tempo.viewmodel;
 
 import android.app.Application;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -60,7 +59,7 @@ public class RadioEditorViewModel extends AndroidViewModel {
                     public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
                         // Handle HTTP 501 (Not Implemented) from Navidrome
                         if (response.code() == 501) {
-                            showError(getApplication().getString(R.string.radio_dialog_not_supported_snackbar));
+                            errorMessage.setValue(getApplication().getString(R.string.radio_dialog_not_supported_snackbar));
                             return;
                         }
                         if (response.isSuccessful() && response.body() != null) {
@@ -147,11 +146,6 @@ public class RadioEditorViewModel extends AndroidViewModel {
         }
     }
 
-    private void showError(String message) {
-        Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show();
-        errorMessage.setValue(message);
-    }
-
     private void handleFailedResponse(ApiResponse apiResponse) {
         String errorMsg = "Unknown server error";
         
@@ -162,8 +156,6 @@ public class RadioEditorViewModel extends AndroidViewModel {
                 errorMsg = getApplication().getString((R.string.radio_dialog_not_supported_snackbar));
             }
         }
-        
-        Toast.makeText(getApplication(), errorMsg, Toast.LENGTH_LONG).show();
         
         errorMessage.setValue(errorMsg);
     }
