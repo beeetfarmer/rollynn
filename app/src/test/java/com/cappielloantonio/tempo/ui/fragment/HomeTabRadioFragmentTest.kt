@@ -44,7 +44,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.mock.Calls
-import java.time.Duration
 
 // Dynamic colours crash Robolectric's theme code, and only exist from SDK 31.
 @Config(sdk = [30])
@@ -159,7 +158,7 @@ class HomeTabRadioFragmentTest {
 
     private fun onlyShows(id: Int?) = assertEquals(
         listOfNotNull(id),
-        listOf(R.id.home_radio_station_sector, R.id.empty_radio_station_layout, R.id.radio_no_matches).filter(::shows),
+        listOf(R.id.home_radio_station_sector, R.id.empty_radio_station_layout, R.id.radio_no_matches, R.id.radio_load_failed).filter(::shows),
     )
 
     // Search
@@ -289,10 +288,26 @@ class HomeTabRadioFragmentTest {
     }
 
     @Test
-    fun aFailedFirstLoadShowsTheEmptyMessage() {
+    fun aFailedFirstLoadSaysSoWithoutOfferingToHideTheSection() {
         request.thenAnswerNetworkFailure()
         open()
-        onlyShows(R.id.empty_radio_station_layout)
+        onlyShows(R.id.radio_load_failed)
+        find("zzz")
+        onlyShows(R.id.radio_load_failed)
+    }
+
+    @Test
+    fun retryLoadsTheStationsAfterAFailure() {
+        request.thenAnswerHttpError()
+        open()
+        onlyShows(R.id.radio_load_failed)
+
+        serverHas(STATIONS)
+        view<View>(R.id.radio_retry).performClick()
+        settle()
+
+        onlyShows(R.id.home_radio_station_sector)
+        assertEquals(3, rows().size)
     }
 
     // Adding
@@ -329,8 +344,6 @@ class HomeTabRadioFragmentTest {
 
         fun arrives(json: String = """{"status":"ok"}""") {
             callback.onResponse(this, Response.success(AppTestEnv.apiResponse(json)))
-            // Long enough for the list to be asked for again after adding.
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
             settle()
         }
     }
@@ -444,6 +457,59 @@ class HomeTabRadioFragmentTest {
         assertTrue(button(AlertDialog.BUTTON_POSITIVE).isEnabled)
         assertEquals("Not allowed", ShadowToast.getTextOfLatestToast())
         assertEquals("said once", 1, ShadowToast.shownToastCount())
+    }
+
+    @Test
+    fun theEditorCannotBeClosedWhileItWaitsForTheServer() {
+        val saved = Reply()
+        `when`(radioClient.updateInternetRadioStation("3", "http://news/", "Alpha News", null)).thenReturn(saved)
+        open()
+        choose("Alpha News", "Edit")
+        assertTrue(editor()!!.isCancelable)
+        press(AlertDialog.BUTTON_POSITIVE)
+        assertFalse(editor()!!.isCancelable)
+        assertFalse(button(AlertDialog.BUTTON_NEGATIVE).isEnabled)
+
+        // Neither ok nor a proper error, which must still let go of the editor.
+        saved.arrives("{}")
+
+        assertTrue(editor()!!.isCancelable)
+        press(AlertDialog.BUTTON_NEGATIVE)
+        assertNull(editor())
+    }
+
+    @Test
+    fun theEditorSurvivesBeingRecreatedAndStillRefreshesTheList() {
+        val saved = Reply()
+        `when`(radioClient.updateInternetRadioStation("3", "http://news/", "Renamed", null)).thenReturn(saved)
+        open()
+        choose("Alpha News", "Edit")
+        enter(R.id.internet_radio_station_name_text_view, "Renamed")
+        controller.recreate()
+        settle()
+
+        press(AlertDialog.BUTTON_POSITIVE)
+        serverHas(""""internetRadioStation":[{"id":"3","name":"Renamed","streamUrl":"http://news/"}]""")
+        saved.arrives()
+
+        assertNull(editor())
+        assertEquals(listOf("Renamed"), rows())
+    }
+
+    @Test
+    fun anEditorRecreatedDuringASaveStaysLockedUntilTheAnswer() {
+        val saved = Reply()
+        `when`(radioClient.updateInternetRadioStation("3", "http://news/", "Alpha News", null)).thenReturn(saved)
+        open()
+        choose("Alpha News", "Edit")
+        press(AlertDialog.BUTTON_POSITIVE)
+        controller.recreate()
+        settle()
+        assertFalse(button(AlertDialog.BUTTON_POSITIVE).isEnabled)
+        assertFalse(editor()!!.isCancelable)
+
+        saved.arrives()
+        assertNull(editor())
     }
 
     @Test

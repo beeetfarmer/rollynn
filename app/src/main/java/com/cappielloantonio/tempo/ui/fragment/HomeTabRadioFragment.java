@@ -2,7 +2,6 @@ package com.cappielloantonio.tempo.ui.fragment;
 
 import android.content.ComponentName;
 import android.os.Bundle;
-import android.os.Handler;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -22,7 +21,6 @@ import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.FragmentHomeTabRadioBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
-import com.cappielloantonio.tempo.interfaces.RadioCallback;
 import com.cappielloantonio.tempo.service.MediaManager;
 import com.cappielloantonio.tempo.service.MediaService;
 import com.cappielloantonio.tempo.subsonic.models.InternetRadioStation;
@@ -44,7 +42,7 @@ import java.util.Set;
 import kotlin.Unit;
 
 @UnstableApi
-public class HomeTabRadioFragment extends Fragment implements ClickCallback, RadioCallback {
+public class HomeTabRadioFragment extends Fragment implements ClickCallback {
     private static final String TAG = "HomeTabRadioFragment";
 
     private FragmentHomeTabRadioBinding bind;
@@ -53,9 +51,10 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
 
     private InternetRadioStationAdapter internetRadioStationAdapter;
 
-    /** Every station on the server; null until it answers. */
+    /** Every station on the server; null until they load. */
     @Nullable
     private List<InternetRadioStation> internetRadioStations;
+    private boolean answered;
 
     private ListenableFuture<MediaBrowser> mediaBrowserListenableFuture;
 
@@ -99,15 +98,16 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
     }
 
     private void init() {
-        bind.radioAddButton.setOnClickListener(v -> {
-            RadioEditorDialog dialog = new RadioEditorDialog(this);
-            dialog.show(activity.getSupportFragmentManager(), null);
-        });
+        bind.radioAddButton.setOnClickListener(v -> new RadioEditorDialog().show(activity.getSupportFragmentManager(), null));
+        activity.getSupportFragmentManager().setFragmentResultListener(RadioEditorDialog.SAVED, getViewLifecycleOwner(),
+                (key, result) -> radioViewModel.refreshInternetRadioStations(getViewLifecycleOwner()));
 
         bind.internetRadioStationTitleTextView.setOnLongClickListener(v -> {
             radioViewModel.getInternetRadioStations(getViewLifecycleOwner());
             return true;
         });
+
+        bind.radioRetry.setOnClickListener(v -> radioViewModel.refreshInternetRadioStations(getViewLifecycleOwner()));
 
         bind.radioFindClear.setOnClickListener(v -> bind.radioFind.setText(null));
 
@@ -136,8 +136,10 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
                 render();
             }
         });
+        render();
         radioViewModel.getInternetRadioStations(getViewLifecycleOwner()).observe(getViewLifecycleOwner(), stations -> {
             internetRadioStations = stations;
+            answered = true;
             render();
         });
     }
@@ -160,6 +162,7 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
         boolean empty = loaded && internetRadioStations.isEmpty();
         bind.homeRadioStationSector.setVisibility(shown.isEmpty() ? View.GONE : View.VISIBLE);
         bind.emptyRadioStationLayout.setVisibility(empty ? View.VISIBLE : View.GONE);
+        bind.radioLoadFailed.setVisibility(answered && !loaded ? View.VISIBLE : View.GONE);
         bind.radioNoMatches.setVisibility(loaded && !empty && shown.isEmpty() ? View.VISIBLE : View.GONE);
         internetRadioStationAdapter.setItems(shown, pinned);
     }
@@ -203,21 +206,8 @@ public class HomeTabRadioFragment extends Fragment implements ClickCallback, Rad
     }
 
     private void edit(Bundle bundle) {
-        RadioEditorDialog dialog = new RadioEditorDialog(new RadioCallback() {
-            @Override
-            public void onDismiss() {
-                radioViewModel.getInternetRadioStations(getViewLifecycleOwner());
-            }
-        });
+        RadioEditorDialog dialog = new RadioEditorDialog();
         dialog.setArguments(bundle);
         dialog.show(activity.getSupportFragmentManager(), null);
-    }
-
-    @Override
-    public void onDismiss() {
-        new Handler().postDelayed(() -> {
-            if (bind != null)
-                radioViewModel.refreshInternetRadioStations(getViewLifecycleOwner());
-        }, 1000);
     }
 }

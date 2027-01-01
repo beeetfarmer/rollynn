@@ -13,7 +13,6 @@ import androidx.lifecycle.ViewModelProvider;
 import com.cappielloantonio.tempo.App;
 import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.DialogRadioEditorBinding;
-import com.cappielloantonio.tempo.interfaces.RadioCallback;
 import com.cappielloantonio.tempo.subsonic.models.InternetRadioStation;
 import com.cappielloantonio.tempo.util.Constants;
 import com.cappielloantonio.tempo.viewmodel.RadioEditorViewModel;
@@ -22,17 +21,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.Objects;
 
 public class RadioEditorDialog extends DialogFragment {
+    /** The fragment result sent once the server has saved or deleted a station. */
+    public static final String SAVED = "radio_editor_saved";
+
     private DialogRadioEditorBinding bind;
     private RadioEditorViewModel radioEditorViewModel;
-    private final RadioCallback radioCallback;
 
     private String radioName;
     private String radioStreamURL;
     private String radioHomepageURL;
-
-    public RadioEditorDialog(RadioCallback radioCallback) {
-        this.radioCallback = radioCallback;
-    }
 
     @NonNull
     @Override
@@ -40,6 +37,7 @@ public class RadioEditorDialog extends DialogFragment {
         bind = DialogRadioEditorBinding.inflate(getLayoutInflater());
         radioEditorViewModel = new ViewModelProvider(this).get(RadioEditorViewModel.class);
 
+        setParameterInfo(savedInstanceState == null);
         setupObservers();
 
         return new MaterialAlertDialogBuilder(requireContext())
@@ -75,12 +73,12 @@ public class RadioEditorDialog extends DialogFragment {
     @Override
     public void onStart() {
         super.onStart();
-        setParameterInfo();
 
         // Set here rather than on the builder, whose buttons close the dialog before the server answers.
         AlertDialog dialog = (AlertDialog) requireDialog();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> save());
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> delete());
+        setButtonsEnabled(!radioEditorViewModel.isWaiting());
     }
 
     private void save() {
@@ -103,10 +101,13 @@ public class RadioEditorDialog extends DialogFragment {
         radioEditorViewModel.deleteRadio();
     }
 
+    /** Closing is off too while waiting, or the result would be missed. */
     private void setButtonsEnabled(boolean enabled) {
+        setCancelable(enabled);
         AlertDialog dialog = (AlertDialog) requireDialog();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(enabled);
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(enabled);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(enabled);
     }
 
     @Override
@@ -115,10 +116,12 @@ public class RadioEditorDialog extends DialogFragment {
         bind = null;
     }
 
-    private void setParameterInfo() {
+    /** Fields restored after a recreation keep what was typed. */
+    private void setParameterInfo(boolean fillFields) {
         if (getArguments() != null && getArguments().getParcelable(Constants.INTERNET_RADIO_STATION_OBJECT) != null) {
             InternetRadioStation toEdit = requireArguments().getParcelable(Constants.INTERNET_RADIO_STATION_OBJECT);
             radioEditorViewModel.setRadioToEdit(toEdit);
+            if (!fillFields) return;
 
             bind.internetRadioStationNameTextView.setText(toEdit.getName());
             bind.internetRadioStationStreamUrlTextView.setText(toEdit.getStreamUrl());
@@ -142,9 +145,7 @@ public class RadioEditorDialog extends DialogFragment {
     }
 
     private void dismissDialog() {
-        if (radioCallback != null) {
-            radioCallback.onDismiss();
-        }
-        Objects.requireNonNull(getDialog()).dismiss();
+        getParentFragmentManager().setFragmentResult(SAVED, Bundle.EMPTY);
+        dismiss();
     }
 }

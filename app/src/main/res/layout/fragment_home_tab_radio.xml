@@ -97,6 +97,31 @@
             android:paddingVertical="32dp"
             android:text="@string/liked_no_matches"
             android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/radio_load_failed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="32dp"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/SearchRowTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/search_offline_title" />
+
+            <Button
+                android:id="@+id/radio_retry"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/search_retry" />
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
