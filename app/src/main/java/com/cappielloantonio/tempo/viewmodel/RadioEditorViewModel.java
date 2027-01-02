@@ -2,7 +2,6 @@ package com.cappielloantonio.tempo.viewmodel;
 
 import android.app.Application;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -25,6 +24,7 @@ public class RadioEditorViewModel extends AndroidViewModel {
 
     private final RadioRepository radioRepository;
     private InternetRadioStation toEdit;
+    private boolean waiting;
     
     private final MutableLiveData<Boolean> isSuccess = new MutableLiveData<>(false);
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
@@ -38,6 +38,9 @@ public class RadioEditorViewModel extends AndroidViewModel {
     public LiveData<Boolean> getIsSuccess() { return isSuccess; }
     public LiveData<String> getErrorMessage() { return errorMessage; }
     
+    /** Whether a save or delete is still to be answered. */
+    public boolean isWaiting() { return waiting; }
+
     public void clearError() {
         errorMessage.setValue(null);
     }
@@ -51,105 +54,45 @@ public class RadioEditorViewModel extends AndroidViewModel {
     }
 
     public void createRadio(String name, String streamURL, String homepageURL) {
-        errorMessage.setValue(null);
-        isSuccess.setValue(false);
-        
-        radioRepository.createInternetRadioStation(name, streamURL, homepageURL)
-                .enqueue(new Callback<ApiResponse>() {
-                    @Override
-                    public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                        // Handle HTTP 501 (Not Implemented) from Navidrome
-                        if (response.code() == 501) {
-                            showError(getApplication().getString(R.string.radio_dialog_not_supported_snackbar));
-                            return;
-                        }
-                        if (response.isSuccessful() && response.body() != null) {
-                            ApiResponse apiResponse = response.body();
-                            String status = apiResponse.subsonicResponse.getStatus();
-                            if ("ok".equals(status)) {
-                                isSuccess.setValue(true);
-                            } else if ("failed".equals(status)) {
-                                handleFailedResponse(apiResponse);
-                            }
-                        } else {
-                            errorMessage.setValue("HTTP error: " + response.code());
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-                        errorMessage.setValue("Network error: " + t.getMessage());
-                    }
-                });
+        send(radioRepository.createInternetRadioStation(name, streamURL, homepageURL));
     }
 
     public void updateRadio(String name, String streamURL, String homepageURL) {
-        if (toEdit != null && toEdit.getId() != null) {
-            errorMessage.setValue(null);
-            isSuccess.setValue(false);
-            
-            radioRepository.updateInternetRadioStation(toEdit.getId(), name, streamURL, homepageURL)
-                    .enqueue(new Callback<ApiResponse>() {
-                        @Override
-                        public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                            if (response.isSuccessful() && response.body() != null) {
-                                ApiResponse apiResponse = response.body();
-                                if (apiResponse.subsonicResponse != null) {
-                                    String status = apiResponse.subsonicResponse.getStatus();
-                                    if ("ok".equals(status)) {
-                                        isSuccess.setValue(true);
-                                    } else if ("failed".equals(status)) {
-                                        handleFailedResponse(apiResponse);
-                                    }
-                                }
-                            } else {
-                                errorMessage.setValue("HTTP error: " + response.code());
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-                            errorMessage.setValue("Network error: " + t.getMessage());
-                        }
-                    });
-        }
+        send(radioRepository.updateInternetRadioStation(toEdit.getId(), name, streamURL, homepageURL));
     }
 
     public void deleteRadio() {
-        if (toEdit != null && toEdit.getId() != null) {
-            errorMessage.setValue(null);
-            isSuccess.setValue(false);
-            
-            radioRepository.deleteInternetRadioStation(toEdit.getId())
-                    .enqueue(new Callback<ApiResponse>() {
-                        @Override
-                        public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
-                            if (response.isSuccessful() && response.body() != null) {
-                                ApiResponse apiResponse = response.body();
-
-                                String status = apiResponse.subsonicResponse.getStatus();
-
-                                if ("ok".equals(status)) {
-                                    isSuccess.setValue(true);
-                                } else if ("failed".equals(status)) {
-                                    handleFailedResponse(apiResponse);
-                                }
-                            } else {
-                                errorMessage.setValue("HTTP error: " + response.code());
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
-                            errorMessage.setValue("Network error: " + t.getMessage());
-                        }
-                    });
-        }
+        send(radioRepository.deleteInternetRadioStation(toEdit.getId()));
     }
 
-    private void showError(String message) {
-        Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show();
-        errorMessage.setValue(message);
+    /** Always ends in either success or an error message, as the editor can't be closed before then. */
+    private void send(Call<ApiResponse> request) {
+        errorMessage.setValue(null);
+        isSuccess.setValue(false);
+
+        waiting = true;
+        request.enqueue(new Callback<ApiResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse> call, @NonNull Response<ApiResponse> response) {
+                waiting = false;
+                // Handle HTTP 501 (Not Implemented) from Navidrome
+                if (response.code() == 501) {
+                    errorMessage.setValue(getApplication().getString(R.string.radio_dialog_not_supported_snackbar));
+                } else if (!response.isSuccessful() || response.body() == null) {
+                    errorMessage.setValue("HTTP error: " + response.code());
+                } else if ("ok".equals(response.body().subsonicResponse.getStatus())) {
+                    isSuccess.setValue(true);
+                } else {
+                    handleFailedResponse(response.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse> call, @NonNull Throwable t) {
+                waiting = false;
+                errorMessage.setValue("Network error: " + t.getMessage());
+            }
+        });
     }
 
     private void handleFailedResponse(ApiResponse apiResponse) {
@@ -162,8 +105,6 @@ public class RadioEditorViewModel extends AndroidViewModel {
                 errorMsg = getApplication().getString((R.string.radio_dialog_not_supported_snackbar));
             }
         }
-        
-        Toast.makeText(getApplication(), errorMsg, Toast.LENGTH_LONG).show();
         
         errorMessage.setValue(errorMsg);
     }

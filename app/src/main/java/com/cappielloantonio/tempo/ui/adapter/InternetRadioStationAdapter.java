@@ -2,12 +2,14 @@ package com.cappielloantonio.tempo.ui.adapter;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.util.UnstableApi;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.cappielloantonio.tempo.R;
 import com.cappielloantonio.tempo.databinding.ItemHomeInternetRadioStationBinding;
 import com.cappielloantonio.tempo.glide.CustomGlideRequest;
 import com.cappielloantonio.tempo.interfaces.ClickCallback;
@@ -16,12 +18,14 @@ import com.cappielloantonio.tempo.util.Constants;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 @UnstableApi
 public class InternetRadioStationAdapter extends RecyclerView.Adapter<InternetRadioStationAdapter.ViewHolder> {
     private final ClickCallback click;
 
     private List<InternetRadioStation> internetRadioStations;
+    private Set<String> pinnedIds = Collections.emptySet();
 
     public InternetRadioStationAdapter(ClickCallback click) {
         this.click = click;
@@ -41,6 +45,9 @@ public class InternetRadioStationAdapter extends RecyclerView.Adapter<InternetRa
 
         holder.item.internetRadioStationTitleTextView.setText(internetRadioStation.getName());
         holder.item.internetRadioStationSubtitleTextView.setText(internetRadioStation.getStreamUrl());
+        holder.item.internetRadioStationPinIcon.setVisibility(pinnedIds.contains(internetRadioStation.getId()) ? View.VISIBLE : View.GONE);
+        holder.item.internetRadioStationMoreButton.setContentDescription(
+                holder.itemView.getContext().getString(R.string.playlist_more_options, internetRadioStation.getName()));
 
         CustomGlideRequest.Builder
                 .from(holder.itemView.getContext(), internetRadioStation.getStreamUrl(), CustomGlideRequest.ResourceType.Radio)
@@ -53,8 +60,9 @@ public class InternetRadioStationAdapter extends RecyclerView.Adapter<InternetRa
         return internetRadioStations.size();
     }
 
-    public void setItems(List<InternetRadioStation> internetRadioStations) {
+    public void setItems(List<InternetRadioStation> internetRadioStations, Set<String> pinnedIds) {
         this.internetRadioStations = internetRadioStations;
+        this.pinnedIds = pinnedIds;
         notifyDataSetChanged();
     }
 

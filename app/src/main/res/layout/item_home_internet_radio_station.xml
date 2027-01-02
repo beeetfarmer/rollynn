@@ -26,24 +26,37 @@
         android:layout_width="12dp"
         android:layout_height="52dp"
         app:layout_constraintBottom_toBottomOf="@+id/internet_radio_station_cover_image_view"
-        app:layout_constraintEnd_toStartOf="@+id/internet_radio_station_title_text_view"
         app:layout_constraintStart_toEndOf="@+id/internet_radio_station_cover_image_view"
         app:layout_constraintTop_toTopOf="@+id/internet_radio_station_cover_image_view" />
+
+    <ImageView
+        android:id="@+id/internet_radio_station_pin_icon"
+        android:layout_width="15dp"
+        android:layout_height="15dp"
+        android:contentDescription="@string/playlist_pinned_label"
+        android:src="@drawable/ic_pin"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@+id/internet_radio_station_title_text_view"
+        app:layout_constraintStart_toEndOf="@+id/cover_image_separator"
+        app:layout_constraintTop_toTopOf="@+id/internet_radio_station_title_text_view"
+        app:tint="?attr/colorPrimary" />
 
     <TextView
         android:id="@+id/internet_radio_station_title_text_view"
         style="@style/SearchRowTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
         android:ellipsize="marquee"
         android:paddingEnd="12dp"
         android:singleLine="true"
         android:text="@string/label_placeholder"
         app:layout_constraintBottom_toTopOf="@id/internet_radio_station_subtitle_text_view"
         app:layout_constraintEnd_toStartOf="@+id/internet_radio_station_more_button"
-        app:layout_constraintStart_toEndOf="@+id/cover_image_separator"
+        app:layout_constraintStart_toEndOf="@+id/internet_radio_station_pin_icon"
         app:layout_constraintTop_toTopOf="@+id/internet_radio_station_cover_image_view"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_goneMarginStart="0dp" />
 
     <TextView
         android:id="@+id/internet_radio_station_subtitle_text_view"

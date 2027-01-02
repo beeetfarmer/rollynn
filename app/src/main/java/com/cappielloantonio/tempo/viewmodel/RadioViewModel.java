@@ -16,7 +16,7 @@ import java.util.List;
 public class RadioViewModel extends AndroidViewModel {
     private final RadioRepository radioRepository;
 
-    private final MutableLiveData<List<InternetRadioStation>> internetRadioStations = new MutableLiveData<>(null);
+    private final MutableLiveData<List<InternetRadioStation>> internetRadioStations = new MutableLiveData<>();
 
     public RadioViewModel(@NonNull Application application) {
         super(application);
@@ -24,12 +24,16 @@ public class RadioViewModel extends AndroidViewModel {
         radioRepository = new RadioRepository();
     }
 
+    /** Emits nothing until the server answers, and null if the stations have never loaded. */
     public LiveData<List<InternetRadioStation>> getInternetRadioStations(LifecycleOwner owner) {
-        radioRepository.getInternetRadioStations().observe(owner, internetRadioStations::postValue);
+        refreshInternetRadioStations(owner);
         return internetRadioStations;
     }
 
     public void refreshInternetRadioStations(LifecycleOwner owner) {
-        radioRepository.getInternetRadioStations().observe(owner, internetRadioStations::postValue);
+        radioRepository.getInternetRadioStations().observe(owner, stations -> {
+            // A failed refresh keeps the stations already showing.
+            if (stations != null || internetRadioStations.getValue() == null) internetRadioStations.setValue(stations);
+        });
     }
 }
