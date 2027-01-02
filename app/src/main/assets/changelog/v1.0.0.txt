@@ -16,18 +16,28 @@ Home
 • Your top songs and Best of wait until enough plays are logged, say when this phone started counting, and show the real number of songs.
 • Discovery shows a different artist each time.
 • The Liked Songs tile counts all your liked songs, not just 20.
+• Recently added shows the artist under each album, with how long ago it was added on the cover.
+• The full History list is grouped into This Week, This Month and Earlier, and includes the plays logged on this phone.
 
 Library and playlists
 • Liked Songs and playlist pages with Play and Shuffle, find, and sorting; edit a playlist on a page of its own.
+• Search bars that are always there on the Playlists tab and inside each playlist.
 • The Add to Playlist screen, with every playlist and folder, and pinned playlist folders.
 • Every See all page has find, sort pills and a choice of list or grid; long titles wrap instead of being cut off.
 • Explicit songs are marked, when your server reports it.
 
 Music videos
 • Search, an artist filter you can search, and the title and artist on screen when you tap a full-screen video.
+• Videos opened outside the player start in landscape, with a button to rotate.
+
+Radio
+• Search your stations by name, and pin the ones you play most to the top.
+• A plus button adds a station; the more button or a long press opens a menu with Pin and Edit.
+• When stations can't be loaded, the screen says so and offers Retry.
 
 Playback and lyrics
 • Songs start playing straight away when tapped, even in long lists.
+• Go to artist asks which one when a song has several.
 • Lyrics start at the top of the page instead of halfway down, and scroll up once the song reaches them.
 • Lyrics without word timings light up a whole line at a time instead of guessing each word, so they stay in sync.
 • Lyric translations are set apart from romanization.
@@ -37,3 +47,9 @@ Fixes
 • Album pages open on their own album, and Home goes back to the same spot.
 • Cover headers no longer flash a blank block, and the now playing art stays until the next song's is ready.
 • Icons stay visible in dark mode in settings
+• After a restart, the app brings back the song that was playing, at the right spot, even if you moved it while paused or the song is in the queue twice.
+• Go to album and Go to artist open the playing song's own pages, once per tap.
+• Album links, including the widget's, still work after an album is retagged on the server.
+• Songs played from History show their year, format and bitrate.
+• The radio station editor no longer carries over the last station you edited, and keeps what you typed if saving fails.
+• A search made just after opening Search no longer disappears from your recent searches.
